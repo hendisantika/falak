@@ -10,11 +10,14 @@ import {VERTEX_SHADER} from "@/lib/astro/shaders";
 
 export type MapType = "mer" | "globe" | "ae";
 
-export type Uniforms = Record<string, {value: unknown}>;
+/** Nilai uniform shader (data biasa, bukan objek three.js). */
+export type UniformValues = Record<string, number | number[]>;
 
 export type ShaderMapHandle = {
-  /** Render ulang (mis. setelah uniform diubah). */
-  render: () => void;
+  /** Set nilai uniform dan render secara sinkron (dipakai per-frame saat membuat GIF). */
+  setValues: (values: UniformValues) => void;
+  /** Atur kamera globe secara sinkron (radian). */
+  setCamera: (lat: number, lon: number, distance?: number) => void;
   downloadPNG: (filename: string) => void;
   downloadGIF: (
     onFrame: (progress: number) => boolean | void,
@@ -22,7 +25,37 @@ export type ShaderMapHandle = {
   ) => Promise<void>;
 };
 
+type SceneState = {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.OrthographicCamera;
+  controls: OrbitControls;
+  mesh: THREE.Mesh;
+  models: Record<MapType, THREE.BufferGeometry>;
+  uniforms: Record<string, THREE.IUniform>;
+  animated: boolean;
+};
+
 const PADDING = {mer: 0.01, globe: 0.05, ae: 0.05};
+
+function placeCamera(camera: THREE.Camera, lat: number, lon: number, distance?: number) {
+  const r = distance || 4;
+  camera.position.set(r * Math.cos(lat) * Math.cos(lon), r * Math.sin(lat), r * Math.cos(lat) * Math.sin(lon));
+}
+
+function applyValues(uniforms: Record<string, THREE.IUniform>, values: UniformValues) {
+  for (const [key, value] of Object.entries(values)) {
+    if (uniforms[key]) {
+      uniforms[key].value = value;
+    } else {
+      uniforms[key] = {value};
+    }
+  }
+}
+
+function renderNow(st: SceneState) {
+  st.renderer.render(st.scene, st.camera);
+}
 
 function download(href: string, filename: string) {
   const link = document.createElement("a");
@@ -31,14 +64,11 @@ function download(href: string, filename: string) {
   link.click();
 }
 
-/**
- * Peta bumi berbasis shader (three.js). Uniform di-mutasi langsung oleh
- * pemanggil, lalu panggil `render()` lewat ref.
- */
+/** Peta bumi berbasis shader (three.js) — port dari HilalMap.vue & SeMap.vue. */
 export function ShaderMap({
   ref,
   fragmentShader,
-  uniforms,
+  values,
   type,
   scale = 100,
   enableRotate = true,
@@ -47,7 +77,7 @@ export function ShaderMap({
 }: {
   ref?: Ref<ShaderMapHandle>;
   fragmentShader: string;
-  uniforms: Uniforms;
+  values: UniformValues;
   type: MapType;
   /** Lebar peta, persen dari kontainer (10–100). */
   scale?: number;
@@ -57,48 +87,38 @@ export function ShaderMap({
   texture?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef<{
-    renderer: THREE.WebGLRenderer;
-    scene: THREE.Scene;
-    camera: THREE.OrthographicCamera;
-    controls: OrbitControls;
-    mesh: THREE.Mesh;
-    models: Record<MapType, THREE.BufferGeometry>;
-    animated: boolean;
-  } | null>(null);
-  const propsRef = useRef({type, scale, enableRotate});
+  const stateRef = useRef<SceneState | null>(null);
+  const latestRef = useRef({type, scale, enableRotate, values});
   useEffect(() => {
-    propsRef.current = {type, scale, enableRotate};
-  }, [type, scale, enableRotate]);
+    latestRef.current = {type, scale, enableRotate, values};
+  }, [type, scale, enableRotate, values]);
 
-  // Inisialisasi scene sekali.
+  // Inisialisasi scene (dibuat ulang hanya bila shader/tekstur berganti).
   useEffect(() => {
     const container = containerRef.current;
     if (!container) {
       return;
     }
+    const latest = latestRef.current;
     const models: Record<MapType, THREE.BufferGeometry> = {
       globe: new THREE.SphereGeometry(1, 128, 64),
       mer: new THREE.PlaneGeometry(2, 2),
       ae: new THREE.CircleGeometry(1, 64),
     };
-    const loader = new THREE.TextureLoader();
-    uniforms.txtr = {value: loader.load(texture, () => render())};
-    if (!uniforms.isAe) {
-      uniforms.isAe = {value: 0};
-    }
-    const material = new THREE.ShaderMaterial({
-      uniforms: uniforms as Record<string, THREE.IUniform>,
-      vertexShader: VERTEX_SHADER,
-      fragmentShader,
-    });
-    const pad = PADDING[propsRef.current.type];
+    const uniforms: Record<string, THREE.IUniform> = {
+      txtr: {value: new THREE.TextureLoader().load(texture, () => renderNow(state))},
+      isAe: {value: latest.type === "ae" ? 1 : 0},
+    };
+    applyValues(uniforms, latest.values);
+
+    const material = new THREE.ShaderMaterial({uniforms, vertexShader: VERTEX_SHADER, fragmentShader});
+    const pad = PADDING[latest.type];
     const cam = new THREE.OrthographicCamera(-1 - pad, 1 + pad, 1 + pad, -1 - pad, 0.1, 10);
     cam.position.set(0, 0, 4);
     const scene = new THREE.Scene();
     const renderer = new THREE.WebGLRenderer({preserveDrawingBuffer: true});
     renderer.setPixelRatio(window.devicePixelRatio);
-    const mesh = new THREE.Mesh(models[propsRef.current.type], material);
+    const mesh = new THREE.Mesh(models[latest.type], material);
     scene.add(mesh);
     container.appendChild(renderer.domElement);
 
@@ -106,22 +126,17 @@ export function ShaderMap({
     controls.rotateSpeed = 1.0;
     controls.enableZoom = false;
     controls.enablePan = false;
-    controls.enableRotate = propsRef.current.enableRotate && propsRef.current.type === "globe";
-    controls.addEventListener("change", () => render());
+    controls.enableRotate = latest.enableRotate && latest.type === "globe";
 
-    const state = {renderer, scene, camera: cam, controls, mesh, models, animated: true};
+    const state: SceneState = {renderer, scene, camera: cam, controls, mesh, models, uniforms, animated: true};
     stateRef.current = state;
-
-    function render() {
-      renderer.render(scene, cam);
-    }
+    controls.addEventListener("change", () => renderNow(state));
 
     function resize() {
-      const s = Math.min(100, Math.max(10, propsRef.current.scale));
-      const width = Math.floor((container!.clientWidth * s) / 100);
-      const height = propsRef.current.type === "mer" ? width / 2 : width;
-      renderer.setSize(width, height);
-      render();
+      const {scale: s, type: t} = latestRef.current;
+      const width = Math.floor((container!.clientWidth * Math.min(100, Math.max(10, s))) / 100);
+      renderer.setSize(width, t === "mer" ? width / 2 : width);
+      renderNow(state);
     }
 
     let frame = 0;
@@ -129,7 +144,7 @@ export function ShaderMap({
       frame = requestAnimationFrame(animate);
       controls.update();
       if (state.animated) {
-        render();
+        renderNow(state);
       }
     }
     animate();
@@ -145,13 +160,20 @@ export function ShaderMap({
       renderer.dispose();
       material.dispose();
       Object.values(models).forEach((m) => m.dispose());
-      (uniforms.txtr?.value as THREE.Texture | undefined)?.dispose();
+      (uniforms.txtr.value as THREE.Texture).dispose();
       renderer.domElement.remove();
       stateRef.current = null;
     };
-    // Scene hanya dibuat ulang bila shader/tekstur/uniform object berganti.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fragmentShader, texture, uniforms]);
+  }, [fragmentShader, texture]);
+
+  // Nilai uniform.
+  useEffect(() => {
+    const st = stateRef.current;
+    if (st) {
+      applyValues(st.uniforms, values);
+      renderNow(st);
+    }
+  }, [values]);
 
   // Tipe peta / skala / rotasi.
   useEffect(() => {
@@ -161,17 +183,16 @@ export function ShaderMap({
       return;
     }
     st.mesh.geometry = st.models[type];
-    uniforms.isAe.value = type === "ae" ? 1 : 0;
+    st.uniforms.isAe.value = type === "ae" ? 1 : 0;
     st.controls.enableRotate = enableRotate && type === "globe";
     if (type !== "globe") {
       st.camera.position.set(0, 0, 4);
       st.controls.update();
     }
-    const s = Math.min(100, Math.max(10, scale));
-    const width = Math.floor((container.clientWidth * s) / 100);
+    const width = Math.floor((container.clientWidth * Math.min(100, Math.max(10, scale))) / 100);
     st.renderer.setSize(width, type === "mer" ? width / 2 : width);
-    st.renderer.render(st.scene, st.camera);
-  }, [type, scale, enableRotate, uniforms]);
+    renderNow(st);
+  }, [type, scale, enableRotate]);
 
   // Posisi kamera (globe).
   const camLat = camera?.lat;
@@ -182,27 +203,35 @@ export function ShaderMap({
     if (!st || type !== "globe" || camLat === undefined || camLon === undefined) {
       return;
     }
-    const r = camDist || 4;
-    const [slon, clon] = [Math.sin(camLon), Math.cos(camLon)];
-    const [slat, clat] = [Math.sin(camLat), Math.cos(camLat)];
-    st.camera.position.set(r * clat * clon, r * slat, r * clat * slon);
+    placeCamera(st.camera, camLat, camLon, camDist);
     st.controls.update();
-    st.renderer.render(st.scene, st.camera);
+    renderNow(st);
   }, [camLat, camLon, camDist, type]);
 
   useImperativeHandle(
     ref,
     () => ({
-      render() {
+      setValues(v) {
         const st = stateRef.current;
-        st?.renderer.render(st.scene, st.camera);
+        if (st) {
+          applyValues(st.uniforms, v);
+          renderNow(st);
+        }
+      },
+      setCamera(lat, lon, distance) {
+        const st = stateRef.current;
+        if (st && latestRef.current.type === "globe") {
+          placeCamera(st.camera, lat, lon, distance);
+          st.controls.update();
+          renderNow(st);
+        }
       },
       downloadPNG(filename) {
         const st = stateRef.current;
         if (!st) {
           return;
         }
-        st.renderer.render(st.scene, st.camera);
+        renderNow(st);
         download(st.renderer.domElement.toDataURL(), filename);
       },
       async downloadGIF(onFrame, options) {
@@ -211,17 +240,22 @@ export function ShaderMap({
           return;
         }
         st.animated = false;
+        let cancelled = false;
         try {
           const buffer: Uint8Array = await generateGIF(
             st.renderer.domElement,
             (progress: number) => {
               if (onFrame(progress) === false) {
+                cancelled = true;
                 return false;
               }
-              st.renderer.render(st.scene, st.camera);
+              renderNow(st);
             },
             options,
           );
+          if (cancelled) {
+            return;
+          }
           const url = URL.createObjectURL(new Blob([buffer as BlobPart], {type: "image/gif"}));
           download(url, options.filename);
           setTimeout(() => URL.revokeObjectURL(url), 1000);

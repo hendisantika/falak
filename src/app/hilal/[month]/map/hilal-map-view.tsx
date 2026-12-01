@@ -2,10 +2,10 @@
 
 import {ArrowDownToLine} from "@gravity-ui/icons";
 import {Button} from "@heroui/react";
-import {useEffect, useRef, useState} from "react";
+import {useMemo, useRef, useState} from "react";
 
 import {ShaderMap} from "@/components/shader-map";
-import type {MapType, ShaderMapHandle, Uniforms} from "@/components/shader-map";
+import type {MapType, ShaderMapHandle, UniformValues} from "@/components/shader-map";
 import {Panel, SelectField} from "@/components/ui";
 import {HILAL_FRAGMENT_SHADER} from "@/lib/astro/shaders";
 
@@ -27,29 +27,20 @@ function HilalMap({hilal, monthName}: HilalMonthContext) {
   const [day, setDay] = useState(0);
   const [scale, setScale] = useState(100);
   const [type, setType] = useState<Extract<MapType, "mer" | "globe">>("mer");
-  const [uniforms] = useState<Uniforms>(() => ({
-    eot: {value: 0},
-    hp: {value: 0},
-    altitude: {value: 3},
-    elongation: {value: 6.4},
-    SHa: {value: [0, 0, 0, 0]},
-    SDec: {value: [0, 0, 0, 0]},
-    MHa: {value: [0, 0, 0, 0]},
-    MDec: {value: [0, 0, 0, 0]},
-    EqTime: {value: [0, 0, 0, 0]},
-  }));
-
-  useEffect(() => {
+  const values = useMemo<UniformValues>(() => {
     const f = hilal.fragment(day) as Fragment;
-    uniforms.eot.value = f.eot;
-    uniforms.hp.value = f.hp;
-    uniforms.SHa.value = f.SHa;
-    uniforms.SDec.value = f.SDec;
-    uniforms.MHa.value = f.MHa;
-    uniforms.MDec.value = f.MDec;
-    uniforms.EqTime.value = f.EqTime;
-    mapRef.current?.render();
-  }, [hilal, day, uniforms]);
+    return {
+      altitude: 3,
+      elongation: 6.4,
+      eot: f.eot,
+      hp: f.hp,
+      SHa: f.SHa,
+      SDec: f.SDec,
+      MHa: f.MHa,
+      MDec: f.MDec,
+      EqTime: f.EqTime,
+    };
+  }, [hilal, day]);
 
   return (
     <Panel
@@ -87,13 +78,15 @@ function HilalMap({hilal, monthName}: HilalMonthContext) {
           onChange={setType}
         />
       </div>
-      <ShaderMap
-        ref={mapRef}
-        fragmentShader={HILAL_FRAGMENT_SHADER}
-        scale={scale}
-        type={type}
-        uniforms={uniforms}
-      />
+      <div className={type === "mer" ? "" : "mx-auto max-w-3xl"}>
+        <ShaderMap
+          ref={mapRef}
+          fragmentShader={HILAL_FRAGMENT_SHADER}
+          scale={scale}
+          type={type}
+          values={values}
+        />
+      </div>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
         <li className="flex items-center gap-2">
           <span className="inline-block size-3 rounded-sm bg-[rgb(0,255,0)]" /> Batas elongasi 6,4° (altitude &gt; 3°)

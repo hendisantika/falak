@@ -11,7 +11,7 @@ export function generateGIF(element, renderFunction, options = {}) {
     canvas.width = element.width;
     canvas.height = element.height;
 
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', {willReadFrequently: true});
 
     const buffer = new Uint8Array(canvas.width * canvas.height * frames * 5);
     const pixels = new Uint8Array(canvas.width * canvas.height);
