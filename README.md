@@ -14,10 +14,12 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 |---|---|
 | ![Kalender Hijriah 1447 H](docs/screenshots/kalender.png) | ![Jadwal shalat satu bulan](docs/screenshots/waktu-shalat.png) |
 | **Kalender Hijriah** (`/calendar`) | **Waktu shalat** (`/shalat`) |
-| ![Fase bulan tahun 1447 H](docs/screenshots/hilal.png) | ![Peta ketinggian hilal Ramadhan 1447 H](docs/screenshots/peta-hilal.png) |
-| **Fase bulan** (`/hilal`) | **Peta hilal** (`/hilal/1447-9/map`) |
-| ![Peta animasi gerhana matahari total 8 April 2024](docs/screenshots/peta-gerhana.png) | ![Pengaturan lokasi dengan pencarian tempat](docs/screenshots/pengaturan.png) |
-| **Gerhana matahari 8 April 2024** (`/solar-eclipse/2024-04-08/map`) | **Pengaturan** (`/setting`) |
+| ![Fase bulan tahun 1447 H](docs/screenshots/hilal.png) | ![Data hilal Ramadhan 1447 H untuk seluruh kota di Indonesia](docs/screenshots/hilal-indonesia.png) |
+| **Fase bulan** (`/hilal`) | **Hilal wilayah Indonesia** (`/hilal/1447-9/id`) |
+| ![Peta ketinggian hilal Ramadhan 1447 H](docs/screenshots/peta-hilal.png) | ![Peta animasi gerhana matahari total 8 April 2024](docs/screenshots/peta-gerhana.png) |
+| **Peta hilal** (`/hilal/1447-9/map`) | **Gerhana matahari 8 April 2024** (`/solar-eclipse/2024-04-08/map`) |
+| ![Pengaturan lokasi dengan pencarian tempat](docs/screenshots/pengaturan.png) | |
+| **Pengaturan** (`/setting`) | |
 
 <p align="center">
   <img src="docs/screenshots/mobile-beranda.png" alt="Tampilan beranda Falak di ponsel" width="280"><br>
