@@ -1,9 +1,9 @@
 "use client";
 
 import {ChevronDown} from "@gravity-ui/icons";
-import {Accordion, Button, ComboBox, Input, Label, ListBox} from "@heroui/react";
+import {Accordion, Button, ComboBox, Description, Input, Label, ListBox, Spinner} from "@heroui/react";
 import type {Key} from "@heroui/react";
-import {useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
 import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
@@ -13,6 +13,8 @@ import {
   NumberField,
   SelectField,
 } from "@/components/ui";
+import {fetchElevation, nearestTimezone, searchPlaces} from "@/lib/geocode";
+import type {Place} from "@/lib/geocode";
 import {useSettings} from "@/lib/settings";
 import type {CriteriaSetting, LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
 
@@ -66,16 +68,141 @@ function SearchCombo<T extends {id: Key}>({
   );
 }
 
+const MIN_QUERY = 3;
+
+/** Pencarian tempat bebas (desa/kecamatan/kota) lewat geocoding OpenStreetMap. */
+function PlaceSearch({
+  bias,
+  onPick,
+}: {
+  bias: {lat: number; lon: number};
+  onPick: (place: Place) => Promise<void>;
+}) {
+  const [query, setQuery] = useState("");
+  const [items, setItems] = useState<Place[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error" | "saving">("idle");
+  const [picked, setPicked] = useState<string | null>(null);
+
+  // Cari setelah pengguna berhenti mengetik 350 ms.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < MIN_QUERY || q === picked) {
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      searchPlaces(q, bias, controller.signal)
+        .then((places) => {
+          setItems(places);
+          setStatus("done");
+        })
+        .catch((e: unknown) => {
+          if ((e as Error).name !== "AbortError") {
+            setItems([]);
+            setStatus("error");
+          }
+        });
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, picked, bias]);
+
+  let hint = "Ketik minimal 3 huruf, mis. \"Bojongsoang\" atau \"Masjid Agung Bandung\".";
+  if (status === "loading") {
+    hint = "Mencari...";
+  } else if (status === "saving") {
+    hint = "Mengambil ketinggian tempat...";
+  } else if (status === "error") {
+    hint = "Pencarian gagal. Periksa koneksi internet lalu coba lagi.";
+  } else if (status === "done" && items.length === 0) {
+    hint = "Tempat tidak ditemukan. Coba nama lain atau tambahkan nama kabupaten.";
+  }
+
+  return (
+    <ComboBox
+      allowsEmptyCollection
+      fullWidth
+      inputValue={query}
+      menuTrigger="input"
+      onInputChange={(text) => {
+        setQuery(text);
+        if (text.trim() === picked) {
+          return;
+        }
+        setPicked(null);
+        if (text.trim().length < MIN_QUERY) {
+          setItems([]);
+          setStatus("idle");
+        } else {
+          setStatus("loading");
+        }
+      }}
+      onSelectionChange={(key) => {
+        const place = items.find((p) => p.id === key);
+        if (!place) {
+          return;
+        }
+        setPicked(place.label);
+        setQuery(place.label);
+        setStatus("saving");
+        onPick(place).finally(() => setStatus("idle"));
+      }}
+    >
+      <Label>Cari tempat</Label>
+      <ComboBox.InputGroup>
+        <Input placeholder="Desa, kecamatan, kota, atau masjid" />
+        <ComboBox.Trigger />
+      </ComboBox.InputGroup>
+      <Description className="flex items-center gap-2">
+        {status === "loading" || status === "saving" ? <Spinner size="sm" /> : null}
+        {hint}
+      </Description>
+      <ComboBox.Popover>
+        <ListBox items={items}>
+          {(place: Place) => (
+            <ListBox.Item id={place.id} textValue={place.label}>
+              <div className="flex flex-col">
+                <span className="font-medium">{place.name}</span>
+                <span className="text-xs text-muted">{place.label}</span>
+              </div>
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          )}
+        </ListBox>
+      </ComboBox.Popover>
+    </ComboBox>
+  );
+}
+
 export function LocationForm({value, onChange}: FormProps<"location">) {
   const set = (patch: Partial<LocationSetting>) => onChange({...value, ...patch});
   const selectedKey = LOCATIONS.some((l) => l.id === value.id) ? value.id : null;
+  const bias = useMemo(() => ({lat: value.lat, lon: value.lon}), [value.lat, value.lon]);
+
+  async function pickPlace(place: Place) {
+    const height = await fetchElevation(place.lat, place.lon);
+    const tz = nearestTimezone(place.lat, place.lon);
+    set({
+      id: 0,
+      name: place.label,
+      lat: place.lat,
+      lon: place.lon,
+      ...(tz ?? {}),
+      ...(height !== null ? {height} : {}),
+    });
+  }
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <PlaceSearch bias={bias} onPick={pickPlace} />
+      </div>
       <SearchCombo
         getText={(l) => l.name}
         items={LOCATIONS}
-        label="Lokasi"
+        label="Atau pilih kota/kabupaten"
         selectedKey={selectedKey}
         onSelect={(l) => {
           const tz = TIMEZONES.find((t) => t.id === l.zone_name);
@@ -99,6 +226,9 @@ export function LocationForm({value, onChange}: FormProps<"location">) {
       <NumberField label="Latitude" value={value.lat} onChange={(lat) => set({lat})} />
       <NumberField label="Longitude" value={value.lon} onChange={(lon) => set({lon})} />
       <NumberField label="Ketinggian (m)" value={value.height} onChange={(height) => set({height})} />
+      <p className="self-end text-sm text-muted sm:pb-2">
+        Lokasi terpilih: <span className="font-medium text-foreground">{value.name || "Koordinat kustom"}</span>
+      </p>
     </div>
   );
 }
