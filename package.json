@@ -13,6 +13,7 @@
     "@gravity-ui/icons": "^2.24.0",
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
+    "@vercel/analytics": "^2.0.1",
     "astronomia": "^4",
     "moment": "^2.31.0",
     "next": "16.4.6",
