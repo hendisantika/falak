@@ -93,3 +93,7 @@ Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-
 - Pencarian tempat: [Photon](https://photon.komoot.io) oleh Komoot, data © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright)
 - Ketinggian tempat: [Open-Meteo Elevation API](https://open-meteo.com/en/docs/elevation-api)
 - Tekstur bumi pada peta: dibawa dari project Horison/Hijriah
+
+## Lisensi
+
+Dirilis di bawah [lisensi MIT](LICENSE). Library perhitungan di `src/lib/astro/` merupakan port dari [Horison/Hijriah](https://github.com/hendisantika/hijriah) karya [MDMunir](https://github.com/mdmunir); hak cipta kode asli tetap milik penulisnya.
