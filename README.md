@@ -1,33 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Falak
 
-## Getting Started
+Aplikasi web hisab & rukyat: waktu shalat, kalender Hijriah, posisi matahari & bulan, hilal, dan gerhana matahari. Semua perhitungan dilakukan langsung di browser berdasarkan lokasi dan kriteria yang dipilih pengguna.
 
-This project uses [Bun](https://bun.sh) as the package manager.
+**Live:** https://falak.persis.or.id
+
+Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hendisantika/hijriah) karya [MDMunir](https://github.com/mdmunir) dari Nuxt 2 + AdminLTE ke Next.js + HeroUI. Library perhitungan astronominya dipertahankan dan diporting apa adanya.
+
+## Fitur
+
+| Halaman | Isi |
+|---|---|
+| `/` | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), dan kalender Hijriah bulan berjalan |
+| `/shalat` | Jadwal shalat satu bulan, bisa diunduh sebagai `.txt` |
+| `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun, dengan pasaran Jawa dan keterangan konjungsi/hilal |
+| `/hilal` | Fase bulan (konjungsi, kuarter, purnama) per tahun Hijriah |
+| `/hilal/[tahun-bulan]` | Data hilal lokal, tabel hilal seluruh kota di Indonesia, dan peta ketinggian hilal (WebGL) |
+| `/solar-eclipse` | Daftar gerhana matahari per dekade (1900–2100) |
+| `/solar-eclipse/[tanggal]` | Elemen Besselian dan peta animasi bayangan gerhana (globe, Mercator, azimuthal), bisa diekspor ke GIF |
+| `/sun`, `/moon` | Ephemeris matahari/bulan untuk rentang waktu dan interval tertentu |
+| `/polynom` | Polinomial posisi matahari/bulan beserta errornya |
+| `/calc` | Kalkulator Julian Day, ΔT, nutasi, obliquity, equation of time, dan GST |
+| `/setting` | Lokasi, koreksi waktu shalat, dan kriteria hilal |
+
+Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar tab. Lokasi bisa dipilih dari daftar kota/kabupaten bawaan atau dicari bebas sampai tingkat desa/kecamatan, misalnya "Bojongsoang"; ketinggian dan timezone terisi otomatis.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Cache Components) + React 19 + TypeScript
+- [HeroUI v3](https://heroui.com) + Tailwind CSS 4
+- [astronomia](https://github.com/commenthol/astronomia) (VSOP87, ELP/MPP02) untuk posisi matahari & bulan
+- [three.js](https://threejs.org) + shader GLSL untuk peta hilal dan gerhana
+- [Moment.js](https://momentjs.com) (locale `id`) untuk format tanggal
+- Font Geist (teks) dan Amiri (teks Arab & judul)
+- [Bun](https://bun.sh) sebagai package manager
+- Vercel (hosting + Web Analytics)
+
+## Menjalankan secara lokal
+
+Butuh [Bun](https://bun.sh) 1.3 atau lebih baru.
 
 ```bash
-bun install   # install dependencies
-bun dev       # run the development server
-bun run build # production build
-bun start     # run the production server
+bun install      # pasang dependency
+bun dev          # server development di http://localhost:3000
+bun run lint     # ESLint
+bun run build    # build production (termasuk type check)
+bun start        # jalankan hasil build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Struktur folder
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/                    # route Next.js (page.tsx tipis + *-view.tsx client component)
+│   ├── hilal/[month]/      # tab hilal lokal, /id (Indonesia), /map (peta)
+│   └── solar-eclipse/[date]/  # tab info & /map (animasi)
+├── components/
+│   ├── app-shell.tsx       # sidebar, navbar, modal pengaturan
+│   ├── shader-map.tsx      # peta bumi three.js (hilal & gerhana)
+│   ├── ornaments.tsx       # ornamen geometri Islami (SVG)
+│   ├── settings/           # form lokasi, waktu shalat, kriteria hilal
+│   └── ui.tsx              # komponen form & panel bersama
+└── lib/
+    ├── astro/              # library perhitungan (port dari hijriah)
+    │   ├── horison.js      # obliquity, nutasi, ΔT, GST, transformasi koordinat
+    │   ├── position.js     # posisi & polinomial matahari/bulan
+    │   ├── hijriyah.js     # hilal, kriteria, kalender Hijriah
+    │   ├── prayer.js       # waktu shalat
+    │   ├── solar-eclipse.js# elemen Besselian gerhana matahari
+    │   ├── time.js         # konversi Julian Day & format angka
+    │   └── location.js, global-location.js, timezone.js  # data kota & zona waktu
+    ├── geocode.ts          # pencarian tempat, ketinggian, timezone
+    └── settings.tsx        # context pengaturan (localStorage)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Semua konten halaman dirender di browser (`<ClientView>` / `<BrowserOnly>`), karena bergantung pada pengaturan di `localStorage`, jam lokal, dan WebGL.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-deploy ke production (https://falak.persis.or.id); push ke branch lain menghasilkan Preview Deployment. DNS domain dikelola di Cloudflare (CNAME `falak` ke Vercel, mode DNS only).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Alur kontribusi
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Buat GitHub issue terlebih dahulu.
+2. Kerjakan perubahan; satu commit untuk satu task.
+3. Format pesan commit: `#<issue> | @<user> | type(scope): pesan <emoji>`, contoh:
+   `#15 | @hendisantika | feat(settings): add free-text place search with elevation and timezone 🔎📍🗺️⛰️`
 
-## Deploy on Vercel
+## Sumber data & kredit
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Algoritma dan library perhitungan: [Horison/Hijriah](https://github.com/hendisantika/hijriah) oleh [MDMunir](https://github.com/mdmunir)
+- Posisi benda langit: [astronomia](https://github.com/commenthol/astronomia) (berdasarkan *Astronomical Algorithms*, Jean Meeus)
+- Pencarian tempat: [Photon](https://photon.komoot.io) oleh Komoot, data © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright)
+- Ketinggian tempat: [Open-Meteo Elevation API](https://open-meteo.com/en/docs/elevation-api)
+- Tekstur bumi pada peta: dibawa dari project Horison/Hijriah
