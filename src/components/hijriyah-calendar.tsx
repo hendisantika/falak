@@ -6,7 +6,7 @@ import {useMemo} from "react";
 
 import {Criteria, Hijriah, MONTHS} from "@/lib/astro/hijriyah";
 import {Globe, R2D} from "@/lib/astro/horison";
-import {hms, jdToCalendar, jdToDate, toArab} from "@/lib/astro/time";
+import {dateToJD, hms, jdToCalendar, jdToDate, toArab} from "@/lib/astro/time";
 import moment from "@/lib/moment";
 import type {CriteriaSetting, LocationSetting} from "@/lib/settings";
 
@@ -37,6 +37,7 @@ type MonthInfo = {
 
 type Cell = {
   d: number;
+  isToday: boolean;
   dArab: string;
   mDay: number;
   pekan: string;
@@ -57,6 +58,7 @@ export function useHijriMonth(
 
     const offset = loc.offset || 420;
     const jd = Math.floor(info.jd + 0.5 + offset / (24 * 60));
+    const todayJd = Math.floor(dateToJD(new Date()) + 0.5 + offset / (24 * 60));
     const dow = (jd + 1) % 7;
     const weeks = Math.floor((dow + info.count) / 7) + 1;
     const matrix: Cell[][] = [];
@@ -78,6 +80,7 @@ export function useHijriMonth(
         const pekan = (x - dow + jd + 3) % 5;
         row.push({
           d,
+          isToday: x - dow + jd === todayJd,
           dArab: toArab(dd),
           mDay: Math.floor(day),
           pekan: PASARAN[pekan],
@@ -157,13 +160,13 @@ export function HijriyahCalendar({
             <Calendar />
           </Button>
         )}
-        <div className="flex items-center justify-center gap-2">
+        <div className={"flex items-center justify-center gap-1 sm:gap-2 " + (onNavigate ? "px-9" : "")}>
           {onNavigate && (
             <Button isIconOnly aria-label="Bulan sebelumnya" size="sm" variant="ghost" onPress={() => nav(-1)}>
               <ChevronLeft />
             </Button>
           )}
-          <span className="text-2xl font-semibold">{info.name}</span>
+          <span className="font-arabic text-2xl font-bold text-malam sm:text-3xl">{info.name}</span>
           {onNavigate && (
             <Button isIconOnly aria-label="Bulan berikutnya" size="sm" variant="ghost" onPress={() => nav(1)}>
               <ChevronRight />
@@ -190,14 +193,16 @@ export function HijriyahCalendar({
               {row.map((cell, c) => (
                 <td
                   key={c}
+                  aria-current={cell.isToday ? "date" : undefined}
                   className={
                     "border border-separator px-0.5 py-1 align-top " +
                     (cell.isActive ? "" : "opacity-25") +
-                    (c === 5 && cell.isActive ? " bg-success-soft" : "")
+                    (c === 5 && cell.isActive ? " bg-success-soft" : "") +
+                    (cell.isToday ? " relative bg-kuningan/15 outline-2 -outline-offset-2 outline-kuningan" : "")
                   }
                 >
                   <div className="text-[0.7rem] leading-none text-muted">{cell.mDay}</div>
-                  <div className="text-2xl leading-tight">{cell.dArab}</div>
+                  <div className="font-arabic text-2xl leading-tight text-malam">{cell.dArab}</div>
                   <div className="text-[0.55rem] leading-none text-muted">{cell.pekan}</div>
                 </td>
               ))}

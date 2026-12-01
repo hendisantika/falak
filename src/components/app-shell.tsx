@@ -13,12 +13,12 @@ import {
   Xmark,
 } from "@gravity-ui/icons";
 import {Button, Modal} from "@heroui/react";
-import Image from "next/image";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {Suspense, useState} from "react";
 import type {ReactNode} from "react";
 
+import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {SettingsPanel} from "@/components/settings/settings-forms";
 import {MENU} from "@/lib/menu";
 import type {MenuItem} from "@/lib/menu";
@@ -74,13 +74,13 @@ function SidebarLinks({pathname, onNavigate}: {pathname: string; onNavigate?: ()
             className={
               "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors " +
               (active
-                ? "bg-accent text-accent-foreground"
-                : "text-foreground hover:bg-default")
+                ? "bg-kuningan/15 font-medium text-kuningan-muda ring-1 ring-kuningan/40"
+                : "text-white/75 hover:bg-white/5 hover:text-white")
             }
             href={item.href}
             onClick={onNavigate}
           >
-            <Icon className="size-4 shrink-0" />
+            <Icon className={"size-4 shrink-0 " + (active ? "text-kuningan" : "")} />
             {item.label}
           </Link>
         );
@@ -91,10 +91,25 @@ function SidebarLinks({pathname, onNavigate}: {pathname: string; onNavigate?: ()
 
 function Brand() {
   return (
-    <Link className="flex items-center gap-2 px-4 py-4" href="/">
-      <Image alt="" className="rounded-full" height={32} src="/icon.png" width={32} />
-      <span className="text-lg font-semibold tracking-wide">FALAK</span>
+    <Link className="flex items-center gap-3 px-5 py-5 text-white" href="/">
+      <KhatamStar className="size-9 shrink-0 text-kuningan" />
+      <span className="leading-tight">
+        <span className="font-arabic block text-2xl font-bold">فلك</span>
+        <span className="block text-xs text-white/60">Hisab &amp; rukyat</span>
+      </span>
     </Link>
+  );
+}
+
+/** Isi sidebar: brand, menu, dan pita pola khatam di bagian bawah. */
+function SidebarBody({onNavigate}: {onNavigate?: () => void}) {
+  return (
+    <>
+      <Brand />
+      <OrnamentRule className="mx-5 mb-2 text-kuningan/70" />
+      <Sidebar onNavigate={onNavigate} />
+      <div aria-hidden className="pattern-khatam mt-auto h-40 shrink-0 opacity-25 [mask-image:linear-gradient(to_bottom,transparent,black)]" />
+    </>
   );
 }
 
@@ -127,9 +142,8 @@ export function AppShell({children}: {children: ReactNode}) {
   return (
     <div className="flex min-h-full">
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-separator bg-surface lg:flex">
-        <Brand />
-        <Sidebar />
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-malam lg:flex">
+        <SidebarBody />
       </aside>
 
       {/* Sidebar mobile */}
@@ -141,14 +155,17 @@ export function AppShell({children}: {children: ReactNode}) {
             type="button"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto bg-surface shadow-xl">
-            <div className="flex items-center justify-between pr-2">
-              <Brand />
-              <Button isIconOnly aria-label="Tutup menu" variant="ghost" onPress={() => setMobileOpen(false)}>
-                <Xmark />
-              </Button>
-            </div>
-            <Sidebar onNavigate={() => setMobileOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto bg-malam shadow-xl">
+            <Button
+              isIconOnly
+              aria-label="Tutup menu"
+              className="absolute right-2 top-4 z-10 text-white"
+              variant="ghost"
+              onPress={() => setMobileOpen(false)}
+            >
+              <Xmark />
+            </Button>
+            <SidebarBody onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
       )}
@@ -164,8 +181,9 @@ export function AppShell({children}: {children: ReactNode}) {
           >
             <Bars />
           </Button>
-          <Link className="font-semibold lg:hidden" href="/">
-            Falak
+          <Link className="flex items-center gap-2 lg:hidden" href="/">
+            <KhatamStar className="size-5 text-zamrud" />
+            <span className="font-arabic text-lg font-bold text-malam">Falak</span>
           </Link>
           <div className="ml-auto">
             <SettingsModal />
@@ -176,7 +194,8 @@ export function AppShell({children}: {children: ReactNode}) {
           {children}
         </main>
 
-        <footer className="border-t border-separator px-4 py-3 text-xs text-muted md:px-6">
+        <footer className="px-4 pb-4 text-xs text-muted md:px-6">
+          <OrnamentRule className="mb-3" />
           Falak — port dari{" "}
           <a className="underline" href="https://github.com/hendisantika/hijriah">
             Horison/Hijriah

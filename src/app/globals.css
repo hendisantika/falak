@@ -4,4 +4,67 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-arabic: var(--font-amiri);
+
+  --color-malam: var(--falak-malam);
+  --color-malam-2: var(--falak-malam-2);
+  --color-zamrud: var(--falak-zamrud);
+  --color-kuningan: var(--falak-kuningan);
+  --color-kuningan-muda: var(--falak-kuningan-muda);
+}
+
+/*
+ * Palet Falak
+ *  malam      #13223A  langit isya (sidebar, panel hero)
+ *  zamrud     #0E6B57  aksen utama (tombol, tautan aktif)
+ *  kuningan   #C29A45  garis ornamen geometri
+ *  kertas     #F2F5F2  latar halaman (hijau sage sangat tipis)
+ *  tinta      #1B2925  teks
+ *
+ * Variabel HeroUI berada di @layer base, jadi override tanpa layer di bawah ini menang.
+ */
+:root {
+  --falak-malam: #13223a;
+  --falak-malam-2: #1c3150;
+  --falak-zamrud: #0e6b57;
+  --falak-kuningan: #c29a45;
+  --falak-kuningan-muda: #e6cf94;
+
+  --background: #f2f5f2;
+  --foreground: #1b2925;
+  --surface: #ffffff;
+  --muted: #5d6e68;
+  --separator: #dde5e0;
+  --default: #e7eeea;
+  --accent: var(--falak-zamrud);
+  --accent-foreground: #ffffff;
+  --success: #2f8f6b;
+  --success-soft: color-mix(in oklab, var(--falak-zamrud) 12%, transparent);
+  --success-soft-foreground: #0b4f40;
+  --link: var(--falak-zamrud);
+  --focus: var(--falak-kuningan);
+}
+
+/*
+ * Pola bintang khatam (8 sudut) — tile 80×80 yang bersambung ke tile tetangga
+ * membentuk kisi geometri Islami. Dua varian: kuningan (di atas latar malam)
+ * dan zamrud sangat tipis (di atas latar terang).
+ */
+.pattern-khatam {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C29A45' stroke-width='1'%3E%3Cpath d='M22 22h36v36H22z'/%3E%3Cpath d='M40 14.5 65.5 40 40 65.5 14.5 40z'/%3E%3Cpath d='M40 0v14.5M40 65.5V80M0 40h14.5M65.5 40H80M0 0l22 22M80 0 58 22M0 80l22-22M80 80 58 58'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.pattern-khatam-faint {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%230E6B57' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M22 22h36v36H22z'/%3E%3Cpath d='M40 14.5 65.5 40 40 65.5 14.5 40z'/%3E%3Cpath d='M40 0v14.5M40 65.5V80M0 40h14.5M65.5 40H80M0 0l22 22M80 0 58 22M0 80l22-22M80 80 58 58'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.font-arabic {
+  font-family: var(--font-amiri), serif;
+}
+
+/* Fokus keyboard tetap terlihat di atas latar malam */
+:focus-visible {
+  outline-color: var(--falak-kuningan);
 }

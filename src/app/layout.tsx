@@ -1,6 +1,6 @@
 import {Analytics} from "@vercel/analytics/next";
 import type {Metadata} from "next";
-import {Geist, Geist_Mono} from "next/font/google";
+import {Amiri, Geist, Geist_Mono} from "next/font/google";
 
 import {AppShell} from "@/components/app-shell";
 import {SettingsProvider} from "@/lib/settings";
@@ -17,6 +17,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Naskh klasik untuk teks Arab, angka Hijriah, dan judul. */
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Falak",
@@ -29,10 +36,10 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: LayoutProps<"/">) {
   return (
     <html
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} h-full antialiased`}
       lang="id"
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="pattern-khatam-faint min-h-full bg-background text-foreground">
         <SettingsProvider>
           <AppShell>{children}</AppShell>
         </SettingsProvider>

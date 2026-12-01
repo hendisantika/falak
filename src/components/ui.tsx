@@ -7,6 +7,8 @@ import Link from "next/link";
 import {useState} from "react";
 import type {ReactNode} from "react";
 
+import {OrnamentRule} from "@/components/ornaments";
+
 /* ------------------------------------------------------------------ */
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
@@ -23,27 +25,30 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-1 text-sm text-muted">
-            {crumbs.map((c, i) => (
-              <span key={i}>
-                {i > 0 && <span className="mx-1">/</span>}
-                {c.href ? (
-                  <Link className="hover:text-foreground hover:underline" href={c.href}>
-                    {c.label}
-                  </Link>
-                ) : (
-                  <span className="text-foreground">{c.label}</span>
-                )}
-              </span>
-            ))}
-          </nav>
-        )}
-        <h1 className="truncate text-2xl font-semibold">{title}</h1>
+    <div className="mb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          {crumbs && crumbs.length > 0 && (
+            <nav aria-label="Breadcrumb" className="mb-1 text-sm text-muted">
+              {crumbs.map((c, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="mx-1">/</span>}
+                  {c.href ? (
+                    <Link className="hover:text-foreground hover:underline" href={c.href}>
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <span className="text-foreground">{c.label}</span>
+                  )}
+                </span>
+              ))}
+            </nav>
+          )}
+          <h1 className="font-arabic truncate text-3xl font-bold leading-tight text-malam">{title}</h1>
+        </div>
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      <OrnamentRule className="mt-3 max-w-md" />
     </div>
   );
 }
