@@ -67,7 +67,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <Card className={className}>
+    <Card className={"min-w-0 " + (className ?? "")}>
       {(title || tools) && (
         <Card.Header className="flex flex-row flex-wrap items-center justify-between gap-2">
           {typeof title === "string" ? (
