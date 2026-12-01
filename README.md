@@ -6,6 +6,24 @@ Aplikasi web hisab & rukyat: waktu shalat, kalender Hijriah, posisi matahari & b
 
 Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hendisantika/hijriah) karya [MDMunir](https://github.com/mdmunir) dari Nuxt 2 + AdminLTE ke Next.js + HeroUI. Library perhitungan astronominya dipertahankan dan diporting apa adanya.
 
+![Beranda Falak: tanggal Hijriah hari ini, jadwal shalat, dan kalender Hijriah](docs/screenshots/beranda.png)
+
+## Tangkapan layar
+
+| | |
+|---|---|
+| ![Kalender Hijriah 1447 H](docs/screenshots/kalender.png) | ![Jadwal shalat satu bulan](docs/screenshots/waktu-shalat.png) |
+| **Kalender Hijriah** (`/calendar`) | **Waktu shalat** (`/shalat`) |
+| ![Fase bulan tahun 1447 H](docs/screenshots/hilal.png) | ![Peta ketinggian hilal Ramadhan 1447 H](docs/screenshots/peta-hilal.png) |
+| **Fase bulan** (`/hilal`) | **Peta hilal** (`/hilal/1447-9/map`) |
+| ![Peta animasi gerhana matahari total 8 April 2024](docs/screenshots/peta-gerhana.png) | ![Pengaturan lokasi dengan pencarian tempat](docs/screenshots/pengaturan.png) |
+| **Gerhana matahari 8 April 2024** (`/solar-eclipse/2024-04-08/map`) | **Pengaturan** (`/setting`) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-beranda.png" alt="Tampilan beranda Falak di ponsel" width="280"><br>
+  <em>Tampilan ponsel</em>
+</p>
+
 ## Fitur
 
 | Halaman | Isi |
