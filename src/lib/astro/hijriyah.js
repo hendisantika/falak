@@ -391,11 +391,13 @@ export function moonPhases(year) {
             y: year,
             m,
             deltaT: deltaT(y),
+            // moonphase.* mencari fase TERDEKAT dari tahun y; geser y sesuai
+            // fraksi fase agar yang diambil adalah fase pada lunasi yang sama.
             phases: [
                 moonphase.newMoon(y),
-                moonphase.first(y),
-                moonphase.full(y),
-                moonphase.last(y),
+                moonphase.first(y + 0.25 / 12.3685),
+                moonphase.full(y + 0.5 / 12.3685),
+                moonphase.last(y + 0.75 / 12.3685),
             ]
         }
         result.push(row);
