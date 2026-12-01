@@ -1,0 +1,41 @@
+"use client";
+
+import {Card} from "@heroui/react";
+import {useSearchParams} from "next/navigation";
+import {useState} from "react";
+
+import {HijriyahCalendar} from "@/components/hijriyah-calendar";
+import {CheckboxField, PageHeader} from "@/components/ui";
+import {YearNav} from "@/components/year-nav";
+import {currentMonth} from "@/lib/astro/hijriyah";
+import {queryNumber} from "@/lib/query";
+import {useSettings} from "@/lib/settings";
+
+const MONTHS = Array.from({length: 12}, (_, i) => i + 1);
+
+export function CalendarView() {
+  const params = useSearchParams();
+  const {location, criteria} = useSettings();
+  const [showNote, setShowNote] = useState(false);
+
+  const [currentYear] = currentMonth() as number[];
+  const y = Math.max(1, Math.floor(queryNumber(params, "y") ?? currentYear));
+
+  return (
+    <>
+      <PageHeader title="Kalender Hijriah">
+        <CheckboxField isSelected={showNote} label="Keterangan" onChange={setShowNote} />
+        <YearNav path="/calendar" value={y} />
+      </PageHeader>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {MONTHS.map((m) => (
+          <Card key={`${y}-${m}`}>
+            <Card.Content>
+              <HijriyahCalendar criteria={criteria} loc={location} month={m} showNote={showNote} year={y} />
+            </Card.Content>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}

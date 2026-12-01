@@ -65,7 +65,11 @@ export function Panel({
     <Card className={className}>
       {(title || tools) && (
         <Card.Header className="flex flex-row flex-wrap items-center justify-between gap-2">
-          {title ? <Card.Title className="text-base">{title}</Card.Title> : <span />}
+          {typeof title === "string" ? (
+            <Card.Title className="text-base">{title}</Card.Title>
+          ) : (
+            <div>{title}</div>
+          )}
           {tools && <div className="flex flex-wrap items-center gap-2">{tools}</div>}
         </Card.Header>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import {Spinner} from "@heroui/react";
+import {Suspense} from "react";
 import type {ReactNode} from "react";
 
 import {useSettings} from "@/lib/settings";
@@ -24,4 +25,16 @@ export function Loading() {
 export function BrowserOnly({children, fallback = <Loading />}: {children: ReactNode; fallback?: ReactNode}) {
   const {ready} = useSettings();
   return ready ? children : fallback;
+}
+
+/**
+ * Pembungkus standar konten page: Suspense (untuk useSearchParams/useParams)
+ * + BrowserOnly.
+ */
+export function ClientView({children}: {children: ReactNode}) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <BrowserOnly>{children}</BrowserOnly>
+    </Suspense>
+  );
 }
