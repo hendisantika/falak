@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type {Metadata} from "next";
+import {Geist, Geist_Mono} from "next/font/google";
+
+import {AppShell} from "@/components/app-shell";
+import {SettingsProvider} from "@/lib/settings";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,17 +17,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Falak",
-  description: "Falak — Next.js + TypeScript + Tailwind CSS + HeroUI",
+  title: {
+    default: "Falak",
+    template: "%s | Falak",
+  },
+  description:
+    "Falak — waktu shalat, posisi matahari & bulan, hilal, gerhana matahari, dan kalender Hijriah.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({children}: LayoutProps<"/">) {
   return (
     <html
-      lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="id"
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">{children}</body>
+      <body className="min-h-full bg-background text-foreground">
+        <SettingsProvider>
+          <AppShell>{children}</AppShell>
+        </SettingsProvider>
+      </body>
     </html>
   );
 }
