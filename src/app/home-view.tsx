@@ -3,6 +3,7 @@
 import {Card} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 
+import {CriteriaSelect} from "@/components/criteria-select";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import type {HijriMonth} from "@/components/hijriyah-calendar";
 import {Crescent, KhatamStar, OrnamentRule} from "@/components/ornaments";
@@ -41,11 +42,11 @@ function NextHolidays({nowMs}: {nowMs: number}) {
   return (
     <Card aria-labelledby="hari-raya">
       <Card.Content>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 className="font-semibold" id="hari-raya">
             Hari Raya Berikutnya
           </h2>
-          <span className="text-xs text-muted">Kriteria {criteriaLabel(criteria)}</span>
+          <CriteriaSelect />
         </div>
         <ul className="grid gap-3 sm:grid-cols-3">
           {list.map((h) => {

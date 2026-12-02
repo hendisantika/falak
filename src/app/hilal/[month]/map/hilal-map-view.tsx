@@ -10,6 +10,7 @@ import {CheckboxField, Panel, SelectField} from "@/components/ui";
 import {TEXTURE_FRAGMENT_SHADER} from "@/lib/astro/shaders";
 import {computeMapGrid, MAP_CRITERIA, mapZone} from "@/lib/hilal";
 import type {MapCriteria, MapGrid} from "@/lib/hilal";
+import {useSettings} from "@/lib/settings";
 
 import {DaySwitch, HilalMonthShell} from "../hilal-month-shell";
 import type {HilalMonthContext} from "../hilal-month-shell";
@@ -108,7 +109,11 @@ function HilalMap({year, month, monthName}: HilalMonthContext) {
   const mapRef = useRef<ShaderMapHandle>(null);
   const [day, setDay] = useState(0);
   const [step, setStep] = useState(3);
-  const [criteria, setCriteria] = useState<MapCriteria>("MABIMS");
+  const settings = useSettings();
+  // Default mengikuti kriteria kalender di Pengaturan (MABIMS = kriteria PERSIS); Ummul Qura tidak punya peta.
+  const [criteria, setCriteria] = useState<MapCriteria>(() =>
+    settings.criteria === "TURKI" || settings.criteria === "WH" ? settings.criteria : "MABIMS",
+  );
   const [contour, setContour] = useState(true);
   const [scale, setScale] = useState(100);
   const [type, setType] = useState<Extract<MapType, "mer" | "globe">>("mer");

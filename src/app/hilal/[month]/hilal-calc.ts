@@ -149,7 +149,7 @@ export function hisabSections(r: HisabAwalBulanResult, offset: number, view: {su
   const criteria: Section = {
     title: "Kriteria Awal Bulan",
     fields: [
-      {label: "MABIMS", value: STATUS.visible(r.imkanMabimsStatus)},
+      {label: "MABIMS (PERSIS)", value: STATUS.visible(r.imkanMabimsStatus)},
       {label: "Turki/KHGT", value: STATUS.visible(r.imkanTurkiStatus)},
       {label: "Wujudul Hilal", value: STATUS.wujud(r.wujudHilalStatus)},
       {label: "Range-q Odeh", value: h.qOdeh.toFixed(4)},

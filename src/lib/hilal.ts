@@ -63,7 +63,7 @@ type Zone = {color: [number, number, number]; label: string};
 
 /** Warna & label zona per kriteria; zona terakhir = tidak memenuhi (tanpa warna). */
 export const MAP_CRITERIA: {id: MapCriteria; label: string; zones: Zone[]}[] = [
-  {id: "MABIMS", label: "IR MABIMS (tinggi mar'i ≥ 3° & elongasi ≥ 6,4°)", zones: [{color: [0, 200, 83], label: "Memenuhi IR MABIMS"}]},
+  {id: "MABIMS", label: "IR MABIMS · kriteria PERSIS (tinggi mar'i ≥ 3° & elongasi ≥ 6,4°)", zones: [{color: [0, 200, 83], label: "Memenuhi IR MABIMS"}]},
   {id: "TURKI", label: "Turki/KHGT (tinggi geosentris ≥ 5° & elongasi ≥ 8°)", zones: [{color: [0, 176, 255], label: "Memenuhi Turki/KHGT"}]},
   {id: "WH", label: "Wujudul Hilal (piringan atas bulan di atas ufuk saat ghurub)", zones: [{color: [255, 193, 7], label: "Hilal wujud"}]},
   {

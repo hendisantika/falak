@@ -4,6 +4,7 @@ import {Card} from "@heroui/react";
 import {useSearchParams} from "next/navigation";
 import {useState} from "react";
 
+import {CriteriaSelect} from "@/components/criteria-select";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import {CheckboxField, PageHeader} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
@@ -23,7 +24,8 @@ export function CalendarView() {
 
   return (
     <>
-      <PageHeader title={`Kalender Hijriah (${criteriaLabel(criteria)})`}>
+      <PageHeader title={`Kalender Hijriah · ${criteriaLabel(criteria)}`}>
+        <CriteriaSelect />
         <CheckboxField isSelected={showNote} label="Keterangan" onChange={setShowNote} />
         <YearNav path="/calendar" value={y} />
       </PageHeader>
