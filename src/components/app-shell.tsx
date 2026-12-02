@@ -31,8 +31,17 @@ function MosqueIcon(props: {className?: string}) {
   );
 }
 
+function KaabaIcon(props: {className?: string}) {
+  return (
+    <svg aria-hidden fill="currentColor" height="16" viewBox="0 0 16 16" width="16" {...props}>
+      <path d="M2 4.5 8 2l6 2.5v8L8 15l-6-2.5v-8Zm1.5 1.6v1.3L8 9.2l4.5-1.8V6.1L8 7.9 3.5 6.1Z" />
+    </svg>
+  );
+}
+
 const ICONS: Record<MenuItem["icon"], (p: {className?: string}) => ReactNode> = {
   mosque: MosqueIcon,
+  qibla: KaabaIcon,
   sun: Sun,
   moon: Moon,
   hilal: Moon,

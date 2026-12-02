@@ -32,6 +32,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 |---|---|
 | `/` | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), dan kalender Hijriah bulan berjalan |
 | `/shalat` | Jadwal shalat satu bulan (Subuh, Syuruq, Duha, Zuhur, Asar, Magrib, Isya, Akhir Isya), bisa diunduh sebagai CSV/TXT |
+| `/qibla` | Arah kiblat & jarak ke Ka'bah (spherical, ellipsoid, Vincenty) dengan kompas, jam bayangan kiblat per bulan (CSV), rashdul kiblat Matahari, antipoda Ka'bah, dan rashdul kiblat Bulan |
 | `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa dan keterangan ijtimak/hilal |
 | `/hilal` | Fase bulan (ijtimak, kuarter, purnama) per tahun Hijriah |
 | `/hilal/[tahun-bulan]` | Hisab awal bulan sesuai lokasi (geosentris/toposentris), tabel per-provinsi / se-Indonesia, dan peta visibilitas hilal (MABIMS, Turki, Wujud Hilal, Odeh, Yallop, SAAO, Maunder, Bruin) |
@@ -44,7 +45,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 
 Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times.persis.or.id](https://times.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).
 
-Fitur lain juga memakai persis-times dan dicocokkan dengan times.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), serta gerhana matahari global & lokal (`SolarEclipseService`). Polinomial dan kalkulator memakai fungsi dasar yang sama (ΔT, nutasi, obliquitas, EoT, GAST).
+Fitur lain juga memakai persis-times dan dicocokkan dengan times.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), gerhana matahari global & lokal (`SolarEclipseService`), serta arah kiblat, bayangan kiblat, rashdul kiblat, dan antipoda (`QiblaService`). Rashdul kiblat Bulan dihitung dari kulminasi atas Bulan di Makkah memakai `MoonFunction`, karena `getRashdulBulanRange` di persis-times 0.1.1 menghasilkan kulminasi bawah (bergeser ±12 jam). Polinomial dan kalkulator memakai fungsi dasar yang sama (ΔT, nutasi, obliquitas, EoT, GAST).
 
 Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar tab. Lokasi bisa dipilih dari daftar kota/kabupaten bawaan atau dicari bebas sampai tingkat desa/kecamatan, misalnya "Bojongsoang"; ketinggian dan timezone terisi otomatis.
 

@@ -1,11 +1,12 @@
 export type MenuItem = {
   label: string;
   href: string;
-  icon: "mosque" | "sun" | "moon" | "hilal" | "eclipse" | "calendar" | "function" | "calculator";
+  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "calendar" | "function" | "calculator";
 };
 
 export const MENU: MenuItem[] = [
   {label: "Waktu Shalat", href: "/shalat", icon: "mosque"},
+  {label: "Arah Kiblat", href: "/qibla", icon: "qibla"},
   {label: "Posisi Matahari", href: "/sun", icon: "sun"},
   {label: "Posisi Bulan", href: "/moon", icon: "moon"},
   {label: "Hilal", href: "/hilal", icon: "hilal"},
