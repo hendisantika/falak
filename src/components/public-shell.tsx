@@ -6,6 +6,7 @@ import {useSearchParams} from "next/navigation";
 import {Suspense} from "react";
 import type {ReactNode} from "react";
 
+import {CopyrightYear} from "@/components/copyright-year";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {useMe} from "@/lib/use-me";
 
@@ -108,15 +109,10 @@ export function PublicShell({children}: {children: ReactNode}) {
         <OrnamentRule className="mb-4" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>
-            Falak — port dari{" "}
-            <a className="underline" href="https://github.com/hendisantika/hijriah">
-              Horison/Hijriah
-            </a>{" "}
-            oleh{" "}
-            <a className="underline" href="https://github.com/mdmunir">
-              MDMunir
+            <CopyrightYear /> Falak · Dewan Hisab &amp; Rukyat (DHR){" "}
+            <a className="underline" href="https://persis.or.id">
+              Pimpinan Pusat PERSIS
             </a>
-            . Hitungan selaras PERSIS Times.
           </span>
           <Link className="underline" href="/privasi">
             Kebijakan Privasi &amp; Syarat Layanan

@@ -9,6 +9,7 @@ import type {ReactNode} from "react";
 
 import {AuthMenu} from "@/components/auth-menu";
 import {MENU_ICONS} from "@/components/menu-icons";
+import {CopyrightYear} from "@/components/copyright-year";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {SettingsPanel} from "@/components/settings/settings-forms";
 import {MENU} from "@/lib/menu";
@@ -174,15 +175,11 @@ export function AppShell({children}: {children: ReactNode}) {
 
         <footer className="px-4 pb-4 text-xs text-muted md:px-6">
           <OrnamentRule className="mb-3" />
-          Falak — port dari{" "}
-          <a className="underline" href="https://github.com/hendisantika/hijriah">
-            Horison/Hijriah
+          <CopyrightYear /> Falak · Dewan Hisab &amp; Rukyat (DHR){" "}
+          <a className="underline" href="https://persis.or.id">
+            Pimpinan Pusat PERSIS
           </a>{" "}
-          oleh{" "}
-          <a className="underline" href="https://github.com/mdmunir">
-            MDMunir
-          </a>
-          . Dibangun dengan Next.js &amp; HeroUI. ·{" "}
+          ·{" "}
           <Link className="underline" href="/privasi">
             Privasi &amp; Syarat
           </Link>
