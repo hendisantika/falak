@@ -1,7 +1,7 @@
 export type MenuItem = {
   label: string;
   href: string;
-  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "function" | "calculator";
+  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "sphere" | "function" | "calculator";
 };
 
 export const MENU: MenuItem[] = [
@@ -17,6 +17,7 @@ export const MENU: MenuItem[] = [
   {label: "Konversi Tanggal", href: "/convert", icon: "convert"},
   {label: "Julian Day", href: "/julian-day", icon: "julian"},
   {label: "Jarak Safar", href: "/safar", icon: "safar"},
+  {label: "Bola Langit", href: "/celestial-sphere", icon: "sphere"},
   {label: "Generate Polinomial", href: "/polynom", icon: "function"},
   {label: "Kalkulator", href: "/calc", icon: "calculator"},
 ];

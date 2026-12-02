@@ -8,6 +8,7 @@ import {
   Circle,
   Function as FunctionIcon,
   Gear,
+  Globe,
   Hashtag,
   House,
   Route,
@@ -65,6 +66,7 @@ const ICONS: Record<MenuItem["icon"], (p: {className?: string}) => ReactNode> = 
   convert: ArrowRightArrowLeft,
   julian: Hashtag,
   safar: Route,
+  sphere: Globe,
   function: FunctionIcon,
   calculator: Calculator,
 };
