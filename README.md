@@ -34,6 +34,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/shalat` | Jadwal shalat satu bulan (Subuh, Syuruq, Duha, Zuhur, Asar, Magrib, Isya, Akhir Isya), bisa diunduh sebagai CSV/TXT |
 | `/qibla` | Arah kiblat & jarak ke Ka'bah (spherical, ellipsoid, Vincenty) dengan kompas, jam bayangan kiblat per bulan (CSV), rashdul kiblat Matahari, antipoda Ka'bah, dan rashdul kiblat Bulan |
 | `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa, keterangan ijtimak/hilal, dan Tanggal Penting seperti Almanak PERSIS Times (hari raya, saum sunah, hari Tasyrik) |
+| `/compare` | Perbandingan Kriteria: tanggal 1 bulan Hijriah menurut IR MABIMS (PERSIS), Turki/KHGT, Wujudul Hilal, dan Ummul Qura untuk rentang tahun & bulan pilihan, dengan penanda beda dua kriteria dan unduhan CSV/Excel |
 | `/convert` | Konversi tanggal Masehi ↔ Hijriah Hakiki (kriteria MABIMS/PERSIS, Wujud Hilal, Turki/KHGT, Ummul Qura) dan Urfi (aritmetik), beserta perbandingan semua sistem (CSV/Excel) |
 | `/julian-day` | Masehi + jam (UT/WIB/WITA/WIT) → Julian Day & MJD, serta Julian Day → Masehi (UT & waktu lokal) |
 | `/safar` | Jarak Safar: jarak geodesik Vincenty (WGS84) & azimut antara Rumahku dan Lokasi 2 (cari tempat, tempel koordinat desimal/DMS, atau lokasi perangkat), dibandingkan dengan minimal safar (bawaan 5 km) |
