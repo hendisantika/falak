@@ -7,6 +7,7 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import {ShaderMap} from "@/components/shader-map";
 import type {MapType, ShaderMapHandle, UniformValues} from "@/components/shader-map";
 import {CheckboxField, Panel, SelectField} from "@/components/ui";
+import {fileName} from "@/lib/export";
 import {SOLAR_ECLIPSE_FRAGMENT_SHADER} from "@/lib/astro/shaders";
 import {jdToDate} from "@/lib/astro/time";
 import {poly} from "@/lib/eclipse";
@@ -112,7 +113,7 @@ function EclipseMap({global: r, date}: EclipseContext) {
         renderFrame(STEPS * progress);
         setGif({open: true, progress: Math.floor(progress * 100)});
       },
-      {duration: 30, fps: 10, filename: `gerhana-matahari-${date}.gif`},
+      {duration: 30, fps: 10, filename: `${fileName("gerhana-matahari", date)}.gif`},
     );
     setGif({open: false, progress: 0});
     mapRef.current?.setValues(values);

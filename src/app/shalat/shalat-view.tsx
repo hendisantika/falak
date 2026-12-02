@@ -6,6 +6,7 @@ import {useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
 import {DownloadButtons, NavLinks, PageHeader, Panel} from "@/components/ui";
+import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 import {Globe} from "@/lib/astro/horison";
 import {padMiddle} from "@/lib/astro/time";
@@ -86,7 +87,7 @@ export function ShalatView() {
           />
         }
         tools={
-          <DownloadButtons filename={`waktu-shalat-${y}-${String(m).padStart(2, "0")}`} tables={[table]} text={text} />
+          <DownloadButtons filename={fileName("waktu-shalat", `${y}-${String(m).padStart(2, "0")}`, placeSlug(location))} tables={[table]} text={text} />
         }
       >
         <p className="mb-3 text-sm text-muted">

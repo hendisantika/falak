@@ -7,6 +7,7 @@ import {useMemo, useState} from "react";
 
 import {DownloadButtons, Output, PageHeader, Panel, TextInput} from "@/components/ui";
 import {dateToJD, strToDate} from "@/lib/astro/time";
+import {fileName} from "@/lib/export";
 import moment from "@/lib/moment";
 import {withQuery} from "@/lib/query";
 
@@ -83,7 +84,7 @@ export function CalcView() {
           onChange={setDraft}
         />
       </Panel>
-      <Panel title="Hasil" tools={<DownloadButtons filename="calc" isDisabled={!!result.error} tables={tables} text={output} />}>
+      <Panel title="Hasil" tools={<DownloadButtons filename={fileName("kalkulator", String(result.rows[1]?.[1] ?? "").replace(/:/g, ""))} isDisabled={!!result.error} tables={tables} text={output} />}>
         <Output>{output}</Output>
       </Panel>
     </>

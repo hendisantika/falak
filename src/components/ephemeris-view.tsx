@@ -18,6 +18,7 @@ import type {Option} from "@/components/ui";
 import {dms, hms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
 import {deltaT as realDeltaT, ephemeris} from "@/lib/ephemeris";
 import type {AltMethod, Body, EphemerisRow, TimeScale} from "@/lib/ephemeris";
+import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 import moment from "@/lib/moment";
 import {queryNumber, withQuery} from "@/lib/query";
@@ -337,7 +338,11 @@ export function EphemerisView({body}: {body: Body}) {
         title={`Hasil (${result.rows.length} baris)`}
         tools={
           <DownloadButtons
-            filename={config.filename}
+            filename={fileName(
+              config.filename,
+              from.slice(0, 10),
+              placeSlug(lat === location.lat && lon === location.lon ? {...location} : {lat, lon}),
+            )}
             isDisabled={!result.rows.length}
             tables={tables}
             text={result.rows.length ? output : ""}

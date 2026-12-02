@@ -8,6 +8,7 @@ import {ShaderMap} from "@/components/shader-map";
 import type {MapType, ShaderMapHandle} from "@/components/shader-map";
 import {CheckboxField, Panel, SelectField} from "@/components/ui";
 import {TEXTURE_FRAGMENT_SHADER} from "@/lib/astro/shaders";
+import {daySlug, fileName} from "@/lib/export";
 import {computeMapGrid, MAP_CRITERIA, mapZone} from "@/lib/hilal";
 import type {MapCriteria, MapGrid} from "@/lib/hilal";
 import {useSettings} from "@/lib/settings";
@@ -105,7 +106,7 @@ async function renderTexture(grid: MapGrid, criteria: MapCriteria, contour: bool
   return canvas.toDataURL("image/png");
 }
 
-function HilalMap({year, month, monthName}: HilalMonthContext) {
+function HilalMap({year, month}: HilalMonthContext) {
   const mapRef = useRef<ShaderMapHandle>(null);
   const [day, setDay] = useState(0);
   const [step, setStep] = useState(3);
@@ -170,7 +171,9 @@ function HilalMap({year, month, monthName}: HilalMonthContext) {
           isDisabled={!texture}
           size="sm"
           variant="secondary"
-          onPress={() => mapRef.current?.downloadPNG(`peta-visibilitas-${monthName}-${criteria}-${day}.png`)}
+          onPress={() => mapRef.current?.downloadPNG(
+              `${fileName("peta-hilal", `${year}-${String(month).padStart(2, "0")}`, criteria, daySlug(day))}.png`,
+            )}
         >
           <ArrowDownToLine />
           Simpan PNG

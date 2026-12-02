@@ -5,6 +5,7 @@ import type {ReactNode} from "react";
 
 import {DownloadButtons, Panel} from "@/components/ui";
 import {dms} from "@/lib/astro/time";
+import {daySlug, fileName, placeSlug} from "@/lib/export";
 import {hisab} from "@/lib/hilal";
 import {useSettings} from "@/lib/settings";
 
@@ -52,7 +53,7 @@ function SectionPanel({section, tools}: {section: Section; tools?: ReactNode}) {
 }
 
 function LocalHisab({year, month, monthName}: HilalMonthContext) {
-  const {location} = useSettings();
+  const {location, criteria} = useSettings();
   const [day, setDay] = useState(0);
   const [sunView, setSunView] = useState<View>("geo");
   const [moonView, setMoonView] = useState<View>("geo");
@@ -97,7 +98,7 @@ function LocalHisab({year, month, monthName}: HilalMonthContext) {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <DaySwitch value={day} onChange={setDay} />
-        <DownloadButtons filename={`hisab-${year}-${month}`} tables={tables} text={text} />
+        <DownloadButtons filename={fileName("hisab", `${year}-${String(month).padStart(2, "0")}`, placeSlug(location), criteria, daySlug(day))} tables={tables} text={text} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-4">

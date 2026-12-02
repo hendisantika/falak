@@ -4,6 +4,7 @@ import {useMemo, useState} from "react";
 
 import {DownloadButtons, Panel} from "@/components/ui";
 import type {SolarEclipseGlobalResult} from "@/lib/eclipse";
+import {fileName} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 
 import {formatDms, formatDuration, formatHms, formatJd} from "../eclipse-shared";
@@ -246,7 +247,7 @@ function GlobalInfo({global: r, date, id}: EclipseContext) {
         tools={
           <div className="flex items-center gap-2">
             <ScaleSwitch value={scale} onChange={setScale} />
-            <DownloadButtons filename={`gerhana-matahari-${date}`} tables={tables} text={text} />
+            <DownloadButtons filename={fileName("gerhana-matahari", date)} tables={tables} text={text} />
           </div>
         }
       >

@@ -7,6 +7,7 @@ import {DownloadButtons, Panel, SelectField} from "@/components/ui";
 import {INDONESIA_LOCATIONS} from "@/lib/astro/data";
 import type {LocationData} from "@/lib/astro/data";
 import {dms} from "@/lib/astro/time";
+import {daySlug, fileName} from "@/lib/export";
 import {CITY_ELEVATION, hisab} from "@/lib/hilal";
 import {useSettings} from "@/lib/settings";
 
@@ -134,7 +135,13 @@ function IndonesiaTable({year, month, monthName}: HilalMonthContext) {
       </Panel>
       <Panel
         title={`${province === ALL ? "Se-Indonesia" : province} · ${rows.length} kota · ${visibleCount} memenuhi IR MABIMS`}
-        tools={done ? <DownloadButtons filename={`hisab-${year}-${month}-indonesia`} tables={tables} /> : null}
+        tools={done ? <DownloadButtons filename={fileName(
+                "hisab",
+                `${year}-${String(month).padStart(2, "0")}`,
+                "indonesia",
+                province === ALL ? "" : province,
+                daySlug(day),
+              )} tables={tables} /> : null}
       >
         {!done && (
           <ProgressBar aria-label="Progres hisab" className="mb-3" value={progress}>

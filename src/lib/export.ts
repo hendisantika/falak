@@ -3,6 +3,43 @@
  * `write-excel-file` dimuat dinamis saat tombol Excel ditekan agar tidak menambah bundle halaman.
  */
 
+/** Huruf kecil, tanpa diakritik/spasi; pemisah "-". Titik dipertahankan (koordinat). */
+export function slug(value: string | number): string {
+  return String(value)
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Nama berkas unduhan seragam: `falak-<fitur>-<periode>[-<lokasi>][-<opsi>]` (tanpa ekstensi).
+ * Bagian kosong dilewati.
+ */
+export function fileName(...parts: (string | number | null | undefined | false)[]): string {
+  return ["falak", ...parts]
+    .filter((p): p is string | number => p !== null && p !== undefined && p !== false && p !== "")
+    .map(slug)
+    .filter(Boolean)
+    .join("-");
+}
+
+/** Bagian lokasi: nama tempat (sebelum koma) atau koordinat, mis. "jakarta-pusat" / "6.17s-106.83e". */
+export function placeSlug(loc: {name?: string; lat: number; lon: number}): string {
+  const name = loc.name?.split(",")[0]?.trim();
+  if (name) {
+    return slug(name);
+  }
+  const f = (v: number) => Math.abs(v).toFixed(2);
+  return `${f(loc.lat)}${loc.lat < 0 ? "s" : "n"}-${f(loc.lon)}${loc.lon < 0 ? "w" : "e"}`;
+}
+
+/** Opsi "tambah hari": 0 → kosong, 1 → "plus1", -1 → "minus1". */
+export function daySlug(day: number): string {
+  return day === 0 ? "" : `${day > 0 ? "plus" : "minus"}${Math.abs(day)}`;
+}
+
 export type ExportCell = string | number | null | undefined;
 
 export type ExportTable = {

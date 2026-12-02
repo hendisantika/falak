@@ -10,6 +10,7 @@ import {YearNav} from "@/components/year-nav";
 import {dms, jdToDate} from "@/lib/astro/time";
 import moment from "@/lib/moment";
 import {moonRashdul, QIBLA_METHODS, qiblaDirections, shadowMonth, yearEvents} from "@/lib/qibla";
+import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 import type {QiblaEventResult, QiblaMethod, ShadowTime} from "@/lib/qibla";
 import {queryNumber, withQuery} from "@/lib/query";
@@ -280,7 +281,7 @@ export function QiblaView() {
             ]}
           />
         }
-        tools={<DownloadButtons filename={`kiblat-${y}-${String(m).padStart(2, "0")}`} tables={tables} />}
+        tools={<DownloadButtons filename={fileName("arah-kiblat", `${y}-${String(m).padStart(2, "0")}`, placeSlug(location), method)} tables={tables} />}
       >
         <p className="mb-3 text-sm text-muted">
           Pada jam berikut bayangan benda tegak lurus menunjuk tepat ke arah kiblat (metode {methodLabel}). Jam yang dicoret

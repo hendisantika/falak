@@ -6,6 +6,7 @@ import {useMemo, useState} from "react";
 
 import {DownloadButtons, Output, PageHeader, Panel, SelectField, TextInput} from "@/components/ui";
 import type {Option} from "@/components/ui";
+import {fileName} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 import {padMiddle, strToDate, dateToJD, toScientific} from "@/lib/astro/time";
 import moment from "@/lib/moment";
@@ -182,7 +183,7 @@ export function PolynomView() {
         title="Hasil"
         tools={
           <DownloadButtons
-            filename={`polynomial-${NAMES[query.body]}`}
+            filename={fileName("polinomial", NAMES[query.body], query.T0.slice(0, 10))}
             isDisabled={!valid}
             tables={tables ?? []}
             text={valid ? output : ""}
