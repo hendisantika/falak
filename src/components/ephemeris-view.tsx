@@ -15,14 +15,14 @@ import {
   TextInput,
 } from "@/components/ui";
 import type {Option} from "@/components/ui";
-import {Globe, R2D} from "@/lib/astro/horison";
-import {Moon, Solar} from "@/lib/astro/position";
-import {dms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
+import {dms, hms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
+import {deltaT as realDeltaT, ephemeris} from "@/lib/ephemeris";
+import type {AltMethod, Body, EphemerisRow, TimeScale} from "@/lib/ephemeris";
 import moment from "@/lib/moment";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 
-export type Body = "sun" | "moon";
+export type {Body};
 
 type Unit = "s" | "m" | "h" | "d";
 
@@ -35,103 +35,104 @@ const UNITS: Record<Unit, {label: string; value: number}> = {
 
 const UNIT_OPTIONS: Option<Unit>[] = (Object.keys(UNITS) as Unit[]).map((k) => ({id: k, label: UNITS[k].label}));
 
-type Column = {key: string; label: string; c: string};
+type Key = Exclude<keyof EphemerisRow, "jd">;
+type Column = {key: Key; label: string; c: string};
 
-const COMMON_COLUMNS: Column[] = [
-  {key: "jd", label: "Julian Day", c: "Julian Day"},
-  {key: "lon", label: "Longitude (°)", c: "Lon(°)"},
-  {key: "lat", label: "Latitude (°)", c: "Lat(°)"},
-  {key: "ra", label: "RA (°)", c: "RA(°)"},
-  {key: "gha", label: "GHA (°)", c: "GHA(°)"},
-  {key: "dec", label: "Dec (°)", c: "Dec(°)"},
-  {key: "alt", label: "Altitude (°)", c: "Alt(°)"},
-  {key: "az", label: "Azimut (selatan °)", c: "Az(°)"},
+/** Urutan kolom awal mengikuti "Data Ephemeris" PERSIS Times. */
+const SUN_COLUMNS: Column[] = [
+  {key: "lon", label: "Apparent Longitude", c: "App Lon"},
+  {key: "lat", label: "Ecliptic Latitude", c: "Ecl Lat"},
+  {key: "ra", label: "Apparent Right Ascension", c: "App RA"},
+  {key: "dec", label: "Apparent Declination", c: "App Dec"},
+  {key: "hp", label: "Horizontal Parallax", c: "HP"},
+  {key: "sd", label: "Semi Diameter", c: "SD"},
+  {key: "au", label: "True Geocentric Distance (AU)", c: "Jarak(AU)"},
+  {key: "eot", label: "Equation of Time", c: "EoT"},
+  {key: "gha", label: "GHA", c: "GHA"},
+  {key: "lha", label: "LHA", c: "LHA"},
+  {key: "alt", label: "Altitude", c: "Alt"},
+  {key: "az", label: "Azimut (dari utara)", c: "Az"},
   {key: "range", label: "Jarak (KM)", c: "Jarak(KM)"},
-  {key: "hp", label: "Horizontal Paralax (°)", c: "HP(°)"},
-  {key: "sd", label: "Semi Diameter (°)", c: "SD(°)"},
-];
-
-const TAIL_COLUMNS: Column[] = [
   {key: "deltaT", label: "Delta T (detik)", c: "deltaT"},
-  {key: "gst", label: "GST (°)", c: "GST(°)"},
-  {key: "ε", label: "Obliquity ε (°)", c: "ε(°)"},
 ];
 
 const MOON_COLUMNS: Column[] = [
-  {key: "phase", label: "Fase (°)", c: "  Fase(°)  "},
-  {key: "fraction", label: "Fraksi iluminasi (%)", c: "Fraksi(%)"},
-  {key: "elongation", label: "Elongasi (°)", c: "Elongasi(°)"},
+  {key: "lon", label: "Apparent Longitude", c: "App Lon"},
+  {key: "lat", label: "Apparent Latitude", c: "App Lat"},
+  {key: "ra", label: "Apparent Right Ascension", c: "App RA"},
+  {key: "dec", label: "Apparent Declination", c: "App Dec"},
+  {key: "hp", label: "Horizontal Parallax", c: "HP"},
+  {key: "sd", label: "Semi Diameter", c: "SD"},
+  {key: "limb", label: "Angle Bright Limb", c: "Bright Limb"},
+  {key: "fraction", label: "Fraction Illumination", c: "Fraksi"},
+  {key: "gha", label: "GHA", c: "GHA"},
+  {key: "lha", label: "LHA", c: "LHA"},
+  {key: "alt", label: "Altitude", c: "Alt"},
+  {key: "az", label: "Azimut (dari utara)", c: "Az"},
+  {key: "elongation", label: "Elongasi", c: "Elongasi"},
+  {key: "phase", label: "Sudut Fase", c: "Fase"},
+  {key: "range", label: "Jarak (KM)", c: "Jarak(KM)"},
+  {key: "deltaT", label: "Delta T (detik)", c: "deltaT"},
 ];
 
+/** Kolom yang tampil secara default = kolom tabel PERSIS Times. */
+const DEFAULT_VISIBLE: Record<Body, Key[]> = {
+  sun: ["lon", "lat", "ra", "dec", "hp", "sd", "au", "eot", "gha"],
+  moon: ["lon", "lat", "ra", "dec", "hp", "sd", "limb", "fraction", "gha"],
+};
+
 const CONFIG = {
-  sun: {
-    title: "Posisi Matahari",
-    path: "/sun",
-    filename: "posisi-matahari.txt",
-    columns: [...COMMON_COLUMNS, ...TAIL_COLUMNS],
-  },
-  moon: {
-    title: "Posisi Bulan",
-    path: "/moon",
-    filename: "posisi-bulan.txt",
-    columns: [...COMMON_COLUMNS, ...MOON_COLUMNS, ...TAIL_COLUMNS],
-  },
+  sun: {title: "Posisi Matahari", filename: "posisi-matahari.txt", columns: SUN_COLUMNS},
+  moon: {title: "Posisi Bulan", filename: "posisi-bulan.txt", columns: MOON_COLUMNS},
 } as const;
 
 const ANGLE_FORMAT: Option<"decimal" | "dms">[] = [
-  {id: "decimal", label: "Desimal"},
   {id: "dms", label: "DMS"},
+  {id: "decimal", label: "Desimal"},
 ];
 
-const ALT_OPTIONS: Option<"g" | "t" | "a">[] = [
+const ALT_OPTIONS: Option<AltMethod>[] = [
   {id: "g", label: "Geosentris"},
-  {id: "t", label: "Toposentris"},
-  {id: "a", label: "Apparent"},
+  {id: "t", label: "Toposentris (tanpa refraksi)"},
+  {id: "a", label: "Toposentris apparent"},
+  {id: "o", label: "Toposentris observed"},
 ];
 
-type Row = Record<string, number> & {jd: number};
+const SCALE_OPTIONS: Option<TimeScale>[] = [
+  {id: "TD", label: "TD (seperti PERSIS Times)"},
+  {id: "UT", label: "UT"},
+];
 
-let solar: InstanceType<typeof Solar> | null = null;
-let moonPos: InstanceType<typeof Moon> | null = null;
-
-function getBody(body: Body) {
-  if (body === "sun") {
-    return (solar ??= new Solar());
-  }
-  if (!moonPos) {
-    moonPos = new Moon();
-    (moonPos as unknown as {solar: unknown}).solar = new Solar();
-  }
-  return moonPos;
-}
-
-function formatValue(body: Body, key: string, value: number, isDms: boolean): string {
+function formatValue(body: Body, key: Key, value: number | undefined, isDms: boolean): string {
   if (value === undefined || value === null || Number.isNaN(value)) {
     return "-";
   }
   switch (key) {
-    case "jd":
-      return value.toFixed(6);
     case "deltaT":
       return value.toFixed(2);
     case "fraction":
-      return value.toFixed(2);
+      return value.toFixed(8);
+    case "au":
+      return value.toFixed(9);
     case "range":
       return value.toFixed(body === "sun" ? 1 : 3);
+    case "eot":
+      return isDms ? hms(value / 60, 0, true) : value.toFixed(4);
+    // Presisi detik busur mengikuti tabel PERSIS Times.
     case "lat":
       if (body === "sun") {
-        return isDms ? dms(value, 5, true) : value.toFixed(8);
+        return isDms ? dms(value, 2, true) : value.toFixed(8);
       }
-      return isDms ? dms(value, 2) : value.toFixed(5);
+      return isDms ? dms(value, 0) : value.toFixed(6);
     case "hp":
       if (body === "sun") {
-        return isDms ? dms(value, 5, true) : value.toFixed(8);
+        return isDms ? dms(value, 7, true) : value.toFixed(8);
       }
-      return isDms ? dms(value, 3, true) : value.toFixed(6);
+      return isDms ? dms(value, 0) : value.toFixed(6);
     case "sd":
-      return isDms ? dms(value, 3, true) : value.toFixed(6);
+      return isDms ? dms(value, 2, true) : value.toFixed(6);
     default:
-      return isDms ? dms(value, 2) : value.toFixed(5);
+      return isDms ? dms(value, 0) : value.toFixed(5);
   }
 }
 
@@ -142,14 +143,18 @@ export function EphemerisView({body}: {body: Body}) {
   const pathname = usePathname();
   const {location} = useSettings();
 
+  // Default = tabel harian PERSIS Times: jam 0–24 TD, interval 1 jam.
   const today = moment().format("YYYY-MM-DD");
+  const tomorrow = moment().add(1, "day").format("YYYY-MM-DD");
   const query = {
     lat: queryNumber(params, "lat") ?? location.lat,
     lon: queryNumber(params, "lon") ?? location.lon,
+    height: queryNumber(params, "height") ?? location.height ?? 0,
     from: params.get("from") || `${today} 00:00:00`,
-    to: params.get("to") || `${today} 23:59:59`,
+    to: params.get("to") || `${tomorrow} 00:00:00`,
     interval: queryNumber(params, "interval") ?? 1,
     unit: ((params.get("unit") as Unit) in UNITS ? params.get("unit") : "h") as Unit,
+    scale: (params.get("scale") === "UT" ? "UT" : "TD") as TimeScale,
   };
 
   const [draft, setDraft] = useState(query);
@@ -160,41 +165,32 @@ export function EphemerisView({body}: {body: Body}) {
     setDraft(query);
   }
 
-  const [angle, setAngle] = useState<"decimal" | "dms">("decimal");
-  const [altMethod, setAltMethod] = useState<"g" | "t" | "a">("a");
+  const [angle, setAngle] = useState<"decimal" | "dms">("dms");
+  const [altMethod, setAltMethod] = useState<AltMethod>("a");
   const [visible, setVisible] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(config.columns.map((c) => [c.key, true])),
+    Object.fromEntries(config.columns.map((c) => [c.key, DEFAULT_VISIBLE[body].includes(c.key)])),
   );
 
-  const {lat, lon, from, to, interval, unit} = query;
+  const {lat, lon, height, from, to, interval, unit, scale} = query;
 
   const result = useMemo(() => {
-    const globe = Globe.fromLoc({lat, lon});
     const jd1 = strToJD(from);
     const jd2 = strToJD(to);
     if (!jd1 || !jd2) {
-      return {globe, rows: [] as Row[], error: "Input waktu tidak valid."};
+      return {rows: [] as EphemerisRow[], deltaT: 0, error: "Input waktu tidak valid."};
     }
     const step = (interval * UNITS[unit].value) / (24 * 3600);
     const count = (jd2 - jd1) / Math.max(step, 1 / 86400);
     if (count > 20000) {
-      return {globe, rows: [] as Row[], error: "Jumlah baris terlalu banyak (> 20.000). Perbesar interval."};
+      return {rows: [] as EphemerisRow[], deltaT: 0, error: "Jumlah baris terlalu banyak (> 20.000). Perbesar interval."};
     }
-    const rows = (getBody(body).list(jd1, jd2, step, globe, {alt: altMethod}) as Row[]).map((v) => {
-      const r: Row = {...v};
-      for (const k of ["lon", "lat", "ra", "dec", "alt", "az", "ε", "sd", "hp", "gha", "phase", "elongation"]) {
-        if (typeof r[k] === "number") {
-          r[k] *= R2D;
-        }
-      }
-      r.az = ((r.az % 360) + 360) % 360;
-      if (typeof r.fraction === "number") {
-        r.fraction *= 100;
-      }
-      return r;
-    });
-    return {globe, rows, error: ""};
-  }, [body, lat, lon, from, to, interval, unit, altMethod]);
+    const observer = {lat, lon, height};
+    const rows: EphemerisRow[] = [];
+    for (let i = 0; jd1 + i * step <= jd2 + 1e-9; i++) {
+      rows.push(ephemeris(body, jd1 + i * step, observer, scale, altMethod));
+    }
+    return {rows, deltaT: realDeltaT(jd1), error: ""};
+  }, [body, lat, lon, height, from, to, interval, unit, scale, altMethod]);
 
   const output = useMemo(() => {
     if (result.error) {
@@ -202,21 +198,26 @@ export function EphemerisView({body}: {body: Body}) {
     }
     const isDms = angle === "dms";
     const cols = config.columns.filter((c) => visible[c.key]);
-    const line = ["      Time(UT)       ", ...cols.map((c) => padMiddle(c.c, 15))].join(" ");
+    const line = [`      Waktu (${scale})      `, ...cols.map((c) => padMiddle(c.c, 16))].join(" ");
     const garis = "*".repeat(line.length);
-    const header = [`Data         : ${config.title}`, `Lokasi       : ${result.globe}`, garis, line, garis].join(
-      "\n",
-    );
+    const header = [
+      `Data         : ${config.title}`,
+      `Lokasi       : ${lat}, ${lon} (${height} m)`,
+      `Delta T      : ${result.deltaT.toFixed(2)} detik${scale === "TD" ? " (tabel dihitung per waktu TD, seperti PERSIS Times)" : ""}`,
+      garis,
+      line,
+      garis,
+    ].join("\n");
     const body_ = result.rows
       .map((row) =>
         [
           moment(jdToDate(row.jd)).utc().format("YYYY-MM-DD HH:mm:ss "),
-          ...cols.map((c) => formatValue(body, c.key, row[c.key], isDms).padStart(15, " ")),
+          ...cols.map((c) => formatValue(body, c.key, row[c.key], isDms).padStart(16, " ")),
         ].join(" "),
       )
       .join("\n");
     return header + "\n" + body_;
-  }, [result, angle, visible, config, body]);
+  }, [result, angle, visible, config, body, scale, lat, lon, height]);
 
   function submit() {
     router.push(withQuery(pathname, {...draft}));
@@ -247,14 +248,27 @@ export function EphemerisView({body}: {body: Body}) {
               <NumberField label="Latitude" value={draft.lat} onChange={(v) => setDraft({...draft, lat: v})} />
               <NumberField label="Longitude" value={draft.lon} onChange={(v) => setDraft({...draft, lon: v})} />
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField
+                label="Ketinggian (m)"
+                value={draft.height}
+                onChange={(v) => setDraft({...draft, height: v})}
+              />
+              <SelectField
+                label="Skala waktu"
+                options={SCALE_OPTIONS}
+                value={draft.scale}
+                onChange={(v) => setDraft({...draft, scale: v})}
+              />
+            </div>
             <TextInput
-              label="Dari (UT)"
+              label={`Dari (${draft.scale})`}
               placeholder="YYYY-MM-DD HH:mm:ss"
               value={draft.from}
               onChange={(v) => setDraft({...draft, from: v})}
             />
             <TextInput
-              label="Sampai (UT)"
+              label={`Sampai (${draft.scale})`}
               placeholder="YYYY-MM-DD HH:mm:ss"
               value={draft.to}
               onChange={(v) => setDraft({...draft, to: v})}
