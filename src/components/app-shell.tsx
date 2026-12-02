@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  ArrowRightArrowLeft,
   Bars,
   Calculator,
   Calendar,
   Circle,
   Function as FunctionIcon,
   Gear,
+  Hashtag,
   House,
   Moon,
   Sun,
@@ -57,6 +59,8 @@ const ICONS: Record<MenuItem["icon"], (p: {className?: string}) => ReactNode> = 
   eclipse: Circle,
   lunar: LunarEclipseIcon,
   calendar: Calendar,
+  convert: ArrowRightArrowLeft,
+  julian: Hashtag,
   function: FunctionIcon,
   calculator: Calculator,
 };
