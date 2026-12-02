@@ -1,0 +1,121 @@
+"use client";
+
+import {Table} from "@heroui/react";
+import Link from "next/link";
+import {useSearchParams} from "next/navigation";
+import {useMemo, useState} from "react";
+
+import {formatDuration, formatJd} from "@/app/solar-eclipse/eclipse-shared";
+import {CheckboxField, PageHeader, Panel, SelectField} from "@/components/ui";
+import {YearNav} from "@/components/year-nav";
+import {hijriFromJdn, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
+import {globalLunars, isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarDateRange, lunarKind} from "@/lib/lunar-eclipse";
+import type {LunarKind} from "@/lib/lunar-eclipse";
+import {queryNumber} from "@/lib/query";
+import {useSettings} from "@/lib/settings";
+
+const DMIN = 1;
+const DMAX = 2000;
+/** Rentang tahun Hijriah per halaman (default PERSIS Times: 3 tahun). */
+const SPAN = 3;
+
+const KIND_OPTIONS: {id: "all" | LunarKind; label: string}[] = [
+  {id: "all", label: "Semua"},
+  ...(Object.keys(LUNAR_KIND_LABELS) as LunarKind[]).map((k) => ({id: k, label: LUNAR_KIND_LABELS[k]})),
+];
+
+export function LunarListView() {
+  const params = useSearchParams();
+  const {location, criteria} = useSettings();
+  const offset = location.offset || 420;
+  const [cy] = useState(() => hijriFromJdn(criteria, todayJdn(offset)).year);
+  const y = Math.min(DMAX, Math.max(DMIN, Math.floor(queryNumber(params, "y") ?? cy)));
+  const [kind, setKind] = useState<"all" | LunarKind>("all");
+  const [onlyLocal, setOnlyLocal] = useState(false);
+
+  const rows = useMemo(
+    () =>
+      globalLunars(y, y + SPAN - 1).map(({year, month, result}) => {
+        const local = localLunar(year, month, location);
+        return {
+          id: `${year}-${month}`,
+          year,
+          month,
+          kind: lunarKind(result.jenis),
+          dates: lunarDateRange(result),
+          peak: formatJd(result.mx),
+          magnitude: result.magnitudeUmbral && result.magnitudeUmbral > 0 ? result.magnitudeUmbral : result.magnitudePenumbral,
+          umbral: !!(result.magnitudeUmbral && result.magnitudeUmbral > 0),
+          totality: formatDuration(result.durasiTotal),
+          local: local && isLunarVisible(local) ? {dates: lunarDateRange(local, offset)} : null,
+        };
+      }),
+    [y, location, offset],
+  );
+
+  const shown = rows.filter((r) => (kind === "all" || r.kind === kind) && (!onlyLocal || r.local));
+
+  return (
+    <>
+      <PageHeader title="Gerhana Bulan">
+        <YearNav max={DMAX} min={DMIN} path="/lunar-eclipse" step={SPAN} value={y} />
+      </PageHeader>
+      <Panel
+        title={`${y}–${y + SPAN - 1} H · ${shown.length} gerhana`}
+        tools={
+          <div className="flex flex-wrap items-end gap-3">
+            <SelectField className="w-52" label="Jenis" options={KIND_OPTIONS} value={kind} onChange={setKind} />
+            <CheckboxField isSelected={onlyLocal} label={`Terlihat di ${location.name || "lokasi saya"}`} onChange={setOnlyLocal} />
+          </div>
+        }
+      >
+        <Table>
+          <Table.ScrollContainer>
+            <Table.Content aria-label="Daftar gerhana bulan" className="min-w-[860px]">
+              <Table.Header>
+                <Table.Column isRowHeader>Bulan Hijriah</Table.Column>
+                <Table.Column>Jenis</Table.Column>
+                <Table.Column>Tanggal (UT)</Table.Column>
+                <Table.Column>Puncak (UT)</Table.Column>
+                <Table.Column className="text-right">Magnitudo</Table.Column>
+                <Table.Column className="text-right">Durasi Total</Table.Column>
+                <Table.Column>Di lokasi Anda</Table.Column>
+              </Table.Header>
+              <Table.Body>
+                {shown.map((r) => (
+                  <Table.Row key={r.id}>
+                    <Table.Cell>
+                      <Link className="font-medium text-link hover:underline" href={`/lunar-eclipse/${r.id}`}>
+                        {HIJRI_MONTHS[r.month - 1]} {r.year} H
+                      </Link>
+                    </Table.Cell>
+                    <Table.Cell>{LUNAR_KIND_LABELS[r.kind]}</Table.Cell>
+                    <Table.Cell>{r.dates}</Table.Cell>
+                    <Table.Cell className="tabular-nums">{r.peak.time}</Table.Cell>
+                    <Table.Cell className="text-right tabular-nums">
+                      {r.magnitude?.toFixed(4) ?? "-"} <span className="text-xs text-muted">{r.umbral ? "umbra" : "penumbra"}</span>
+                    </Table.Cell>
+                    <Table.Cell className="text-right tabular-nums">{r.totality}</Table.Cell>
+                    <Table.Cell>
+                      {r.local ? (
+                        <Link className="text-link hover:underline" href={`/lunar-eclipse/${r.id}/local`}>
+                          Terlihat · {r.local.dates}
+                        </Link>
+                      ) : (
+                        <span className="text-muted">Tidak terlihat</span>
+                      )}
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Content>
+          </Table.ScrollContainer>
+        </Table>
+        <p className="mt-3 text-xs text-muted">
+          Dihitung dengan LunarEclipseService (@persislabs/persis-times), sama dengan Gerhana Bulan Global & Lokal di PERSIS
+          Times. &ldquo;Terlihat&rdquo; = Bulan di atas ufuk lokasi pada salah satu kontak.
+        </p>
+      </Panel>
+    </>
+  );
+}

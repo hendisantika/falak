@@ -1,7 +1,7 @@
 export type MenuItem = {
   label: string;
   href: string;
-  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "calendar" | "function" | "calculator";
+  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "function" | "calculator";
 };
 
 export const MENU: MenuItem[] = [
@@ -11,6 +11,7 @@ export const MENU: MenuItem[] = [
   {label: "Posisi Bulan", href: "/moon", icon: "moon"},
   {label: "Hilal", href: "/hilal", icon: "hilal"},
   {label: "Gerhana Matahari", href: "/solar-eclipse", icon: "eclipse"},
+  {label: "Gerhana Bulan", href: "/lunar-eclipse", icon: "lunar"},
   {label: "Kalender Hijriah", href: "/calendar", icon: "calendar"},
   {label: "Generate Polinomial", href: "/polynom", icon: "function"},
   {label: "Kalkulator", href: "/calc", icon: "calculator"},

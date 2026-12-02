@@ -39,6 +39,15 @@ function KaabaIcon(props: {className?: string}) {
   );
 }
 
+function LunarEclipseIcon(props: {className?: string}) {
+  return (
+    <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 16 16" width="16" {...props}>
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 const ICONS: Record<MenuItem["icon"], (p: {className?: string}) => ReactNode> = {
   mosque: MosqueIcon,
   qibla: KaabaIcon,
@@ -46,6 +55,7 @@ const ICONS: Record<MenuItem["icon"], (p: {className?: string}) => ReactNode> = 
   moon: Moon,
   hilal: Moon,
   eclipse: Circle,
+  lunar: LunarEclipseIcon,
   calendar: Calendar,
   function: FunctionIcon,
   calculator: Calculator,
