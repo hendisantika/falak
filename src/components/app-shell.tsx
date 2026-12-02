@@ -10,6 +10,7 @@ import {
   Gear,
   Hashtag,
   House,
+  Route,
   Moon,
   Sun,
   Xmark,
@@ -61,6 +62,7 @@ const ICONS: Record<MenuItem["icon"], (p: {className?: string}) => ReactNode> = 
   calendar: Calendar,
   convert: ArrowRightArrowLeft,
   julian: Hashtag,
+  safar: Route,
   function: FunctionIcon,
   calculator: Calculator,
 };

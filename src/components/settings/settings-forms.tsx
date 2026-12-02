@@ -70,7 +70,7 @@ function SearchCombo<T extends {id: Key}>({
 const MIN_QUERY = 3;
 
 /** Pencarian tempat bebas (desa/kecamatan/kota) lewat geocoding OpenStreetMap. */
-function PlaceSearch({
+export function PlaceSearch({
   bias,
   onPick,
 }: {
