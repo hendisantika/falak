@@ -15,19 +15,27 @@ export type LocationSetting = {
   height: number;
 };
 
-export type PrayerSetting = {
-  alt_subuh: number;
-  alt_isya: number;
-  alt_dhuha: number;
-  /** 1 = Jumhur, 2 = Hanafi */
-  alt_ashar: number;
+export type PrayerIhtiyath = {
   subuh: number;
-  terbit: number;
-  dhuha: number;
-  dzuhur: number;
-  ashar: number;
-  maghrib: number;
+  /** Juga dipakai untuk Duha (mengikuti PERSIS Times). */
+  syuruk: number;
+  zuhur: number;
+  asar: number;
+  /** Juga dipakai untuk Akhir Isya (mengikuti PERSIS Times). */
+  magrib: number;
   isya: number;
+};
+
+export type PrayerSetting = {
+  /** Nama metode bawaan PERSIS Times (mis. "Persatuan Islam") atau "custom". */
+  method: string;
+  /** Sudut subuh/isya untuk metode kustom (°). */
+  subuhAngle: number;
+  isyaAngle: number;
+  /** Pakai ketinggian tempat untuk syuruq/magrib. PERSIS Times: mati secara default. */
+  elevationCorrection: boolean;
+  /** Ihtiyath (menit) per waktu. */
+  ihtiyath: PrayerIhtiyath;
 };
 
 export type AltMethod = "g" | "t" | "a" | "au" | "al";
@@ -60,17 +68,11 @@ export const DEFAULT_SETTINGS: Settings = {
     height: 10,
   },
   prayer: {
-    alt_subuh: -20,
-    alt_isya: -18,
-    alt_dhuha: 4.5,
-    alt_ashar: 1,
-    subuh: 2,
-    terbit: -2,
-    dhuha: 2,
-    dzuhur: 2,
-    ashar: 2,
-    maghrib: 2,
-    isya: 2,
+    method: "Persatuan Islam",
+    subuhAngle: -20,
+    isyaAngle: -18,
+    elevationCorrection: false,
+    ihtiyath: {subuh: 2, syuruk: -2, zuhur: 2, asar: 2, magrib: 2, isya: 2},
   },
   criteria: {
     alt: 2,
@@ -84,16 +86,55 @@ export const DEFAULT_SETTINGS: Settings = {
 const STORAGE_PREFIX = "falak/";
 const KEYS: SettingKey[] = ["location", "prayer", "criteria"];
 
+/**
+ * Pengaturan waktu shalat versi lama (sebelum memakai @persislabs/persis-times):
+ * alt_subuh/alt_isya + koreksi menit dengan nama terbit/dzuhur/ashar/maghrib.
+ */
+type LegacyPrayerSetting = Partial<Record<"alt_subuh" | "alt_isya" | "subuh" | "terbit" | "dzuhur" | "ashar" | "maghrib" | "isya", number>>;
+
+function migratePrayer(stored: Record<string, unknown>): PrayerSetting {
+  const defaults = DEFAULT_SETTINGS.prayer;
+  if (typeof stored.method === "string") {
+    return {
+      ...defaults,
+      ...stored,
+      ihtiyath: {...defaults.ihtiyath, ...(stored.ihtiyath as Partial<PrayerIhtiyath> | undefined)},
+    } as PrayerSetting;
+  }
+  const old = stored as LegacyPrayerSetting;
+  const subuhAngle = old.alt_subuh ?? defaults.subuhAngle;
+  const isyaAngle = old.alt_isya ?? defaults.isyaAngle;
+  const isPersis = subuhAngle === -20 && isyaAngle === -18;
+  return {
+    ...defaults,
+    method: isPersis ? defaults.method : "custom",
+    subuhAngle,
+    isyaAngle,
+    ihtiyath: {
+      subuh: old.subuh ?? defaults.ihtiyath.subuh,
+      syuruk: old.terbit ?? defaults.ihtiyath.syuruk,
+      zuhur: old.dzuhur ?? defaults.ihtiyath.zuhur,
+      asar: old.ashar ?? defaults.ihtiyath.asar,
+      magrib: old.maghrib ?? defaults.ihtiyath.magrib,
+      isya: old.isya ?? defaults.ihtiyath.isya,
+    },
+  };
+}
+
 function readStorage<K extends SettingKey>(key: K): Settings[K] {
   try {
     const raw = window.localStorage.getItem(STORAGE_PREFIX + key);
     if (raw) {
-      return {...DEFAULT_SETTINGS[key], ...JSON.parse(raw)};
+      const stored = JSON.parse(raw);
+      if (key === "prayer") {
+        return migratePrayer(stored) as Settings[K];
+      }
+      return {...DEFAULT_SETTINGS[key], ...stored};
     }
   } catch {
     // abaikan storage yang rusak / tidak tersedia
   }
-  return {...DEFAULT_SETTINGS[key]};
+  return structuredClone(DEFAULT_SETTINGS[key]);
 }
 
 function readAll(): Settings {

@@ -6,21 +6,16 @@ import {useEffect, useMemo, useState} from "react";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import type {HijriMonth} from "@/components/hijriyah-calendar";
 import {Crescent, KhatamStar, OrnamentRule} from "@/components/ornaments";
-import {prayerTimes} from "@/lib/astro/data";
 import {Criteria, Hijriah, MONTHS} from "@/lib/astro/hijriyah";
 import {Globe, now} from "@/lib/astro/horison";
 import {toArab} from "@/lib/astro/time";
 import moment from "@/lib/moment";
+import {prayerSchedule} from "@/lib/prayer";
+import type {PrayerKey} from "@/lib/prayer-options";
 import {useSettings} from "@/lib/settings";
 
-const LABELS: Record<string, string> = {
-  subuh: "Subuh",
-  terbit: "Terbit",
-  dzuhur: "Dzuhur",
-  ashar: "Ashar",
-  maghrib: "Maghrib",
-  isya: "Isya",
-};
+/** Waktu yang ditampilkan di beranda (jadwal lengkap ada di halaman Waktu Shalat). */
+const HOME_KEYS: PrayerKey[] = ["subuh", "syuruk", "zuhur", "asar", "magrib", "isya"];
 
 const ARABIC_MONTHS = [
   "مُحَرَّم",
@@ -80,15 +75,16 @@ export function HomeView() {
   }, []);
 
   const times = useMemo(() => {
-    const {y, m, d} = now();
-    const zone = location.offset || 420;
-    const list = prayerTimes(y, m, d, location, prayer).filter((v) => LABELS[v.name]);
-    const next = list.find((v) => v.time > nowMs)?.name;
+    // Tanggal hari ini menurut zona waktu lokasi (bukan zona waktu browser).
+    const local = new Date(nowMs + (location.offset || 420) * 60_000);
+    const date = {year: local.getUTCFullYear(), month: local.getUTCMonth() + 1, day: local.getUTCDate()};
+    const list = prayerSchedule(date, location, prayer).filter((v) => HOME_KEYS.includes(v.key));
+    const next = list.find((v) => v.time !== null && v.time > nowMs)?.key;
     return list.map((v) => ({
-      key: v.name,
-      label: LABELS[v.name],
-      time: moment(v.time).utcOffset(zone).format("HH:mm"),
-      isNext: v.name === next,
+      key: v.key,
+      label: v.label,
+      time: v.hhmm,
+      isNext: v.key === next,
     }));
   }, [location, prayer, nowMs]);
 

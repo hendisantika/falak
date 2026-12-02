@@ -31,7 +31,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | Halaman | Isi |
 |---|---|
 | `/` | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), dan kalender Hijriah bulan berjalan |
-| `/shalat` | Jadwal shalat satu bulan, bisa diunduh sebagai `.txt` |
+| `/shalat` | Jadwal shalat satu bulan (Subuh, Syuruq, Duha, Zuhur, Asar, Magrib, Isya, Akhir Isya), bisa diunduh sebagai CSV/TXT |
 | `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun, dengan pasaran Jawa dan keterangan konjungsi/hilal |
 | `/hilal` | Fase bulan (konjungsi, kuarter, purnama) per tahun Hijriah |
 | `/hilal/[tahun-bulan]` | Data hilal lokal, tabel hilal seluruh kota di Indonesia, dan peta ketinggian hilal (WebGL) |
@@ -40,7 +40,9 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/sun`, `/moon` | Ephemeris matahari/bulan untuk rentang waktu dan interval tertentu |
 | `/polynom` | Polinomial posisi matahari/bulan beserta errornya |
 | `/calc` | Kalkulator Julian Day, ΔT, nutasi, obliquity, equation of time, dan GST |
-| `/setting` | Lokasi, koreksi waktu shalat, dan kriteria hilal |
+| `/setting` | Lokasi, metode & ihtiyath waktu shalat, dan kriteria hilal |
+
+Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times.persis.or.id](https://times.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).
 
 Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar tab. Lokasi bisa dipilih dari daftar kota/kabupaten bawaan atau dicari bebas sampai tingkat desa/kecamatan, misalnya "Bojongsoang"; ketinggian dan timezone terisi otomatis.
 
@@ -48,7 +50,8 @@ Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar 
 
 - [Next.js 16](https://nextjs.org) (App Router, Cache Components) + React 19 + TypeScript
 - [HeroUI v3](https://heroui.com) + Tailwind CSS 4
-- [astronomia](https://github.com/commenthol/astronomia) (VSOP87, ELP/MPP02) untuk posisi matahari & bulan
+- [@persislabs/persis-times](https://www.npmjs.com/package/@persislabs/persis-times) untuk waktu shalat
+- [astronomia](https://github.com/commenthol/astronomia) (VSOP87, ELP/MPP02) untuk posisi matahari & bulan, hilal, dan gerhana
 - [three.js](https://threejs.org) + shader GLSL untuk peta hilal dan gerhana
 - [Moment.js](https://momentjs.com) (locale `id`) untuk format tanggal
 - Font Geist (teks) dan Amiri (teks Arab & judul)
@@ -85,11 +88,12 @@ src/
     │   ├── horison.js      # obliquity, nutasi, ΔT, GST, transformasi koordinat
     │   ├── position.js     # posisi & polinomial matahari/bulan
     │   ├── hijriyah.js     # hilal, kriteria, kalender Hijriah
-    │   ├── prayer.js       # waktu shalat
     │   ├── solar-eclipse.js# elemen Besselian gerhana matahari
     │   ├── time.js         # konversi Julian Day & format angka
     │   └── location.js, global-location.js, timezone.js  # data kota & zona waktu
     ├── geocode.ts          # pencarian tempat, ketinggian, timezone
+    ├── prayer.ts           # waktu shalat (persis-times)
+    ├── prayer-options.ts   # label, urutan, dan pilihan metode waktu shalat
     └── settings.tsx        # context pengaturan (localStorage)
 ```
 
@@ -108,7 +112,8 @@ Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-
 
 ## Sumber data & kredit
 
-- Algoritma dan library perhitungan: [Horison/Hijriah](https://github.com/hendisantika/hijriah) oleh [MDMunir](https://github.com/mdmunir)
+- Waktu shalat: library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam) lewat [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs)
+- Algoritma dan library perhitungan lainnya: [Horison/Hijriah](https://github.com/hendisantika/hijriah) oleh [MDMunir](https://github.com/mdmunir)
 - Posisi benda langit: [astronomia](https://github.com/commenthol/astronomia) (berdasarkan *Astronomical Algorithms*, Jean Meeus)
 - Pencarian tempat: [Photon](https://photon.komoot.io) oleh Komoot, data © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright)
 - Ketinggian tempat: [Open-Meteo Elevation API](https://open-meteo.com/en/docs/elevation-api)

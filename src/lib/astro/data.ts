@@ -1,6 +1,5 @@
 import allLocations from "./all-locations";
 import indonesiaLocations from "./location";
-import calcPrayer from "./prayer";
 import timezones from "./timezone";
 
 export type LocationData = {
@@ -24,31 +23,3 @@ export const INDONESIA_LOCATIONS = indonesiaLocations as unknown as LocationData
 export const ALL_LOCATIONS = allLocations as unknown as LocationData[];
 
 export const TIMEZONES = timezones as unknown as TimezoneData[];
-
-/* ------------------------------------------------------------------ */
-/* Waktu shalat                                                        */
-/* ------------------------------------------------------------------ */
-
-
-export type PrayerName =
-  | "subuh"
-  | "terbit"
-  | "dhuha"
-  | "dzuhur"
-  | "ashar"
-  | "maghrib"
-  | "isya"
-  | "tengah"
-  | "pertiga";
-
-export type PrayerTime = {name: PrayerName; jd: number; /** epoch ms (UTC) */ time: number};
-
-export function prayerTimes(
-  y: number,
-  m: number,
-  d: number,
-  loc: {lat: number; lon: number; height?: number},
-  config: object,
-): PrayerTime[] {
-  return calcPrayer(y, m, d, loc, config) as unknown as PrayerTime[];
-}

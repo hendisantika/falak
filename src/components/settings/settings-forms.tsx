@@ -9,13 +9,16 @@ import type {ReactNode} from "react";
 import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
 import {
   ALT_METHOD_OPTIONS,
+  CheckboxField,
   ELONGATION_METHOD_OPTIONS,
   NumberField,
   SelectField,
 } from "@/components/ui";
 import {fetchElevation, nearestTimezone, searchPlaces} from "@/lib/geocode";
 import type {Place} from "@/lib/geocode";
-import {useSettings} from "@/lib/settings";
+import {CUSTOM_METHOD, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
+import type {IhtiyathKey} from "@/lib/prayer-options";
+import {DEFAULT_SETTINGS, useSettings} from "@/lib/settings";
 import type {CriteriaSetting, LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
 
 type FormProps<K extends SettingKey> = {
@@ -233,42 +236,73 @@ export function LocationForm({value, onChange}: FormProps<"location">) {
   );
 }
 
-const PRAYER_CORRECTIONS: [keyof PrayerSetting, string][] = [
-  ["subuh", "Subuh"],
-  ["terbit", "Terbit"],
-  ["dhuha", "Dhuha"],
-  ["dzuhur", "Dzuhur"],
-  ["ashar", "Ashar"],
-  ["maghrib", "Maghrib"],
-  ["isya", "Isya"],
-];
+const IHTIYATH_HINTS: Partial<Record<IhtiyathKey, string>> = {
+  syuruk: "juga untuk Duha",
+  magrib: "juga untuk Akhir Isya",
+};
 
 export function PrayerForm({value, onChange}: FormProps<"prayer">) {
   const set = (patch: Partial<PrayerSetting>) => onChange({...value, ...patch});
+  const setIhtiyath = (key: IhtiyathKey, minutes: number) =>
+    onChange({...value, ihtiyath: {...value.ihtiyath, [key]: minutes}});
+  const isCustom = value.method === CUSTOM_METHOD;
+  const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_SETTINGS.prayer);
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      <fieldset className="grid gap-3">
-        <legend className="mb-2 text-sm font-medium text-muted">Koreksi waktu (menit)</legend>
-        {PRAYER_CORRECTIONS.map(([key, label]) => (
-          <NumberField key={key} label={label} value={value[key]} onChange={(v) => set({[key]: v})} />
-        ))}
-      </fieldset>
-      <fieldset className="grid content-start gap-3">
-        <legend className="mb-2 text-sm font-medium text-muted">Altitude matahari (°)</legend>
-        <NumberField label="Altitude Subuh" value={value.alt_subuh} onChange={(v) => set({alt_subuh: v})} />
-        <NumberField label="Altitude Isya" value={value.alt_isya} onChange={(v) => set({alt_isya: v})} />
-        <NumberField label="Altitude Dhuha" value={value.alt_dhuha} onChange={(v) => set({alt_dhuha: v})} />
-        <SelectField
-          label="Waktu Ashar"
-          options={[
-            {id: 1, label: "Jumhur"},
-            {id: 2, label: "Hanafi"},
-          ]}
-          value={value.alt_ashar}
-          onChange={(v) => set({alt_ashar: v})}
-        />
-      </fieldset>
+    <div className="grid gap-6">
+      <p className="text-sm text-muted">
+        Dihitung dengan library PERSIS TIMES; dengan pengaturan bawaan hasilnya sama dengan{" "}
+        <a className="text-link underline" href="https://times.persis.or.id" rel="noreferrer" target="_blank">
+          times.persis.or.id
+        </a>
+        .
+      </p>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <fieldset className="grid content-start gap-3">
+          <legend className="mb-2 text-sm font-medium text-muted">Metode</legend>
+          <SelectField
+            label="Metode perhitungan"
+            options={METHOD_OPTIONS}
+            value={value.method}
+            onChange={(method) => set({method})}
+          />
+          {isCustom && (
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField label="Sudut Subuh (°)" value={value.subuhAngle} onChange={(v) => set({subuhAngle: v})} />
+              <NumberField label="Sudut Isya (°)" value={value.isyaAngle} onChange={(v) => set({isyaAngle: v})} />
+            </div>
+          )}
+          <CheckboxField
+            isSelected={value.elevationCorrection}
+            label="Koreksi ketinggian tempat untuk Syuruq & Magrib"
+            onChange={(elevationCorrection) => set({elevationCorrection})}
+          />
+          {!isDefault && (
+            <Button
+              className="justify-self-start"
+              size="sm"
+              variant="ghost"
+              onPress={() => onChange(structuredClone(DEFAULT_SETTINGS.prayer))}
+            >
+              Kembalikan ke standar PERSIS
+            </Button>
+          )}
+        </fieldset>
+        <fieldset className="grid content-start gap-3">
+          <legend className="mb-2 text-sm font-medium text-muted">Ihtiyath (menit)</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {IHTIYATH_KEYS.map((key) => (
+              <NumberField
+                key={key}
+                label={IHTIYATH_HINTS[key] ? `${PRAYER_LABELS[key]} (${IHTIYATH_HINTS[key]})` : PRAYER_LABELS[key]}
+                step="1"
+                value={value.ihtiyath[key]}
+                onChange={(v) => setIhtiyath(key, Math.round(v))}
+              />
+            ))}
+          </div>
+        </fieldset>
+      </div>
     </div>
   );
 }

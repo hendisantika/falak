@@ -8,6 +8,7 @@
         "@gravity-ui/icons": "^2.24.0",
         "@heroui/react": "^3.2.8",
         "@heroui/styles": "^3.2.8",
+        "@persislabs/persis-times": "^0.1.1",
         "@vercel/analytics": "^2.0.1",
         "astronomia": "^4",
         "moment": "^2.31.0",
@@ -210,6 +211,8 @@
     "@nodelib/fs.walk": ["@nodelib/fs.walk@1.2.8", "", { "dependencies": { "@nodelib/fs.scandir": "2.1.5", "fastq": "^1.6.0" } }, "sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg=="],
 
     "@nolyfill/is-core-module": ["@nolyfill/is-core-module@1.0.39", "", {}, "sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA=="],
+
+    "@persislabs/persis-times": ["@persislabs/persis-times@0.1.1", "", {}, "sha512-77x3PLYU+cYfEjjSNfS3qkdOXBd5ETj5U53kAxqtXPnOm4vnifdGnTunamBXbrYwp2y6PFkvw+IuXmOwmUff9A=="],
 
     "@radix-ui/primitive": ["@radix-ui/primitive@1.2.0", "", {}, "sha512-KABY+VMIRPJL+Vyzv/335FEhXXD/xDv8BMb1kl48/aXJZMH0LtHCTx5ga5RnxaEP3nZHtmTLf1P9vanmFX46bw=="],
 
