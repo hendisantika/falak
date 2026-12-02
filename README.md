@@ -30,7 +30,8 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 
 | Halaman | Isi |
 |---|---|
-| `/` | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), hitung mundur Awal Ramadhan / Idul Fitri / Idul Adha berikutnya, dan kalender Hijriah bulan berjalan |
+| `/` (tamu) | Landing page: ringkasan fitur, keunggulan, dan tombol **Masuk dengan Google** |
+| `/` (login) | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), hitung mundur Awal Ramadhan / Idul Fitri / Idul Adha berikutnya, dan kalender Hijriah bulan berjalan |
 | `/shalat` | Jadwal shalat satu bulan (Subuh, Syuruq, Duha, Zuhur, Asar, Magrib, Isya, Akhir Isya), bisa diunduh sebagai CSV/TXT |
 | `/qibla` | Arah kiblat & jarak ke Ka'bah (spherical, ellipsoid, Vincenty) dengan kompas, jam bayangan kiblat per bulan (CSV), rashdul kiblat Matahari, antipoda Ka'bah, dan rashdul kiblat Bulan |
 | `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa, keterangan ijtimak/hilal, dan Tanggal Penting seperti Almanak PERSIS Times (hari raya, saum sunah, hari Tasyrik) |
@@ -39,7 +40,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/julian-day` | Masehi + jam (UT/WIB/WITA/WIT) → Julian Day & MJD, serta Julian Day → Masehi (UT & waktu lokal) |
 | `/safar` | Jarak Safar: jarak geodesik Vincenty (WGS84) & azimut antara Rumahku dan Lokasi 2 (cari tempat, tempel koordinat desimal/DMS, atau lokasi perangkat), dibandingkan dengan minimal safar (bawaan 5 km) |
 | `/celestial-sphere` | Bola Langit 3D (three.js): Koordinat Horizon (Az/h, almukantarat, lingkaran vertikal), Ekuator (KLU/KLS, γ, α atau sudut jam H 0–24j / B+T−, δ, lingkaran edar harian), dan Ekliptika (KEU/KES, ekuinoks & solstis, ε, λ/β) untuk Bintang, Matahari, Bulan, atau keduanya; panel λ, β, α, δ, H, Az, h, LST, lama siang; unduh CSV/Excel/PNG |
-| `/admin` | Statistik pengguna (hanya email di `ADMIN_EMAILS`): total user, baru hari ini, DAU/WAU/MAU, grafik 30 hari (aktif & baru), daftar user terakhir aktif; unduh CSV/Excel |
+| `/admin` | Statistik pengguna (hanya email di `ADMIN_EMAILS`, juga muncul di sidebar admin): total user, baru hari ini, DAU/WAU/MAU, grafik 30 hari (aktif & baru), daftar user terakhir aktif; unduh CSV/Excel |
 | `/privasi` | Kebijakan privasi & syarat layanan (data login Google yang disimpan, cookie, penghapusan data); dipakai sebagai link privacy/terms di consent screen Google |
 | `/hilal` | Fase bulan (ijtimak, kuarter, purnama) per tahun Hijriah |
 | `/hilal/[tahun-bulan]` | Hisab awal bulan sesuai lokasi (geosentris/toposentris), tabel per-provinsi / se-Indonesia, dan peta visibilitas hilal (MABIMS, Turki, Wujud Hilal, Odeh, Yallop, SAAO, Maunder, Bruin), serta kurva visibilitas (diagram posisi hilal saat ghurub per lokasi terhadap kurva QRNU-99G, DANJON-7T, TURKI-58G, MABIMS-364T/364G/238T dan zona Odeh; CSV/Excel/PNG), dan kurva Kastner (Dm per menit sejak ghurub untuk k = 0,2/0,4/0,6, modus kasat mata/binokular/teleskop, first visibility & best time) |
@@ -69,7 +70,7 @@ Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar 
 - Font Geist (teks) dan Amiri (teks Arab & judul)
 - [Bun](https://bun.sh) sebagai package manager
 - Vercel (hosting + Web Analytics)
-- Login opsional Google OAuth (PKCE, sesi cookie terenkripsi [iron-session](https://github.com/vvo/iron-session)) + Postgres ([Neon](https://neon.com) lewat Vercel Marketplace, driver [postgres.js](https://github.com/porsager/postgres))
+- Login Google OAuth (PKCE, sesi cookie terenkripsi [iron-session](https://github.com/vvo/iron-session)) + Postgres ([Neon](https://neon.com) lewat Vercel Marketplace, driver [postgres.js](https://github.com/porsager/postgres))
 
 ## Menjalankan secara lokal
 
@@ -83,9 +84,9 @@ bun run build    # build production (termasuk type check)
 bun start        # jalankan hasil build
 ```
 
-### Login opsional & statistik pengguna
+### Login & statistik pengguna
 
-Semua fitur tetap bisa dipakai tanpa login. Tombol **Masuk** di header hanya muncul bila environment variable berikut diset (di Vercel: Settings → Environment Variables, atau `.env.local` untuk lokal):
+Bila environment variable berikut diset, tamu yang membuka `/` melihat **landing page** (rewrite ke `/selamat-datang`, URL tetap `/`), dan dashboard serta semua halaman fitur wajib login dengan Google (`src/proxy.ts`; tamu diarahkan ke `/?next=…`). `/privasi` dan `/api/auth/*` selalu terbuka. Tanpa env ini (mis. dev lokal), seluruh situs terbuka tanpa login. Diset di Vercel: Settings → Environment Variables, atau `.env.local` untuk lokal:
 
 | Variabel | Isi |
 |---|---|

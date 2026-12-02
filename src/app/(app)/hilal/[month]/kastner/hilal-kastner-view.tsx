@@ -5,7 +5,7 @@ import {Button, Disclosure} from "@heroui/react";
 import {useMemo, useRef, useState} from "react";
 import type {Ref} from "react";
 
-import {Rows} from "@/app/solar-eclipse/[date]/eclipse-info-view";
+import {Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info-view";
 import {downloadBlob, DownloadButtons, NumberField, Panel} from "@/components/ui";
 import {daySlug, fileName, placeSlug} from "@/lib/export";
 import {addMinutes, computeKastner, DEFAULT_OPTICS, KASTNER_AMBANG_DM, KASTNER_K, KASTNER_MODES, KastnerMode} from "@/lib/kastner";

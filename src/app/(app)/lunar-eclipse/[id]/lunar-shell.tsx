@@ -5,7 +5,7 @@ import {useParams} from "next/navigation";
 import {useMemo} from "react";
 import type {ReactNode} from "react";
 
-import {HIJRI_ID} from "@/app/solar-eclipse/eclipse-shared";
+import {HIJRI_ID} from "@/app/(app)/solar-eclipse/eclipse-shared";
 import {PageHeader} from "@/components/ui";
 import {HIJRI_MONTHS} from "@/lib/hijri-criteria";
 import {globalLunar, LUNAR_KIND_LABELS, lunarDate, lunarKind} from "@/lib/lunar-eclipse";

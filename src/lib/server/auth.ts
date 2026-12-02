@@ -1,5 +1,5 @@
 /**
- * Login opsional dengan Google (OAuth 2.0 authorization code + PKCE). Sesi disimpan di cookie
+ * Login dengan Google (OAuth 2.0 authorization code + PKCE). Sesi disimpan di cookie
  * terenkripsi (iron-session); data user & aktivitas harian di Postgres untuk statistik /admin.
  */
 import "server-only";
@@ -7,26 +7,22 @@ import "server-only";
 import {getIronSession} from "iron-session";
 import {cookies} from "next/headers";
 
-import {ensureSchema, hasDatabase, sql, STATS_TZ} from "@/lib/server/db";
+import {authEnabled, SESSION_COOKIE, SESSION_TTL} from "@/lib/server/auth-env";
+import {ensureSchema, sql, STATS_TZ} from "@/lib/server/db";
+
+export {authEnabled, SESSION_COOKIE};
 
 export type SessionUser = {id: number; email: string; name: string; picture: string};
 type SessionData = {user?: SessionUser};
 
-export const SESSION_COOKIE = "falak_session";
 /** Cookie singkat berisi state & PKCE verifier selama proses login. */
 export const OAUTH_COOKIE = "falak_oauth";
-const MAX_AGE = 60 * 60 * 24 * 30;
-
-/** Login hanya aktif bila semua env sudah diset; tanpa itu tombol Masuk disembunyikan. */
-export function authEnabled(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && (process.env.SESSION_PASSWORD?.length ?? 0) >= 32 && hasDatabase());
-}
 
 export async function getSession() {
   return getIronSession<SessionData>(await cookies(), {
     password: process.env.SESSION_PASSWORD!,
     cookieName: SESSION_COOKIE,
-    ttl: MAX_AGE,
+    ttl: SESSION_TTL,
     cookieOptions: {httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/"},
   });
 }

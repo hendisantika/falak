@@ -1,6 +1,6 @@
 import type {Metadata} from "next";
 
-import {HIJRI_ID} from "@/app/solar-eclipse/eclipse-shared";
+import {HIJRI_ID} from "@/app/(app)/solar-eclipse/eclipse-shared";
 
 export async function lunarMetadata(params: Promise<{id: string}>, suffix = ""): Promise<Metadata> {
   const {id} = await params;

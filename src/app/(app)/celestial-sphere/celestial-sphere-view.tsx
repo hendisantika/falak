@@ -5,7 +5,7 @@ import {Button, Input, Label, TextField} from "@heroui/react";
 import {useEffect, useMemo, useRef, useState} from "react";
 
 import {CheckboxField, DownloadButtons, PageHeader, Panel, SelectField} from "@/components/ui";
-import {Rows} from "@/app/solar-eclipse/[date]/eclipse-info-view";
+import {Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info-view";
 import {
   BODY_LABEL,
   formatBeta,

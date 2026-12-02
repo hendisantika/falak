@@ -3,9 +3,8 @@
 import {ArrowRightFromSquare, ChartColumn, Person} from "@gravity-ui/icons";
 import {Avatar, Button, Dropdown} from "@heroui/react";
 import {useRouter} from "next/navigation";
-import {useEffect, useState} from "react";
 
-type Me = {enabled: boolean; user: {name: string; email: string; picture: string} | null; admin: boolean};
+import {resetMe, useMe} from "@/lib/use-me";
 
 function initials(name: string) {
   return name
@@ -17,23 +16,12 @@ function initials(name: string) {
 }
 
 /**
- * Tombol Masuk / menu user di header. Login bersifat opsional: semua fitur tetap bisa dipakai tanpa
- * login, dan tombol ini tidak tampil bila login belum dikonfigurasi di server.
+ * Menu akun di header aplikasi. Tamu tidak sampai ke sini (proxy.ts menampilkan landing page), kecuali
+ * login belum dikonfigurasi: maka tombol ini tidak tampil sama sekali.
  */
 export function AuthMenu() {
   const router = useRouter();
-  const [me, setMe] = useState<Me | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/auth/me", {cache: "no-store"})
-      .then((r) => (r.ok ? (r.json() as Promise<Me>) : null))
-      .then((data) => alive && setMe(data))
-      .catch(() => alive && setMe(null));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const me = useMe();
 
   if (!me?.enabled) {
     return null;
@@ -58,7 +46,10 @@ export function AuthMenu() {
   const user = me.user;
   async function logout() {
     await fetch("/api/auth/logout", {method: "POST"});
-    window.location.reload();
+    resetMe();
+    // Proxy kini menampilkan landing page untuk "/"; refresh membuang cache router halaman aplikasi.
+    router.replace("/");
+    router.refresh();
   }
 
   return (

@@ -29,8 +29,9 @@ export default function PrivasiPage() {
 
       <Section id="privasi" title="Ringkasan">
         <p>
-          Semua fitur hitungan Falak (jadwal shalat, kalender Hijriah, hilal, gerhana, kiblat, dan lainnya) dapat dipakai
-          tanpa masuk. Login dengan Google bersifat opsional dan hanya dipakai untuk menghitung jumlah pengguna.
+          Fitur hitungan Falak (jadwal shalat, kalender Hijriah, hilal, gerhana, kiblat, dan lainnya) dapat dipakai
+          setelah masuk dengan akun Google. Kami hanya memakai data profil dasar untuk mengenali akun Anda dan
+          menghitung jumlah pengguna.
         </p>
       </Section>
 

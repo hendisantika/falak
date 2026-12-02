@@ -3,7 +3,7 @@
 import {Button} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 
-import {Rows} from "@/app/solar-eclipse/[date]/eclipse-info-view";
+import {Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info-view";
 import {PlaceSearch} from "@/components/settings/settings-forms";
 import {DownloadButtons, NumberField, PageHeader, Panel, TextInput} from "@/components/ui";
 import {fileName, placeSlug} from "@/lib/export";

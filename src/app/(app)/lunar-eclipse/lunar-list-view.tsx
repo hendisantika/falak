@@ -5,7 +5,7 @@ import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
-import {formatDuration, formatJd} from "@/app/solar-eclipse/eclipse-shared";
+import {formatDuration, formatJd} from "@/app/(app)/solar-eclipse/eclipse-shared";
 import {CheckboxField, PageHeader, Panel, SelectField} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
 import {hijriFromJdn, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";

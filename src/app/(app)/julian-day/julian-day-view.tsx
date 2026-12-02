@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 
-import {Rows} from "@/app/solar-eclipse/[date]/eclipse-info-view";
+import {Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info-view";
 import {DownloadButtons, NumberField, PageHeader, Panel, SelectField, TextInput} from "@/components/ui";
 import {calendarFromJd, formatGregorian, GREGORIAN_MONTHS, gregorianFromJdn, jdnFromGregorianChecked, julianDayOf} from "@/lib/convert";
 import type {GregorianDate, JdCalendar} from "@/lib/convert";

@@ -2,8 +2,8 @@
 
 import {useMemo} from "react";
 
-import {formatDuration, formatJd} from "@/app/solar-eclipse/eclipse-shared";
-import {PeakEphemeris, Rows} from "@/app/solar-eclipse/[date]/eclipse-info-view";
+import {formatDuration, formatJd} from "@/app/(app)/solar-eclipse/eclipse-shared";
+import {PeakEphemeris, Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info-view";
 import {DownloadButtons, Panel} from "@/components/ui";
 import {fileName, placeSlug} from "@/lib/export";
 import {isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarKind} from "@/lib/lunar-eclipse";

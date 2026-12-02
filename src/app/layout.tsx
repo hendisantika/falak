@@ -2,7 +2,6 @@ import {Analytics} from "@vercel/analytics/next";
 import type {Metadata} from "next";
 import {Amiri, Geist, Geist_Mono} from "next/font/google";
 
-import {AppShell} from "@/components/app-shell";
 import {SettingsProvider} from "@/lib/settings";
 
 import "./globals.css";
@@ -41,7 +40,7 @@ export default function RootLayout({children}: LayoutProps<"/">) {
     >
       <body className="pattern-khatam-faint min-h-full bg-background text-foreground">
         <SettingsProvider>
-          <AppShell>{children}</AppShell>
+          {children}
         </SettingsProvider>
         <Analytics />
       </body>
