@@ -133,6 +133,14 @@ Semua konten halaman dirender di browser (`<ClientView>` / `<BrowserOnly>`), kar
 
 Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-deploy ke production (https://falak.persis.or.id); push ke branch lain menghasilkan Preview Deployment. DNS domain dikelola di Cloudflare (CNAME `falak` ke Vercel, mode DNS only).
 
+## Versi
+
+Versi web app mengikuti [Semantic Versioning](https://semver.org/lang/id/) dan diambil dari `version` di `package.json`. Saat build, `next.config.ts` menyuntikkan versi dan hash commit pendek (`VERCEL_GIT_COMMIT_SHA` atau `git rev-parse`), lalu ditampilkan di footer sebagai `v1.0.0 · abc1234` (hash menaut ke commit di GitHub).
+
+- **MAJOR** (2.0.0): perubahan yang mematahkan alur atau tautan lama.
+- **MINOR** (1.1.0): fitur baru.
+- **PATCH** (1.0.1): perbaikan bug atau perubahan kecil.
+
 ## Alur kontribusi
 
 1. Buat GitHub issue terlebih dahulu.

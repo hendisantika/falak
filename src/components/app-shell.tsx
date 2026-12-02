@@ -9,6 +9,7 @@ import type {ReactNode} from "react";
 
 import {AuthMenu} from "@/components/auth-menu";
 import {MENU_ICONS} from "@/components/menu-icons";
+import {AppVersion} from "@/components/app-version";
 import {CopyrightYear} from "@/components/copyright-year";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {SettingsPanel} from "@/components/settings/settings-forms";
@@ -182,7 +183,8 @@ export function AppShell({children}: {children: ReactNode}) {
           ·{" "}
           <Link className="underline" href="/privasi">
             Privasi &amp; Syarat
-          </Link>
+          </Link>{" "}
+          · <AppVersion />
         </footer>
       </div>
     </div>

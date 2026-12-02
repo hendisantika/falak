@@ -6,6 +6,7 @@ import {useSearchParams} from "next/navigation";
 import {Suspense} from "react";
 import type {ReactNode} from "react";
 
+import {AppVersion} from "@/components/app-version";
 import {CopyrightYear} from "@/components/copyright-year";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {useMe} from "@/lib/use-me";
@@ -114,9 +115,12 @@ export function PublicShell({children}: {children: ReactNode}) {
               Pimpinan Pusat PERSIS
             </a>
           </span>
-          <Link className="underline" href="/privasi">
-            Kebijakan Privasi &amp; Syarat Layanan
-          </Link>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Link className="underline" href="/privasi">
+              Kebijakan Privasi &amp; Syarat Layanan
+            </Link>
+            <AppVersion />
+          </span>
         </div>
       </footer>
     </div>
