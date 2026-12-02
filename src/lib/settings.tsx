@@ -41,9 +41,6 @@ export type PrayerSetting = {
   ihtiyath: PrayerIhtiyath;
 };
 
-export type AltMethod = "g" | "t" | "a" | "au" | "al";
-export type ElongationMethod = "g" | "t";
-
 export type Settings = {
   location: LocationSetting;
   prayer: PrayerSetting;

@@ -6,14 +6,11 @@ import {useMemo} from "react";
 import type {ReactNode} from "react";
 
 import {PageHeader} from "@/components/ui";
-import {Hilal, MONTHS} from "@/lib/astro/hijriyah";
+import {HIJRI_MONTHS} from "@/lib/hijri-criteria";
 
 const MONTH_REGEX = /^(\d{1,4})-(\d{1,2})$/;
 
-export type HilalInstance = InstanceType<typeof Hilal>;
-
 export type HilalMonthContext = {
-  hilal: HilalInstance;
   year: number;
   month: number;
   monthName: string;
@@ -22,9 +19,9 @@ export type HilalMonthContext = {
 type Tab = "local" | "id" | "map";
 
 const TABS: {key: Tab; label: string; suffix: string}[] = [
-  {key: "local", label: "Hilal Lokal", suffix: ""},
-  {key: "id", label: "Wilayah Indonesia", suffix: "/id"},
-  {key: "map", label: "Peta", suffix: "/map"},
+  {key: "local", label: "Hisab sesuai Lokasi", suffix: ""},
+  {key: "id", label: "Hisab per-Provinsi / se-Indonesia", suffix: "/id"},
+  {key: "map", label: "Peta Visibilitas", suffix: "/map"},
 ];
 
 export function HilalMonthShell({tab, children}: {tab: Tab; children: (ctx: HilalMonthContext) => ReactNode}) {
@@ -42,10 +39,9 @@ export function HilalMonthShell({tab, children}: {tab: Tab; children: (ctx: Hila
       return null;
     }
     return {
-      hilal: Hilal.create(year, month) as HilalInstance,
       year,
       month,
-      monthName: `${MONTHS[month - 1].name} ${year}`,
+      monthName: `${HIJRI_MONTHS[month - 1]} ${year}`,
     };
   }, [raw]);
 
@@ -91,12 +87,14 @@ export function HilalMonthShell({tab, children}: {tab: Tab; children: (ctx: Hila
   );
 }
 
-/** Pilihan hari relatif terhadap hari konjungsi (-1, 0, +1). */
+const DAYS = [-1, 0, 1, 2];
+
+/** "Tambah hari" PERSIS Times: hari ghurub relatif terhadap hari ijtimak. */
 export function DaySwitch({value, onChange}: {value: number; onChange: (day: number) => void}) {
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="Hari">
-      <span className="mr-1 text-sm text-muted">Hari</span>
-      {[-1, 0, 1].map((d) => (
+    <div className="flex items-center gap-1" role="group" aria-label="Tambah hari">
+      <span className="mr-1 text-sm text-muted">Tambah hari</span>
+      {DAYS.map((d) => (
         <button
           key={d}
           aria-pressed={d === value}
@@ -113,4 +111,3 @@ export function DaySwitch({value, onChange}: {value: number; onChange: (day: num
     </div>
   );
 }
-

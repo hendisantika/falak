@@ -300,20 +300,3 @@ export function CheckboxField({
     </Checkbox>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Opsi umum                                                           */
-/* ------------------------------------------------------------------ */
-
-export const ALT_METHOD_OPTIONS: Option<"g" | "t" | "a" | "au" | "al">[] = [
-  {id: "g", label: "Geosentris"},
-  {id: "t", label: "Toposentris"},
-  {id: "a", label: "Apparent"},
-  {id: "au", label: "Apparent Upper"},
-  {id: "al", label: "Apparent Lower"},
-];
-
-export const ELONGATION_METHOD_OPTIONS: Option<"g" | "t">[] = [
-  {id: "g", label: "Geosentris"},
-  {id: "t", label: "Toposentris"},
-];
