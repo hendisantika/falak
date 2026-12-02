@@ -16,13 +16,14 @@ export type HilalMonthContext = {
   monthName: string;
 };
 
-type Tab = "local" | "id" | "map" | "curve";
+type Tab = "local" | "id" | "map" | "curve" | "kastner";
 
 const TABS: {key: Tab; label: string; suffix: string}[] = [
   {key: "local", label: "Hisab sesuai Lokasi", suffix: ""},
   {key: "id", label: "Hisab per-Provinsi / se-Indonesia", suffix: "/id"},
   {key: "map", label: "Peta Visibilitas", suffix: "/map"},
   {key: "curve", label: "Kurva Visibilitas", suffix: "/curve"},
+  {key: "kastner", label: "Kurva Kastner", suffix: "/kastner"},
 ];
 
 export function HilalMonthShell({tab, children}: {tab: Tab; children: (ctx: HilalMonthContext) => ReactNode}) {

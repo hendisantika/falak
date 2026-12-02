@@ -23,6 +23,7 @@ import {
 } from "@/lib/kurva";
 import type {KurvaCityInput, KurvaPoint, XY} from "@/lib/kurva";
 import {useSettings} from "@/lib/settings";
+import {svgToPng} from "@/lib/svg-png";
 
 import {DaySwitch, HilalMonthShell} from "../hilal-month-shell";
 import type {HilalMonthContext} from "../hilal-month-shell";
@@ -210,27 +211,6 @@ function Diagram({
       </text>
     </svg>
   );
-}
-
-async function svgToPng(svg: SVGSVGElement): Promise<Blob> {
-  const xml = new XMLSerializer().serializeToString(svg);
-  const url = URL.createObjectURL(new Blob([xml], {type: "image/svg+xml;charset=utf-8"}));
-  try {
-    const img = new Image();
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = reject;
-      img.src = url;
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = W * 2;
-    canvas.height = H * 2;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG gagal"))), "image/png"));
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }
 
 /* ------------------------------------------------------------------ View */
