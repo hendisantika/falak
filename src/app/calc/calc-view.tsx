@@ -5,7 +5,7 @@ import {Button} from "@heroui/react";
 import {useRouter, useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
-import {DownloadTextButton, Output, PageHeader, Panel, TextInput} from "@/components/ui";
+import {DownloadButtons, Output, PageHeader, Panel, TextInput} from "@/components/ui";
 import {dateToJD, strToDate} from "@/lib/astro/time";
 import moment from "@/lib/moment";
 import {withQuery} from "@/lib/query";
@@ -14,10 +14,12 @@ const dynTime = new DynamicalTime();
 const nutation = new NutationAndObliquity();
 const sun = new SunFunction();
 
-function calc(timeStr: string): string {
+type CalcResult = {error: string; rows: [string, string | number][]};
+
+function calc(timeStr: string): CalcResult {
   const time = timeStr ? strToDate(timeStr) : new Date();
   if (!time) {
-    return "Err: Input waktu tidak valid.";
+    return {error: "Input waktu tidak valid.", rows: []};
   }
   const jd = dateToJD(time);
   const deltaT = dynTime.deltaT(jd);
@@ -27,15 +29,19 @@ function calc(timeStr: string): string {
   const EoT = sun.equationOfTime(jd, deltaT) * 3600000;
   const gst = sun.greenwichApparentSiderialTime(jd, deltaT);
 
-  return `JD               : ${jd.toFixed(6)}
-Time (UT)        : ${moment(time).utc().format("YYYY-MM-DD HH:mm:ss")}
-DeltaT           : ${deltaT.toFixed(2)}
-Obliquity(ε)     : ${ε.toFixed(5)}°
-Nutasi Lon (Δψ)  : ${(Δψ * 3600).toFixed(6)}"
-Nutasi ε(Δε)     : ${(Δε * 3600).toFixed(6)}"
-EoT              : ${EoT < 0 ? "-" : ""}${moment.utc(Math.abs(EoT)).format("mm:ss.S")}
-GST              : ${gst.toFixed(5)}°
-`;
+  return {
+    error: "",
+    rows: [
+      ["JD", jd.toFixed(6)],
+      ["Time (UT)", moment(time).utc().format("YYYY-MM-DD HH:mm:ss")],
+      ["DeltaT (detik)", deltaT.toFixed(2)],
+      ["Obliquity(ε)", `${ε.toFixed(5)}°`],
+      ["Nutasi Lon (Δψ)", `${(Δψ * 3600).toFixed(6)}"`],
+      ["Nutasi ε(Δε)", `${(Δε * 3600).toFixed(6)}"`],
+      ["EoT", `${EoT < 0 ? "-" : ""}${moment.utc(Math.abs(EoT)).format("mm:ss.S")}`],
+      ["GST", `${gst.toFixed(5)}°`],
+    ],
+  };
 }
 
 export function CalcView() {
@@ -51,7 +57,11 @@ export function CalcView() {
   }
 
   // Tanpa input → waktu sekarang (dihitung saat render, seperti versi aslinya).
-  const output = useMemo(() => calc(time), [time]);
+  const result = useMemo(() => calc(time), [time]);
+  const output = result.error
+    ? `Err: ${result.error}`
+    : result.rows.map(([k, v]) => `${k.padEnd(17)}: ${v}`).join("\n") + "\n";
+  const tables = [{name: "Kalkulator", header: ["Besaran", "Nilai"], rows: result.rows}];
 
   return (
     <>
@@ -73,7 +83,7 @@ export function CalcView() {
           onChange={setDraft}
         />
       </Panel>
-      <Panel title="Hasil" tools={<DownloadTextButton content={output} filename="calc.txt" />}>
+      <Panel title="Hasil" tools={<DownloadButtons filename="calc" isDisabled={!!result.error} tables={tables} text={output} />}>
         <Output>{output}</Output>
       </Panel>
     </>

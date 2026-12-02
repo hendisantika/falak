@@ -1,4 +1,5 @@
 import {dms, jdToDate} from "@/lib/astro/time";
+import type {ExportTable} from "@/lib/export";
 import type {HisabAwalBulanResult} from "@/lib/hilal";
 import moment from "@/lib/moment";
 
@@ -160,6 +161,14 @@ export function hisabSections(r: HisabAwalBulanResult, offset: number, view: {su
 }
 
 /** Sections → teks untuk diunduh. */
+/** Satu tabel per bagian (CSV / sheet Excel). */
+export function sectionsToTables(meta: [string, string][], sections: Section[]): ExportTable[] {
+  return [
+    {name: "Keterangan", meta},
+    ...sections.map((s) => ({name: s.title, header: ["Besaran", "Nilai"], rows: s.fields.map((f) => [f.label, f.value])})),
+  ];
+}
+
 export function sectionsToText(header: string[], sections: Section[]): string {
   const w = Math.max(...sections.flatMap((s) => s.fields.map((f) => f.label.length)));
   return [

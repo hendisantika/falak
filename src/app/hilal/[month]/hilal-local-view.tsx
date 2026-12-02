@@ -3,12 +3,12 @@
 import {useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
-import {DownloadTextButton, Panel} from "@/components/ui";
+import {DownloadButtons, Panel} from "@/components/ui";
 import {dms} from "@/lib/astro/time";
 import {hisab} from "@/lib/hilal";
 import {useSettings} from "@/lib/settings";
 
-import {hisabSections, sectionsToText, zoneName} from "./hilal-calc";
+import {hisabSections, sectionsToTables, sectionsToText, zoneName} from "./hilal-calc";
 import type {Section} from "./hilal-calc";
 import {DaySwitch, HilalMonthShell} from "./hilal-month-shell";
 import type {HilalMonthContext} from "./hilal-month-shell";
@@ -75,20 +75,29 @@ function LocalHisab({year, month, monthName}: HilalMonthContext) {
     ],
   }), [location, offset]);
 
-  const text = useMemo(() => {
+  const {text, tables} = useMemo(() => {
     const all = hisabSections(result, offset, {sun: "geo", moon: "geo"});
     const topo = hisabSections(result, offset, {sun: "topo", moon: "topo"});
-    return sectionsToText(
-      ["Data   : Hisab Awal Bulan (PERSIS Times)", `Bulan  : ${monthName} H`, `Tambah : ${day} hari`],
-      [lokasi, all.time, all.sun, topo.sun, all.moon, topo.moon, all.criteria],
-    );
+    const list = [lokasi, all.time, all.sun, topo.sun, all.moon, topo.moon, all.criteria];
+    const meta: [string, string][] = [
+      ["Data", "Hisab Awal Bulan (PERSIS Times)"],
+      ["Bulan", `${monthName} H`],
+      ["Tambah", `${day} hari`],
+    ];
+    return {
+      text: sectionsToText(
+        meta.map(([k, v]) => `${k.padEnd(6)} : ${v}`),
+        list,
+      ),
+      tables: sectionsToTables(meta, list),
+    };
   }, [result, offset, monthName, day, lokasi]);
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <DaySwitch value={day} onChange={setDay} />
-        <DownloadTextButton content={text} filename={`hisab-${year}-${month}.txt`} label="TXT" />
+        <DownloadButtons filename={`hisab-${year}-${month}`} tables={tables} text={text} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-4">

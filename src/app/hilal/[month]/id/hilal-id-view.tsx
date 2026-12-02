@@ -3,7 +3,7 @@
 import {Label, ProgressBar, Table} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 
-import {DownloadTextButton, Panel, SelectField} from "@/components/ui";
+import {DownloadButtons, Panel, SelectField} from "@/components/ui";
 import {INDONESIA_LOCATIONS} from "@/lib/astro/data";
 import type {LocationData} from "@/lib/astro/data";
 import {dms} from "@/lib/astro/time";
@@ -104,14 +104,18 @@ function IndonesiaTable({year, month, monthName}: HilalMonthContext) {
   const progress = cities.length ? Math.round((state.rows.length / cities.length) * 100) : 100;
   const rows = state.rows;
 
-  const csv = useMemo(() => {
-    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    return [
-      `Hisab Awal Bulan ${monthName} H (tambah hari ${day}), ketinggian ${CITY_ELEVATION} m`,
-      ["No", ...COLUMNS].map(q).join(","),
-      ...rows.map((r, i) => [String(i + 1), ...COLUMNS.map((c) => r[c])].map(q).join(",")),
-    ].join("\n");
-  }, [rows, monthName, day]);
+  const tables = () => [
+    {
+      name: "Hisab Awal Bulan",
+      meta: [
+        ["Bulan", `${monthName} H`],
+        ["Tambah hari", day],
+        ["Ketinggian tempat", `${CITY_ELEVATION} m`],
+      ] as [string, string | number][],
+      header: ["No", ...COLUMNS],
+      rows: rows.map((r, i) => [i + 1, ...COLUMNS.map((c) => r[c])]),
+    },
+  ];
 
   const visibleCount = rows.filter((r) => r.visible).length;
 
@@ -130,7 +134,7 @@ function IndonesiaTable({year, month, monthName}: HilalMonthContext) {
       </Panel>
       <Panel
         title={`${province === ALL ? "Se-Indonesia" : province} · ${rows.length} kota · ${visibleCount} memenuhi IR MABIMS`}
-        tools={done ? <DownloadTextButton content={csv} filename={`hisab-${year}-${month}-indonesia.csv`} label="CSV" /> : null}
+        tools={done ? <DownloadButtons filename={`hisab-${year}-${month}-indonesia`} tables={tables} /> : null}
       >
         {!done && (
           <ProgressBar aria-label="Progres hisab" className="mb-3" value={progress}>

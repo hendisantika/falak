@@ -4,8 +4,9 @@ import {Button} from "@heroui/react";
 import {useRouter, useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
-import {DownloadTextButton, Output, PageHeader, Panel, SelectField, TextInput} from "@/components/ui";
+import {DownloadButtons, Output, PageHeader, Panel, SelectField, TextInput} from "@/components/ui";
 import type {Option} from "@/components/ui";
+import type {ExportTable} from "@/lib/export";
 import {padMiddle, strToDate, dateToJD, toScientific} from "@/lib/astro/time";
 import moment from "@/lib/moment";
 import {polynomial} from "@/lib/polynom";
@@ -39,7 +40,7 @@ const ORDE_OPTIONS: Option<number>[] = Array.from({length: 8}, (_, i) => ({id: i
 
 type Model = {body: BodyKey; unit: UnitKey; orde: number; T0: string; from: string; to: string};
 
-function calcPolynom(model: Model): {output: string; valid: boolean} {
+function calcPolynom(model: Model): {output: string; valid: boolean; tables?: ExportTable[]} {
   const T0 = strToDate(model.T0);
   const begin = strToDate(model.from);
   const end = strToDate(model.to);
@@ -98,7 +99,33 @@ Valid sampai   : JD ${jEnd.toFixed(6).padStart(15, " ")} = ${fmt(end)} UT
     str += "\n" + label.replace("(unit)", '(")').padEnd(15, " ") + v.toFixed(8).padStart(20, " ");
   });
   str += "\n\nSampel posisi: ephemeris geosentris @persislabs/persis-times (sama dengan PERSIS Times).";
-  return {output: str, valid: true};
+
+  const tables: ExportTable[] = [
+    {
+      name: `Polinomial ${NAMES[model.body]}`,
+      meta: [
+        ["T0", `JD ${jT0.toFixed(6)} = ${fmt(T0)} UT`],
+        ["Valid dari", `JD ${jBegin.toFixed(6)} = ${fmt(begin)} UT`],
+        ["Valid sampai", `JD ${jEnd.toFixed(6)} = ${fmt(end)} UT`],
+        ["Rumus", `t = JD - T0; X(t) = a0 + a1*t${suku ? " + " + suku : ""}`],
+        ["Satuan sudut", satuan],
+      ],
+      header: ["X(t)", ...orders.map((v) => `a${v}`)],
+      rows: PARTS.map(([key, label]) => [
+        label.replace("(unit)", `(${satuan})`),
+        ...POLYNOM[key].map((v) => (key !== "R" ? v * faktor : v)),
+      ]),
+    },
+    {
+      name: "Error",
+      header: ["Komponen", "Error maksimum"],
+      rows: PARTS.map(([, label, key]) => [
+        label.replace("(unit)", '(")'),
+        key !== "range" ? errors[key] * 3600 : errors[key],
+      ]),
+    },
+  ];
+  return {output: str, valid: true, tables};
 }
 
 export function PolynomView() {
@@ -124,7 +151,7 @@ export function PolynomView() {
     setDraft(query);
   }
 
-  const {output, valid} = useMemo(
+  const {output, valid, tables} = useMemo(
     () => calcPolynom(query),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [queryKey],
@@ -153,7 +180,14 @@ export function PolynomView() {
       </Panel>
       <Panel
         title="Hasil"
-        tools={<DownloadTextButton content={valid ? output : ""} filename={`polynomial-${NAMES[query.body]}.txt`} />}
+        tools={
+          <DownloadButtons
+            filename={`polynomial-${NAMES[query.body]}`}
+            isDisabled={!valid}
+            tables={tables ?? []}
+            text={valid ? output : ""}
+          />
+        }
       >
         <Output>{output}</Output>
       </Panel>

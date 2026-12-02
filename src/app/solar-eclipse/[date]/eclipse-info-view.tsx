@@ -2,8 +2,9 @@
 
 import {useMemo, useState} from "react";
 
-import {DownloadTextButton, Panel} from "@/components/ui";
+import {DownloadButtons, Panel} from "@/components/ui";
 import type {SolarEclipseGlobalResult} from "@/lib/eclipse";
+import type {ExportTable} from "@/lib/export";
 
 import {formatDms, formatDuration, formatHms, formatJd} from "../eclipse-shared";
 import type {TimeScale} from "../eclipse-shared";
@@ -174,6 +175,70 @@ function GlobalInfo({global: r, date, id}: EclipseContext) {
     return lines.join("\n");
   }, [r, date, id, contacts]);
 
+  const tables = (): ExportTable[] => {
+    const num = (v: number | null | undefined, n: number) => (v === null || v === undefined || !Number.isFinite(v) ? null : Number(v.toFixed(n)));
+    const jd = (key: Contact, s: TimeScale) => {
+      const t = formatJd(contactJd(r, key, s));
+      return `${t.date} ${t.time}`;
+    };
+    const peak = (name: string, e?: EphemerisLike | null): ExportTable["rows"] => [
+      [name, "Asensio Rekta", formatHms(e?.ra)],
+      [name, "Deklinasi", formatDms(e?.dec)],
+      [name, "Semi Diameter", formatDms(e?.sd)],
+      [name, "Horizontal Parallax", formatDms(e?.hp)],
+    ];
+    const list: ExportTable[] = [
+      {
+        name: "Gerhana Matahari Global",
+        meta: [
+          ["Gerhana", `${r.jenis} ${date}`],
+          ["Bulan Hijriah", id.replace(/(\d+)-(\d+)/, "$2/$1 H")],
+          ["Magnitudo", num(r.magnitude, 4)],
+          ["Durasi Totalitas", formatDuration(r.durasiTotalitas)],
+          ["Lebar Jalur (km)", r.lebar && r.lebar > 0 ? num(r.lebar, 1) : "-"],
+        ],
+      },
+      {
+        name: "Waktu & Koordinat Kontak",
+        header: ["Kontak", "UT", "TD", "Longitude (°)", "Latitude (°)", "Azimuth (°)", "Altitude (°)"],
+        rows: contacts.map((c) => [
+          c.label,
+          jd(c.key, "UT"),
+          jd(c.key, "TD"),
+          num(contactValue(r, "lon", c.key), 4),
+          num(contactValue(r, "lat", c.key), 4),
+          num(contactValue(r, "azm", c.key), 2),
+          num(contactValue(r, "alt", c.key), 2),
+        ]),
+      },
+      {name: "Data Puncak", header: ["Benda", "Besaran", "Nilai"], rows: [...peak("Matahari", r.sunEphemeris)!, ...peak("Bulan", r.moonEphemeris)!]},
+    ];
+    const b = r.besselian;
+    if (b) {
+      list.push({
+        name: "Elemen Besselian",
+        meta: [
+          ["T0 (TD)", b.t0],
+          ["ΔT (s)", num(b.deltaT, 1)],
+          ["tan f1", num(b.tanf1, 7)],
+          ["tan f2", num(b.tanf2, 7)],
+        ],
+        header: ["Elemen", "n=0", "n=1", "n=2", "n=3", "n=4"],
+        rows: (
+          [
+            ["x", b.x],
+            ["y", b.y],
+            ["d", b.d],
+            ["mu", b.mu],
+            ["l1", b.l1],
+            ["l2", b.l2],
+          ] as const
+        ).map(([n, c]) => [n, ...[0, 1, 2, 3, 4].map((i) => num(c?.[i], 7))]),
+      });
+    }
+    return list;
+  };
+
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel
@@ -181,7 +246,7 @@ function GlobalInfo({global: r, date, id}: EclipseContext) {
         tools={
           <div className="flex items-center gap-2">
             <ScaleSwitch value={scale} onChange={setScale} />
-            <DownloadTextButton content={text} filename={`gerhana-matahari-${date}.txt`} label="TXT" />
+            <DownloadButtons filename={`gerhana-matahari-${date}`} tables={tables} text={text} />
           </div>
         }
       >

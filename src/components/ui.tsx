@@ -8,6 +8,8 @@ import {useState} from "react";
 import type {ReactNode} from "react";
 
 import {OrnamentRule} from "@/components/ornaments";
+import {tablesToCsv, tablesToXlsx} from "@/lib/export";
+import type {ExportTable} from "@/lib/export";
 
 /* ------------------------------------------------------------------ */
 /* Layout                                                              */
@@ -106,25 +108,61 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function DownloadTextButton({
-  content,
+/**
+ * Tombol unduh CSV & Excel (+ TXT bila `text` diisi). `tables` boleh fungsi agar data
+ * hanya disusun saat tombol ditekan.
+ */
+export function DownloadButtons({
   filename,
-  label = "Simpan",
+  tables,
+  text,
+  isDisabled = false,
 }: {
-  content: string;
+  /** Nama file tanpa ekstensi. */
   filename: string;
-  label?: string;
+  tables: ExportTable[] | (() => ExportTable[]);
+  text?: string;
+  isDisabled?: boolean;
 }) {
+  const [busy, setBusy] = useState(false);
+  const get = () => (typeof tables === "function" ? tables() : tables);
+
+  async function excel() {
+    setBusy(true);
+    try {
+      downloadBlob(await tablesToXlsx(get()), `${filename}.xlsx`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <Button
-      isDisabled={!content}
-      size="sm"
-      variant="secondary"
-      onPress={() => downloadBlob(new Blob([content], {type: "text/plain"}), filename)}
-    >
-      <ArrowDownToLine />
-      {label}
-    </Button>
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Unduh data">
+      <Button
+        isDisabled={isDisabled}
+        size="sm"
+        variant="secondary"
+        onPress={() => downloadBlob(new Blob([tablesToCsv(get())], {type: "text/csv;charset=utf-8"}), `${filename}.csv`)}
+      >
+        <ArrowDownToLine />
+        CSV
+      </Button>
+      <Button isDisabled={isDisabled || busy} size="sm" variant="secondary" onPress={excel}>
+        <ArrowDownToLine />
+        Excel
+      </Button>
+      {text !== undefined && (
+        <Button
+          isDisabled={isDisabled || !text}
+          size="sm"
+          variant="secondary"
+          onPress={() => downloadBlob(new Blob([text], {type: "text/plain;charset=utf-8"}), `${filename}.txt`)}
+        >
+          <ArrowDownToLine />
+          TXT
+        </Button>
+      )}
+    </div>
   );
 }
 

@@ -5,7 +5,8 @@ import {Table} from "@heroui/react";
 import {useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
-import {DownloadTextButton, NavLinks, PageHeader, Panel} from "@/components/ui";
+import {DownloadButtons, NavLinks, PageHeader, Panel} from "@/components/ui";
+import type {ExportTable} from "@/lib/export";
 import {Globe} from "@/lib/astro/horison";
 import {padMiddle} from "@/lib/astro/time";
 import moment from "@/lib/moment";
@@ -26,7 +27,7 @@ export function ShalatView() {
   const m = Math.min(12, Math.max(1, Math.floor(queryNumber(params, "m") ?? today.m)));
   const monthLabel = moment(new Date(y, m - 1, 1)).format("MMMM YYYY");
 
-  const {rows, text, csv} = useMemo(() => {
+  const {rows, text, table} = useMemo(() => {
     const last = new Date(y, m, 0).getDate();
     const rows = Array.from({length: last}, (_, i) => ({
       day: i + 1,
@@ -52,18 +53,18 @@ export function ShalatView() {
       ),
     ].join("\n");
 
-    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const csv = [
-      "JADWAL WAKTU SALAT",
-      `Bulan,${q(monthLabel)}`,
-      `Lokasi,${q(lokasi)}`,
-      `Metode,${q(metode)}`,
-      "",
-      ["Tanggal", ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])].join(","),
-      ...rows.map((r) => [String(r.day).padStart(2, "0"), ...r.times.map((t) => t.hhmm)].map(q).join(",")),
-    ].join("\n");
+    const table: ExportTable = {
+      name: "Jadwal Waktu Salat",
+      meta: [
+        ["Bulan", monthLabel],
+        ["Lokasi", lokasi],
+        ["Metode", metode],
+      ],
+      header: ["Tanggal", ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])],
+      rows: rows.map((r) => [String(r.day).padStart(2, "0"), ...r.times.map((t) => t.hhmm)]),
+    };
 
-    return {rows, text, csv};
+    return {rows, text, table};
   }, [y, m, monthLabel, location, prayer]);
 
   const href = (yy: number, mm: number) => withQuery("/shalat", {y: yy, m: mm});
@@ -85,10 +86,7 @@ export function ShalatView() {
           />
         }
         tools={
-          <>
-            <DownloadTextButton content={csv} filename={`waktu-shalat-${y}-${String(m).padStart(2, "0")}.csv`} label="CSV" />
-            <DownloadTextButton content={text} filename={`waktu-shalat-${y}-${String(m).padStart(2, "0")}.txt`} label="TXT" />
-          </>
+          <DownloadButtons filename={`waktu-shalat-${y}-${String(m).padStart(2, "0")}`} tables={[table]} text={text} />
         }
       >
         <p className="mb-3 text-sm text-muted">

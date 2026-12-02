@@ -6,7 +6,7 @@ import {useMemo, useState} from "react";
 
 import {
   CheckboxField,
-  DownloadTextButton,
+  DownloadButtons,
   NumberField,
   Output,
   PageHeader,
@@ -18,6 +18,7 @@ import type {Option} from "@/components/ui";
 import {dms, hms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
 import {deltaT as realDeltaT, ephemeris} from "@/lib/ephemeris";
 import type {AltMethod, Body, EphemerisRow, TimeScale} from "@/lib/ephemeris";
+import type {ExportTable} from "@/lib/export";
 import moment from "@/lib/moment";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
@@ -82,8 +83,8 @@ const DEFAULT_VISIBLE: Record<Body, Key[]> = {
 };
 
 const CONFIG = {
-  sun: {title: "Posisi Matahari", filename: "posisi-matahari.txt", columns: SUN_COLUMNS},
-  moon: {title: "Posisi Bulan", filename: "posisi-bulan.txt", columns: MOON_COLUMNS},
+  sun: {title: "Posisi Matahari", filename: "posisi-matahari", columns: SUN_COLUMNS},
+  moon: {title: "Posisi Bulan", filename: "posisi-bulan", columns: MOON_COLUMNS},
 } as const;
 
 const ANGLE_FORMAT: Option<"decimal" | "dms">[] = [
@@ -219,6 +220,26 @@ export function EphemerisView({body}: {body: Body}) {
     return header + "\n" + body_;
   }, [result, angle, visible, config, body, scale, lat, lon, height]);
 
+  const tables = (): ExportTable[] => {
+    const isDms = angle === "dms";
+    const cols = config.columns.filter((c) => visible[c.key]);
+    return [
+      {
+        name: config.title,
+        meta: [
+          ["Lokasi", `${lat}, ${lon} (${height} m)`],
+          ["Delta T (detik)", Number(result.deltaT.toFixed(2))],
+          ["Skala waktu", scale],
+        ],
+        header: [`Waktu (${scale})`, ...cols.map((c) => c.label)],
+        rows: result.rows.map((row) => [
+          moment(jdToDate(row.jd)).utc().format("YYYY-MM-DD HH:mm:ss"),
+          ...cols.map((c) => formatValue(body, c.key, row[c.key], isDms).trim()),
+        ]),
+      },
+    ];
+  };
+
   function submit() {
     router.push(withQuery(pathname, {...draft}));
   }
@@ -314,7 +335,14 @@ export function EphemerisView({body}: {body: Body}) {
 
       <Panel
         title={`Hasil (${result.rows.length} baris)`}
-        tools={<DownloadTextButton content={result.rows.length ? output : ""} filename={config.filename} />}
+        tools={
+          <DownloadButtons
+            filename={config.filename}
+            isDisabled={!result.rows.length}
+            tables={tables}
+            text={result.rows.length ? output : ""}
+          />
+        }
       >
         <Output>{output}</Output>
       </Panel>

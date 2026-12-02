@@ -47,6 +47,8 @@ Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/Per
 
 Fitur lain juga memakai persis-times dan dicocokkan dengan times.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), gerhana matahari global & lokal (`SolarEclipseService`), serta arah kiblat, bayangan kiblat, rashdul kiblat, dan antipoda (`QiblaService`). Rashdul kiblat Bulan dihitung dari kulminasi atas Bulan di Makkah memakai `MoonFunction`, karena `getRashdulBulanRange` di persis-times 0.1.1 menghasilkan kulminasi bawah (bergeser ±12 jam). Polinomial dan kalkulator memakai fungsi dasar yang sama (ΔT, nutasi, obliquitas, EoT, GAST).
 
+Setiap tabel hasil bisa diunduh sebagai **CSV** atau **Excel (.xlsx)**, ditambah TXT untuk laporan berformat teks seperti di PERSIS Times. Kriteria kalender bawaan adalah **MABIMS (PERSIS)** — IR MABIMS baru (tinggi ≥ 3°, elongasi ≥ 6,4°) yang dipakai Dewan Hisab dan Rukyat PP PERSIS dan menjadi default PERSIS Times; kriteria lain (Wujud Hilal, Turki/KHGT, Ummul Qura) bisa dipilih di Pengaturan, halaman Kalender, atau kartu Hari Raya di beranda.
+
 Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar tab. Lokasi bisa dipilih dari daftar kota/kabupaten bawaan atau dicari bebas sampai tingkat desa/kecamatan, misalnya "Bojongsoang"; ketinggian dan timezone terisi otomatis.
 
 ## Tech stack

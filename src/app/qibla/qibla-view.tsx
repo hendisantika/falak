@@ -5,11 +5,12 @@ import {Table} from "@heroui/react";
 import {useSearchParams} from "next/navigation";
 import {useEffect, useMemo, useState} from "react";
 
-import {DownloadTextButton, NavLinks, PageHeader, Panel, SelectField} from "@/components/ui";
+import {DownloadButtons, NavLinks, PageHeader, Panel, SelectField} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
 import {dms, jdToDate} from "@/lib/astro/time";
 import moment from "@/lib/moment";
 import {moonRashdul, QIBLA_METHODS, qiblaDirections, shadowMonth, yearEvents} from "@/lib/qibla";
+import type {ExportTable} from "@/lib/export";
 import type {QiblaEventResult, QiblaMethod, ShadowTime} from "@/lib/qibla";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
@@ -162,20 +163,39 @@ export function QiblaView() {
   const shadows = useMemo(() => shadowMonth(y, m, location, tz, method), [y, m, location, tz, method]);
   const events = useMemo(() => yearEvents(y, y + SPAN - 1, tz), [y, tz]);
 
-  const csv = useMemo(() => {
-    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  const tables = (): ExportTable[] => {
     const cell = (s: ShadowTime | null) => (s ? `${hoursToTime(s.hours)}${s.sunUp ? "" : " (malam)"}` : "-");
+    const ev = (e: QiblaEventResult) => `${eventDate(e, tz).format("YYYY-MM-DD")} ${hoursToTime(e.jamDes)}`;
     return [
-      "BAYANGAN ARAH KIBLAT",
-      `Bulan,${q(monthLabel)}`,
-      `Lokasi,${q(`${place} (${location.lat}, ${location.lon})`)}`,
-      `Metode,${q(methodLabel)}`,
-      `Arah kiblat,${q(`${current.azimuth.toFixed(4)}° dari utara`)}`,
-      "",
-      `Tanggal,Bayangan 1 (${tzLabel(tz)}),Bayangan 2 (${tzLabel(tz)})`,
-      ...shadows.map((r) => [String(r.day).padStart(2, "0"), cell(r.shadows[0]), cell(r.shadows[1])].map(q).join(",")),
-    ].join("\n");
-  }, [shadows, monthLabel, place, location.lat, location.lon, methodLabel, current.azimuth, tz]);
+      {
+        name: "Bayangan Arah Kiblat",
+        meta: [
+          ["Bulan", monthLabel],
+          ["Lokasi", `${place} (${location.lat}, ${location.lon})`],
+          ["Metode", methodLabel],
+          ["Arah kiblat (dari utara)", dms(current.azimuth, 2)],
+        ],
+        header: ["Tanggal", `Bayangan 1 (${tzLabel(tz)})`, `Bayangan 2 (${tzLabel(tz)})`],
+        rows: shadows.map((r) => [String(r.day).padStart(2, "0"), cell(r.shadows[0]), cell(r.shadows[1])]),
+      },
+      {
+        name: "Arah & Jarak",
+        header: ["Metode", "Azimut (U-T)", "Azimut (desimal)", "Jarak (km)"],
+        rows: directions.map((d) => [
+          QIBLA_METHODS.find((x) => x.id === d.method)!.label,
+          dms(d.azimuth, 2),
+          Number(d.azimuth.toFixed(6)),
+          Number(d.distanceKm.toFixed(3)),
+        ]),
+      },
+      {
+        name: "Rashdul & Antipoda",
+        meta: [["Zona waktu", tzLabel(tz)]],
+        header: ["Tahun", "Rashdul Kiblat I", "Rashdul Kiblat II", "Antipoda I", "Antipoda II"],
+        rows: events.map((e) => [e.year, ...[...e.rashdul, ...e.antipoda].map(ev)]),
+      },
+    ];
+  };
 
   const href = (yy: number, mm: number) => withQuery("/qibla", {y: yy, m: mm});
   const isThisMonth = y === today.y && m === today.m;
@@ -260,7 +280,7 @@ export function QiblaView() {
             ]}
           />
         }
-        tools={<DownloadTextButton content={csv} filename={`bayangan-kiblat-${y}-${String(m).padStart(2, "0")}.csv`} label="CSV" />}
+        tools={<DownloadButtons filename={`kiblat-${y}-${String(m).padStart(2, "0")}`} tables={tables} />}
       >
         <p className="mb-3 text-sm text-muted">
           Pada jam berikut bayangan benda tegak lurus menunjuk tepat ke arah kiblat (metode {methodLabel}). Jam yang dicoret
