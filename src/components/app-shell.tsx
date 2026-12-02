@@ -23,6 +23,7 @@ import {usePathname} from "next/navigation";
 import {Suspense, useState} from "react";
 import type {ReactNode} from "react";
 
+import {AuthMenu} from "@/components/auth-menu";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {SettingsPanel} from "@/components/settings/settings-forms";
 import {MENU} from "@/lib/menu";
@@ -214,7 +215,8 @@ export function AppShell({children}: {children: ReactNode}) {
             <KhatamStar className="size-5 text-zamrud" />
             <span className="font-arabic text-lg font-bold text-malam">Falak</span>
           </Link>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <AuthMenu />
             <SettingsModal />
           </div>
         </header>
