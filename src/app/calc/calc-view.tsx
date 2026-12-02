@@ -1,15 +1,18 @@
 "use client";
 
-import eqtime from "astronomia/eqtime";
+import {DynamicalTime, NutationAndObliquity, SunFunction} from "@persislabs/persis-times";
 import {Button} from "@heroui/react";
 import {useRouter, useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
 import {DownloadTextButton, Output, PageHeader, Panel, TextInput} from "@/components/ui";
-import {deltaTJD, GST, obliquity, R2D} from "@/lib/astro/horison";
 import {dateToJD, strToDate} from "@/lib/astro/time";
 import moment from "@/lib/moment";
 import {withQuery} from "@/lib/query";
+
+const dynTime = new DynamicalTime();
+const nutation = new NutationAndObliquity();
+const sun = new SunFunction();
 
 function calc(timeStr: string): string {
   const time = timeStr ? strToDate(timeStr) : new Date();
@@ -17,18 +20,19 @@ function calc(timeStr: string): string {
     return "Err: Input waktu tidak valid.";
   }
   const jd = dateToJD(time);
-  const deltaT = deltaTJD(jd);
-  const jde = jd + deltaT / 86400;
-  const [ε, Δψ, Δε] = obliquity(jde) as number[];
-  const EoT = (eqtime.eSmart(jde) / (2 * Math.PI)) * 86400000;
-  const gst = GST(jd) * R2D;
+  const deltaT = dynTime.deltaT(jd);
+  const ε = nutation.trueObliquityOfEcliptic(jd, deltaT);
+  const Δψ = nutation.nutationInLongitude(jd, deltaT);
+  const Δε = nutation.nutationInObliquity(jd, deltaT);
+  const EoT = sun.equationOfTime(jd, deltaT) * 3600000;
+  const gst = sun.greenwichApparentSiderialTime(jd, deltaT);
 
   return `JD               : ${jd.toFixed(6)}
 Time (UT)        : ${moment(time).utc().format("YYYY-MM-DD HH:mm:ss")}
 DeltaT           : ${deltaT.toFixed(2)}
-Obliquity(ε)     : ${(ε * R2D).toFixed(5)}°
-Nutasi Lon (Δψ)  : ${(Δψ * R2D * 3600).toFixed(6)}"
-Nutasi ε(Δε)     : ${(Δε * R2D * 3600).toFixed(6)}"
+Obliquity(ε)     : ${ε.toFixed(5)}°
+Nutasi Lon (Δψ)  : ${(Δψ * 3600).toFixed(6)}"
+Nutasi ε(Δε)     : ${(Δε * 3600).toFixed(6)}"
 EoT              : ${EoT < 0 ? "-" : ""}${moment.utc(Math.abs(EoT)).format("mm:ss.S")}
 GST              : ${gst.toFixed(5)}°
 `;

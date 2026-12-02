@@ -16,7 +16,6 @@
     "@heroui/styles": "^3.2.8",
     "@persislabs/persis-times": "^0.1.1",
     "@vercel/analytics": "^2.0.1",
-    "astronomia": "^4",
     "moment": "^2.31.0",
     "next": "16.4.6",
     "omggif": "^1.0.10",

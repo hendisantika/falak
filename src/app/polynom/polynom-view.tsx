@@ -6,9 +6,10 @@ import {useMemo, useState} from "react";
 
 import {DownloadTextButton, Output, PageHeader, Panel, SelectField, TextInput} from "@/components/ui";
 import type {Option} from "@/components/ui";
-import {Moon, Solar} from "@/lib/astro/position";
 import {padMiddle, strToDate, dateToJD, toScientific} from "@/lib/astro/time";
 import moment from "@/lib/moment";
+import {polynomial} from "@/lib/polynom";
+import type {PolyKey} from "@/lib/polynom";
 import {queryNumber, withQuery} from "@/lib/query";
 
 type BodyKey = "sun" | "moon";
@@ -17,7 +18,7 @@ type UnitKey = "deg" | "rad";
 const NAMES: Record<BodyKey, string> = {sun: "matahari", moon: "bulan"};
 const UNITS: Record<UnitKey, string> = {deg: "Derajat", rad: "Radian"};
 
-const PARTS: [string, string, string][] = [
+const PARTS: [PolyKey, string, "lon" | "lat" | "range" | "ra" | "dec" | "gha"][] = [
   ["L", "Lon (unit)", "lon"],
   ["B", "Lat (unit)", "lat"],
   ["R", "Range (KM)", "range"],
@@ -36,23 +37,9 @@ const UNIT_OPTIONS: Option<UnitKey>[] = [
 ];
 const ORDE_OPTIONS: Option<number>[] = Array.from({length: 8}, (_, i) => ({id: i + 2, label: String(i + 2)}));
 
-type PolynomLike = {POLYNOM: Record<string, number[]>; err: () => Record<string, number>};
-
-let bodies: Record<BodyKey, {polynom: (...a: number[]) => PolynomLike}> | null = null;
-function getBodies() {
-  return (bodies ??= {
-    sun: new Solar() as unknown as {polynom: (...a: number[]) => PolynomLike},
-    moon: new Moon() as unknown as {polynom: (...a: number[]) => PolynomLike},
-  });
-}
-
 type Model = {body: BodyKey; unit: UnitKey; orde: number; T0: string; from: string; to: string};
 
 function calcPolynom(model: Model): {output: string; valid: boolean} {
-  const body = getBodies()[model.body];
-  if (!body) {
-    return {output: "Err: Objek tidak diketahui.", valid: false};
-  }
   const T0 = strToDate(model.T0);
   const begin = strToDate(model.from);
   const end = strToDate(model.to);
@@ -78,9 +65,7 @@ function calcPolynom(model: Model): {output: string; valid: boolean} {
     .slice(2)
     .map((v) => `a${v}*t^${v}`)
     .join(" + ");
-  const polynom = body.polynom(jT0, jBegin - jT0, jEnd - jT0, orde);
-  const POLYNOM = polynom.POLYNOM;
-  const errors = polynom.err();
+  const {poly: POLYNOM, err: errors} = polynomial(model.body, jT0, jBegin - jT0, jEnd - jT0, orde);
   const fmt = (d: Date) => moment(d).utc().format("YYYY-MM-DD HH:mm:ss");
 
   let str = `Data           : Polinomial posisi ${NAMES[model.body]}
@@ -96,7 +81,7 @@ Valid sampai   : JD ${jEnd.toFixed(6).padStart(15, " ")} = ${fmt(end)} UT
 ***************************************${"*".repeat(orde * 20)}
 `;
   const satuan = UNITS[model.unit];
-  const faktor = model.unit === "deg" ? 180 / Math.PI : 1;
+  const faktor = model.unit === "deg" ? 1 : Math.PI / 180;
   PARTS.forEach(([key, label]) => {
     str +=
       label.replace("(unit)", `(${satuan})`).padEnd(15, " ") +
@@ -108,10 +93,11 @@ Valid sampai   : JD ${jEnd.toFixed(6).padStart(15, " ")} = ${fmt(end)} UT
   PARTS.forEach(([, label, key]) => {
     let v = errors[key];
     if (key !== "range") {
-      v *= (180 / Math.PI) * 3600;
+      v *= 3600;
     }
     str += "\n" + label.replace("(unit)", '(")').padEnd(15, " ") + v.toFixed(8).padStart(20, " ");
   });
+  str += "\n\nSampel posisi: ephemeris geosentris @persislabs/persis-times (sama dengan PERSIS Times).";
   return {output: str, valid: true};
 }
 

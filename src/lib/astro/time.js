@@ -5,8 +5,6 @@
  * Date.prototype) dari project hijriah (plugins/format.js) dalam bentuk
  * fungsi murni.
  */
-import julian from 'astronomia/julian';
-
 const {abs, floor} = Math;
 const T0_GREGORIAN = -12219292800000; // 1582-10-15
 const JD0_GREGORIAN = 2299160.5;
@@ -126,7 +124,16 @@ export function dateToJD(date) {
     if (t >= T0_GREGORIAN) {
         return JD0_GREGORIAN + (t - T0_GREGORIAN) / MS_DAY;
     }
-    return new julian.Calendar().fromDate(date).toJD();
+    // Kalender Julian (Meeus, Astronomical Algorithms bab 7), B = 0.
+    let y = date.getUTCFullYear();
+    let m = date.getUTCMonth() + 1;
+    const d = date.getUTCDate() +
+        (date.getUTCHours() * 3600000 + date.getUTCMinutes() * 60000 + date.getUTCSeconds() * 1000 + date.getUTCMilliseconds()) / MS_DAY;
+    if (m <= 2) {
+        y -= 1;
+        m += 12;
+    }
+    return floor(365.25 * (y + 4716)) + floor(30.6001 * (m + 1)) + d - 1524.5;
 }
 
 /**
@@ -138,16 +145,20 @@ export function jdToDate(jd) {
     if (jd >= JD0_GREGORIAN) {
         return new Date((jd - JD0_GREGORIAN) * MS_DAY + T0_GREGORIAN + 1);
     }
-    return new julian.Calendar().fromJD(jd + 1 / MS_DAY).toDate();
-}
-
-/**
- * Julian Day → kalender {year, month, day}.
- * @param {number} jd
- * @returns {{year: number, month: number, day: number}}
- */
-export function jdToCalendar(jd) {
-    return julian.JDToCalendar(jd, jd < JD0_GREGORIAN);
+    // Kalender Julian (Meeus bab 7), A = Z.
+    const x = jd + 0.5 + 1 / MS_DAY;
+    const z = floor(x);
+    const f = x - z;
+    const b = z + 1524;
+    const c = floor((b - 122.1) / 365.25);
+    const dd = floor(365.25 * c);
+    const e = floor((b - dd) / 30.6001);
+    const day = b - dd - floor(30.6001 * e);
+    const month = e < 14 ? e - 1 : e - 13;
+    const year = month > 2 ? c - 4716 : c - 4715;
+    const date = new Date(Date.UTC(2000, month - 1, day) + f * MS_DAY);
+    date.setUTCFullYear(year, month - 1, day);
+    return date;
 }
 
 /**
