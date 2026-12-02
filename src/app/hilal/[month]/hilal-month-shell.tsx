@@ -16,12 +16,13 @@ export type HilalMonthContext = {
   monthName: string;
 };
 
-type Tab = "local" | "id" | "map";
+type Tab = "local" | "id" | "map" | "curve";
 
 const TABS: {key: Tab; label: string; suffix: string}[] = [
   {key: "local", label: "Hisab sesuai Lokasi", suffix: ""},
   {key: "id", label: "Hisab per-Provinsi / se-Indonesia", suffix: "/id"},
   {key: "map", label: "Peta Visibilitas", suffix: "/map"},
+  {key: "curve", label: "Kurva Visibilitas", suffix: "/curve"},
 ];
 
 export function HilalMonthShell({tab, children}: {tab: Tab; children: (ctx: HilalMonthContext) => ReactNode}) {
@@ -65,7 +66,7 @@ export function HilalMonthShell({tab, children}: {tab: Tab; children: (ctx: Hila
         ]}
         title={`Hilal ${ctx.monthName} H`}
       />
-      <nav aria-label="Tab hilal" className="mb-4 flex gap-1 border-b border-separator">
+      <nav aria-label="Tab hilal" className="mb-4 flex flex-wrap gap-1 border-b border-separator">
         {TABS.map((t) => (
           <Link
             key={t.key}

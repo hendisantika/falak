@@ -24,7 +24,7 @@ type FormProps<K extends SettingKey> = {
 
 /* ------------------------------------------------------------------ */
 
-function SearchCombo<T extends {id: Key}>({
+export function SearchCombo<T extends {id: Key}>({
   label,
   items,
   selectedKey,
