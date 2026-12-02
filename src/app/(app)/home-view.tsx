@@ -6,6 +6,7 @@ import {useEffect, useMemo, useState} from "react";
 import {CriteriaSelect} from "@/components/criteria-select";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import type {HijriMonth} from "@/components/hijriyah-calendar";
+import {LiveClock} from "@/components/live-clock";
 import {Crescent, KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {Globe} from "@/lib/astro/horison";
 import {toArab} from "@/lib/astro/time";
@@ -120,6 +121,7 @@ export function HomeView() {
           </p>
           <p className="mt-1 text-lg text-white/85">{hijri.latin}</p>
           <p className="text-sm text-white/65">{moment().format("dddd, D MMMM YYYY")}</p>
+          <LiveClock className="mt-3 block text-4xl font-semibold sm:text-5xl" offset={location.offset || 420} timezone={location.timezone} />
           <p className="mt-3 text-sm text-white/65">
             {location.name || "Lokasi kustom"} <span className="text-white/40">({latLon})</span>
           </p>
