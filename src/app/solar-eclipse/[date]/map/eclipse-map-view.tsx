@@ -9,36 +9,59 @@ import type {MapType, ShaderMapHandle, UniformValues} from "@/components/shader-
 import {CheckboxField, Panel, SelectField} from "@/components/ui";
 import {SOLAR_ECLIPSE_FRAGMENT_SHADER} from "@/lib/astro/shaders";
 import {jdToDate} from "@/lib/astro/time";
+import {poly} from "@/lib/eclipse";
+import type {SolarEclipseGlobalResult} from "@/lib/eclipse";
 import moment from "@/lib/moment";
 
-import type {Bessel, EclipseInfo} from "../../eclipse-shared";
 import {EclipseShell} from "../eclipse-shell";
 import type {EclipseContext} from "../eclipse-shell";
 
 const {sin, cos, PI} = Math;
 const ESQ = 0.006694381; // eksentrisitas bumi kuadrat
 const STEPS = 1000;
+const D2R = Math.PI / 180;
 
-function timeAt(info: EclipseInfo, slider: number) {
-  return info.p1 + ((info.p4 - info.p1) * slider) / STEPS;
+type Bessel = {x: number; y: number; d: number; mu: number; l1: number; l2: number};
+type Besselian = NonNullable<SolarEclipseGlobalResult["besselian"]>;
+
+/** JD (TD) pada posisi slider, dari P1 sampai P4. */
+function timeAt(r: SolarEclipseGlobalResult, slider: number) {
+  const p1 = r.p1TD!;
+  const p4 = r.p4TD!;
+  return p1 + ((p4 - p1) * slider) / STEPS;
 }
 
-function besselValues(info: EclipseInfo, b: Bessel): UniformValues {
+/** Elemen Besselian (radian untuk d & μ) pada JD TD tertentu. */
+function besselAt(b: Besselian, jdTD: number): Bessel {
+  const t = (jdTD - b.jde!) * 24;
   return {
-    esq: ESQ,
-    x: b.x,
-    y: b.y,
-    mu: b.μ - info.deltaT * 1.00273790935 * ((2 * PI) / 24 / 3600),
-    sind: sin(b.d),
-    cosd: cos(b.d),
-    l1: b.l1,
-    l2: b.l2,
-    tanf1: b.tanF1,
-    tanf2: b.tanF2,
+    x: poly(b.x, t),
+    y: poly(b.y, t),
+    d: poly(b.d, t) * D2R,
+    mu: poly(b.mu, t) * D2R,
+    l1: poly(b.l1, t),
+    l2: poly(b.l2, t),
   };
 }
 
-function EclipseMap({info, calc}: EclipseContext) {
+function besselValues(b: Besselian, e: Bessel): UniformValues {
+  return {
+    esq: ESQ,
+    x: e.x,
+    y: e.y,
+    // μ dikoreksi ΔT agar bujur ephemeris → bujur geografis.
+    mu: e.mu - (b.deltaT ?? 0) * 1.00273790935 * ((2 * PI) / 24 / 3600),
+    sind: sin(e.d),
+    cosd: cos(e.d),
+    l1: e.l1,
+    l2: e.l2,
+    tanf1: b.tanf1 ?? 0,
+    tanf2: b.tanf2 ?? 0,
+  };
+}
+
+function EclipseMap({global: r, date}: EclipseContext) {
+  const b = r.besselian!;
   const mapRef = useRef<ShaderMapHandle>(null);
   const [slider, setSlider] = useState(STEPS / 2);
   const [scale, setScale] = useState(100);
@@ -47,16 +70,16 @@ function EclipseMap({info, calc}: EclipseContext) {
   const [playing, setPlaying] = useState(false);
   const [gif, setGif] = useState<{open: boolean; progress: number}>({open: false, progress: 0});
   const cancelRef = useRef(false);
-  const bessel = useMemo(() => calc(timeAt(info, slider)), [calc, info, slider]);
-  const values = useMemo(() => besselValues(info, bessel), [info, bessel]);
-  const camera = rotation ? {lat: bessel.d, lon: bessel.μ} : undefined;
+  const bessel = useMemo(() => besselAt(b, timeAt(r, slider)), [b, r, slider]);
+  const values = useMemo(() => besselValues(b, bessel), [b, bessel]);
+  const camera = rotation ? {lat: bessel.d, lon: bessel.mu} : undefined;
 
   /** Update peta secara sinkron untuk satu frame GIF. */
   function renderFrame(pos: number) {
-    const b = calc(timeAt(info, pos));
-    mapRef.current?.setValues(besselValues(info, b));
+    const e = besselAt(b, timeAt(r, pos));
+    mapRef.current?.setValues(besselValues(b, e));
     if (rotation) {
-      mapRef.current?.setCamera(b.d, b.μ);
+      mapRef.current?.setCamera(e.d, e.mu);
     }
   }
 
@@ -73,8 +96,8 @@ function EclipseMap({info, calc}: EclipseContext) {
     setPlaying(false);
   }
 
-  const t = timeAt(info, slider);
-  const jde = info.JDE0 + (t - info.deltaT / 3600) / 24;
+  // Waktu UT = TD − ΔT.
+  const jde = timeAt(r, slider) - (b.deltaT ?? 0) / 86400;
   const timeLabel = moment(jdToDate(jde)).utc().format("DD MMMM YYYY, HH:mm:ss [UT]");
 
   async function saveGif() {
@@ -89,7 +112,7 @@ function EclipseMap({info, calc}: EclipseContext) {
         renderFrame(STEPS * progress);
         setGif({open: true, progress: Math.floor(progress * 100)});
       },
-      {duration: 30, fps: 10, filename: `solar-eclipse-${info.date}.gif`},
+      {duration: 30, fps: 10, filename: `gerhana-matahari-${date}.gif`},
     );
     setGif({open: false, progress: 0});
     mapRef.current?.setValues(values);

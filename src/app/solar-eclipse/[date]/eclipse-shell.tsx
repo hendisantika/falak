@@ -6,62 +6,69 @@ import {useMemo} from "react";
 import type {ReactNode} from "react";
 
 import {PageHeader} from "@/components/ui";
-import {Eclipse} from "@/lib/astro/solar-eclipse";
+import {eclipseDate, findByDate, globalEclipse} from "@/lib/eclipse";
+import type {SolarEclipseGlobalResult} from "@/lib/eclipse";
+import {HIJRI_MONTHS} from "@/lib/hijri-criteria";
 
-import {ECLIPSE_TYPES} from "../eclipse-shared";
-import type {Bessel, EclipseInfo} from "../eclipse-shared";
+import {HIJRI_ID} from "../eclipse-shared";
 
 export type EclipseContext = {
-  info: EclipseInfo;
-  calc: (t: number) => Bessel;
+  year: number;
+  month: number;
+  /** "1448-2" — dipakai untuk tautan antartab. */
+  id: string;
+  date: string;
+  global: SolarEclipseGlobalResult;
 };
 
-type Tab = "info" | "map";
+type Tab = "info" | "local" | "map";
 
 const TABS: {key: Tab; label: string; suffix: string}[] = [
-  {key: "info", label: "Info", suffix: ""},
+  {key: "info", label: "Global", suffix: ""},
+  {key: "local", label: "Lokal", suffix: "/local"},
   {key: "map", label: "Peta", suffix: "/map"},
 ];
 
 export function EclipseShell({tab, children}: {tab: Tab; children: (ctx: EclipseContext) => ReactNode}) {
   const params = useParams<{date: string}>();
-  const date = decodeURIComponent(params.date ?? "");
+  const raw = decodeURIComponent(params.date ?? "");
 
   const ctx = useMemo<EclipseContext | null>(() => {
-    const eclipse = new Eclipse(date) as unknown as {
-      isValid: () => boolean;
-      info: () => EclipseInfo;
-      calc: (t: number) => Bessel;
-    };
-    if (!eclipse.isValid()) {
+    const h = raw.match(HIJRI_ID);
+    const ym = h ? {year: Number(h[1]), month: Number(h[2])} : findByDate(raw);
+    if (!ym || ym.month < 1 || ym.month > 12) {
       return null;
     }
-    return {info: eclipse.info(), calc: (t) => eclipse.calc(t)};
-  }, [date]);
+    const global = globalEclipse(ym.year, ym.month);
+    if (!global) {
+      return null;
+    }
+    return {...ym, id: `${ym.year}-${ym.month}`, date: eclipseDate(global), global};
+  }, [raw]);
 
   if (!ctx) {
     return (
       <>
         <PageHeader crumbs={[{label: "Daftar Gerhana", href: "/solar-eclipse"}]} title="Gerhana tidak ditemukan" />
         <p className="text-muted">
-          Tidak ada gerhana matahari pada tanggal <code>{date}</code>. Pilih dari daftar gerhana.
+          Tidak ada gerhana Matahari pada <code>{raw}</code>. Pilih dari daftar gerhana.
         </p>
       </>
     );
   }
 
-  const decade = Math.floor(Number(ctx.info.date.slice(0, 4)) / 10) * 10;
+  const monthName = `${HIJRI_MONTHS[ctx.month - 1]} ${ctx.year} H`;
 
   return (
     <>
       <PageHeader
         crumbs={[
-          {label: "Daftar Gerhana", href: `/solar-eclipse?y=${decade}`},
-          {label: ctx.info.date},
+          {label: "Daftar Gerhana", href: `/solar-eclipse?y=${ctx.year}`},
+          {label: monthName},
         ]}
-        title={`Gerhana Matahari ${ctx.info.date}`}
+        title={`Gerhana Matahari ${ctx.date}`}
       >
-        <span className="rounded-full bg-default px-3 py-1 text-sm">{ECLIPSE_TYPES[ctx.info.type]}</span>
+        <span className="rounded-full bg-default px-3 py-1 text-sm">{ctx.global.jenis}</span>
       </PageHeader>
       <nav aria-label="Tab gerhana" className="mb-4 flex gap-1 border-b border-separator">
         {TABS.map((t) => (
@@ -74,7 +81,7 @@ export function EclipseShell({tab, children}: {tab: Tab; children: (ctx: Eclipse
                 ? "border-accent font-medium text-foreground"
                 : "border-transparent text-muted hover:text-foreground")
             }
-            href={`/solar-eclipse/${ctx.info.date}${t.suffix}`}
+            href={`/solar-eclipse/${ctx.id}${t.suffix}`}
           >
             {t.label}
           </Link>
