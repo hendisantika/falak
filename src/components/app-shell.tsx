@@ -235,7 +235,10 @@ export function AppShell({children}: {children: ReactNode}) {
           <a className="underline" href="https://github.com/mdmunir">
             MDMunir
           </a>
-          . Dibangun dengan Next.js &amp; HeroUI.
+          . Dibangun dengan Next.js &amp; HeroUI. ·{" "}
+          <Link className="underline" href="/privasi">
+            Privasi &amp; Syarat
+          </Link>
         </footer>
       </div>
     </div>

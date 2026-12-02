@@ -1,0 +1,106 @@
+import type {Metadata} from "next";
+import type {ReactNode} from "react";
+
+import {PageHeader, Panel} from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "Kebijakan Privasi & Syarat Layanan",
+  description: "Data apa yang disimpan Falak PERSIS saat Anda masuk dengan Google, untuk apa, dan syarat penggunaan layanan.",
+};
+
+const UPDATED = "3 Desember 2026";
+const CONTACT = "hendisantika@gmail.com";
+
+function Section({id, title, children}: {id?: string; title: string; children: ReactNode}) {
+  return (
+    <section className="scroll-mt-20" id={id}>
+      <Panel title={title}>
+        <div className="grid gap-2 text-sm leading-relaxed [&_li]:ml-5 [&_li]:list-disc">{children}</div>
+      </Panel>
+    </section>
+  );
+}
+
+export default function PrivasiPage() {
+  return (
+    <div className="mx-auto grid max-w-3xl gap-4">
+      <PageHeader title="Kebijakan Privasi & Syarat Layanan" />
+      <p className="text-sm text-muted">Berlaku untuk falak.persis.or.id. Terakhir diperbarui {UPDATED}.</p>
+
+      <Section id="privasi" title="Ringkasan">
+        <p>
+          Semua fitur hitungan Falak (jadwal shalat, kalender Hijriah, hilal, gerhana, kiblat, dan lainnya) dapat dipakai
+          tanpa masuk. Login dengan Google bersifat opsional dan hanya dipakai untuk menghitung jumlah pengguna.
+        </p>
+      </Section>
+
+      <Section title="Data yang kami simpan saat Anda masuk dengan Google">
+        <ul>
+          <li>ID akun Google (kode unik dari Google), alamat email, nama, dan URL foto profil.</li>
+          <li>Waktu pertama kali masuk dan terakhir kali aktif.</li>
+          <li>Tanggal-tanggal Anda membuka Falak saat sedang masuk, beserta jumlah kunjungan per hari.</li>
+        </ul>
+        <p>
+          Kami hanya meminta izin <em>openid</em>, <em>email</em>, dan <em>profile</em>. Kami tidak mengakses Gmail, Drive,
+          kontak, kalender, atau data Google lain, dan tidak pernah menerima kata sandi Anda.
+        </p>
+      </Section>
+
+      <Section title="Untuk apa data dipakai">
+        <ul>
+          <li>Menampilkan nama dan foto Anda di menu akun.</li>
+          <li>Statistik internal pengelola: jumlah pengguna, pengguna baru, serta pengguna aktif harian, mingguan, dan bulanan.</li>
+        </ul>
+        <p>
+          Data tidak dijual, tidak dipakai untuk iklan, dan tidak dibagikan ke pihak ketiga, kecuali penyedia infrastruktur
+          yang menjalankan situs ini (hosting Vercel dan basis data Neon) atau bila diwajibkan hukum.
+        </p>
+      </Section>
+
+      <Section title="Cookie & penyimpanan lokal">
+        <ul>
+          <li>
+            <code>falak_session</code>: cookie sesi terenkripsi agar Anda tetap masuk, berlaku hingga 30 hari atau sampai
+            Anda keluar.
+          </li>
+          <li>Cookie sementara selama proses masuk dengan Google, untuk mencegah pemalsuan permintaan (dihapus dalam 10 menit).</li>
+          <li>
+            Pengaturan lokasi, kriteria, dan tampilan disimpan di <em>localStorage</em> peramban Anda dan tidak dikirim ke
+            server kami.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="Hak Anda & penghapusan data">
+        <p>
+          Anda dapat keluar kapan saja lewat menu akun. Untuk menghapus seluruh data akun Anda dari basis data Falak,
+          kirim email ke <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a> dari alamat yang sama dengan
+          akun Google Anda. Permintaan diproses paling lambat 14 hari. Anda juga dapat mencabut akses Falak di{" "}
+          <a className="underline" href="https://myaccount.google.com/connections">
+            pengaturan akun Google
+          </a>
+          .
+        </p>
+      </Section>
+
+      <Section id="syarat" title="Syarat Layanan">
+        <ul>
+          <li>Falak disediakan gratis apa adanya, sebagai alat bantu perhitungan ilmu falak.</li>
+          <li>
+            Hasil hitungan bersifat perkiraan astronomis. Penetapan awal bulan Hijriah, waktu ibadah, dan keputusan
+            keagamaan lain tetap mengikuti otoritas yang berwenang.
+          </li>
+          <li>Pengelola tidak bertanggung jawab atas kerugian akibat penggunaan hasil hitungan.</li>
+          <li>Dilarang menyalahgunakan layanan, misalnya membebani server secara berlebihan atau mencoba mengakses akun orang lain.</li>
+          <li>Kebijakan ini dapat diperbarui sewaktu-waktu. Tanggal pembaruan tercantum di bagian atas halaman.</li>
+        </ul>
+      </Section>
+
+      <Section title="Kontak">
+        <p>
+          Pertanyaan tentang privasi atau layanan ini: <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        </p>
+      </Section>
+    </div>
+  );
+}
