@@ -30,10 +30,10 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 
 | Halaman | Isi |
 |---|---|
-| `/` | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), dan kalender Hijriah bulan berjalan |
+| `/` | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), hitung mundur Awal Ramadhan / Idul Fitri / Idul Adha berikutnya, dan kalender Hijriah bulan berjalan |
 | `/shalat` | Jadwal shalat satu bulan (Subuh, Syuruq, Duha, Zuhur, Asar, Magrib, Isya, Akhir Isya), bisa diunduh sebagai CSV/TXT |
 | `/qibla` | Arah kiblat & jarak ke Ka'bah (spherical, ellipsoid, Vincenty) dengan kompas, jam bayangan kiblat per bulan (CSV), rashdul kiblat Matahari, antipoda Ka'bah, dan rashdul kiblat Bulan |
-| `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa dan keterangan ijtimak/hilal |
+| `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa, keterangan ijtimak/hilal, dan Tanggal Penting seperti Almanak PERSIS Times (hari raya, saum sunah, hari Tasyrik) |
 | `/hilal` | Fase bulan (ijtimak, kuarter, purnama) per tahun Hijriah |
 | `/hilal/[tahun-bulan]` | Hisab awal bulan sesuai lokasi (geosentris/toposentris), tabel per-provinsi / se-Indonesia, dan peta visibilitas hilal (MABIMS, Turki, Wujud Hilal, Odeh, Yallop, SAAO, Maunder, Bruin) |
 | `/solar-eclipse` | Daftar gerhana matahari per 3 tahun Hijriah, dengan filter jenis dan visibilitas di lokasi |

@@ -7,6 +7,8 @@ import {useMemo, useState} from "react";
 import {hijriFromJdn, hilalNote, HIJRI_MONTHS, HIJRI_MONTHS_ARABIC, jdnToUtcMs, monthInfo, todayJdn} from "@/lib/hijri";
 import type {HijriCriteria} from "@/lib/hijri";
 import {hms, jdToDate, toArab} from "@/lib/astro/time";
+import {importantDates, importantDayMap} from "@/lib/important-dates";
+import type {ImportantKind} from "@/lib/important-dates";
 import moment from "@/lib/moment";
 import type {LocationSetting} from "@/lib/settings";
 
@@ -29,6 +31,16 @@ type Cell = {
   mDay: number;
   pekan: string;
   isActive: boolean;
+  /** Tanggal penting (hari raya / puasa sunah / haram puasa) pada tanggal ini. */
+  mark?: {title: string; kind: ImportantKind};
+};
+
+/** Warna penanda tanggal penting (sel kalender & daftar). */
+export const IMPORTANT_STYLE: Record<ImportantKind, {cell: string; dot: string; label: string}> = {
+  ied: {cell: "bg-danger-soft", dot: "bg-danger", label: "Hari raya"},
+  ramadan: {cell: "bg-accent-soft", dot: "bg-accent", label: "Awal Ramadhan"},
+  sunnah: {cell: "bg-sky-500/15", dot: "bg-sky-500", label: "Saum sunah"},
+  forbidden: {cell: "bg-warning-soft", dot: "bg-warning", label: "Haram berpuasa"},
 };
 
 export type HijriMonth = {year?: number; month?: number};
@@ -59,6 +71,7 @@ export function useHijriMonth(
     // jd = JDN sehari SEBELUM tanggal 1; dow = kolom (Ahad = 0) tanggal 1 dikurangi 1.
     const jd = info.start - 1;
     const dow = (jd + 1) % 7;
+    const marks = importantDayMap(info.month);
     const weeks = Math.floor((dow + info.count) / 7) + 1;
     const matrix: Cell[][] = [];
     for (let w = 0; w < weeks; w++) {
@@ -83,6 +96,7 @@ export function useHijriMonth(
           mDay: new Date(jdnToUtcMs(jdn)).getUTCDate(),
           pekan: PASARAN[(jdn + 3) % 5],
           isActive: d >= 1 && d <= info.count,
+          mark: d >= 1 && d <= info.count ? marks.get(d) : undefined,
         });
       }
       if (row.some((c) => c.isActive)) {
@@ -92,6 +106,15 @@ export function useHijriMonth(
 
     const note = withNote ? hilalNote(info.year, info.month, loc) : null;
     const fmt = (ms: number, f: string) => moment(ms).utc().format(f);
+    const important = importantDates(criteria, info.year, info.month).map((x) => ({
+      key: x.title,
+      kind: x.kind,
+      title: `${x.title}: ${x.from === x.to ? x.from : `${x.from}-${x.to}`} ${HIJRI_MONTHS[info.month - 1]} ${info.year} H`,
+      masehi:
+        x.startJdn === x.endJdn
+          ? `${fmt(jdnToUtcMs(x.startJdn), "dddd, D MMMM YYYY")} M`
+          : `${fmt(jdnToUtcMs(x.startJdn), "dddd, D MMMM YYYY")} M – ${fmt(jdnToUtcMs(x.endJdn), "dddd, D MMMM YYYY")} M`,
+    }));
     return {
       year: info.year,
       month: info.month,
@@ -99,6 +122,7 @@ export function useHijriMonth(
       latin: `${HIJRI_MONTHS[info.month - 1]} ${info.year} H`,
       masehi: `${fmt(jdnToUtcMs(info.start), "D MMM YYYY")} – ${fmt(jdnToUtcMs(info.start + info.count - 1), "D MMM YYYY")}`,
       matrix,
+      important,
       note: note && {
         conjunction: moment(jdToDate(note.conjunction)).utcOffset(offset).format("dddd, D MMMM YYYY [pukul] HH:mm:ss"),
         sunset: moment(jdToDate(note.sunset)).utcOffset(offset).format("D MMM YYYY HH:mm:ss"),
@@ -116,6 +140,7 @@ export function HijriyahCalendar({
   year,
   month,
   showNote = false,
+  showImportant = true,
   onNavigate,
 }: {
   loc: LocationSetting;
@@ -123,6 +148,8 @@ export function HijriyahCalendar({
   year?: number;
   month?: number;
   showNote?: boolean;
+  /** Tampilkan daftar Tanggal Penting di bawah kalender (penanda sel selalu tampil). */
+  showImportant?: boolean;
   /** Jika diisi, tombol navigasi bulan ditampilkan. `undefined` = bulan sekarang. */
   onNavigate?: (value: HijriMonth) => void;
 }) {
@@ -199,10 +226,11 @@ export function HijriyahCalendar({
                 <td
                   key={c}
                   aria-current={cell.isToday ? "date" : undefined}
+                  title={cell.mark?.title}
                   className={
                     "border border-separator px-0.5 py-1 align-top " +
                     (cell.isActive ? "" : "opacity-25") +
-                    (c === 5 && cell.isActive ? " bg-success-soft" : "") +
+                    (cell.mark ? ` ${IMPORTANT_STYLE[cell.mark.kind].cell}` : c === 5 && cell.isActive ? " bg-success-soft" : "") +
                     (cell.isToday ? " relative bg-kuningan/15 outline-2 -outline-offset-2 outline-kuningan" : "")
                   }
                 >
@@ -215,6 +243,26 @@ export function HijriyahCalendar({
           ))}
         </tbody>
       </table>
+
+      {showImportant && info.important.length > 0 && (
+        <div className="mt-3">
+          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+            Tanggal Penting — {info.latin}
+          </h3>
+          <ul className="space-y-1.5 text-sm">
+            {info.important.map((x) => (
+              <li key={x.key} className="flex gap-2">
+                <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${IMPORTANT_STYLE[x.kind].dot}`} />
+                <span>
+                  <span className="font-medium">{x.title}</span>
+                  <br />
+                  <span className="text-muted">{x.masehi}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {info.note && (
         <p className="mt-2 text-xs text-muted">

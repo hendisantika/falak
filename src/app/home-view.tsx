@@ -8,7 +8,8 @@ import type {HijriMonth} from "@/components/hijriyah-calendar";
 import {Crescent, KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {Globe} from "@/lib/astro/horison";
 import {toArab} from "@/lib/astro/time";
-import {criteriaLabel, hijriFromJdn, HIJRI_MONTHS, HIJRI_MONTHS_ARABIC, todayJdn} from "@/lib/hijri";
+import {criteriaLabel, hijriFromJdn, HIJRI_MONTHS, HIJRI_MONTHS_ARABIC, jdnToUtcMs, todayJdn} from "@/lib/hijri";
+import {nextHolidays} from "@/lib/important-dates";
 import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
 import type {PrayerKey} from "@/lib/prayer-options";
@@ -29,6 +30,41 @@ function useHijriToday(nowMs: number) {
       latin: `${day} ${HIJRI_MONTHS[month - 1]} ${year} H · ${criteriaLabel(criteria)}`,
     };
   }, [criteria, jdn]);
+}
+
+/** Awal Ramadan, Idul Fitri, dan Idul Adha berikutnya + hitung mundur (hari). */
+function NextHolidays({nowMs}: {nowMs: number}) {
+  const {location, criteria} = useSettings();
+  const today = todayJdn(location.offset || 420, nowMs);
+  const list = useMemo(() => nextHolidays(criteria, today), [criteria, today]);
+
+  return (
+    <Card aria-labelledby="hari-raya">
+      <Card.Content>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold" id="hari-raya">
+            Hari Raya Berikutnya
+          </h2>
+          <span className="text-xs text-muted">Kriteria {criteriaLabel(criteria)}</span>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {list.map((h) => {
+            const days = h.jdn - today;
+            return (
+              <li key={h.key} className="rounded-2xl bg-default/50 px-4 py-3">
+                <div className="text-sm text-muted">{h.title}</div>
+                <div className="text-2xl font-semibold tabular-nums">
+                  {days === 0 ? "Hari ini" : days === 1 ? "Besok" : `${days} hari lagi`}
+                </div>
+                <div className="text-sm">{moment(jdnToUtcMs(h.jdn)).utc().format("dddd, D MMMM YYYY")}</div>
+                <div className="text-xs text-muted">{h.hijri}</div>
+              </li>
+            );
+          })}
+        </ul>
+      </Card.Content>
+    </Card>
+  );
 }
 
 export function HomeView() {
@@ -114,6 +150,8 @@ export function HomeView() {
           ))}
         </ul>
       </section>
+
+      <NextHolidays nowMs={nowMs} />
 
       <Card>
         <Card.Content>
