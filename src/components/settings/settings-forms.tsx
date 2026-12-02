@@ -7,19 +7,15 @@ import {useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
 import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
-import {
-  ALT_METHOD_OPTIONS,
-  CheckboxField,
-  ELONGATION_METHOD_OPTIONS,
-  NumberField,
-  SelectField,
-} from "@/components/ui";
+import {CheckboxField, NumberField, SelectField} from "@/components/ui";
+import {HIJRI_CRITERIA} from "@/lib/hijri-criteria";
+import type {HijriCriteria} from "@/lib/hijri-criteria";
 import {fetchElevation, nearestTimezone, searchPlaces} from "@/lib/geocode";
 import type {Place} from "@/lib/geocode";
 import {CUSTOM_METHOD, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
 import type {IhtiyathKey} from "@/lib/prayer-options";
 import {DEFAULT_SETTINGS, useSettings} from "@/lib/settings";
-import type {CriteriaSetting, LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
+import type {LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
 
 type FormProps<K extends SettingKey> = {
   value: Settings[K];
@@ -308,25 +304,22 @@ export function PrayerForm({value, onChange}: FormProps<"prayer">) {
 }
 
 export function CriteriaForm({value, onChange}: FormProps<"criteria">) {
-  const set = (patch: Partial<CriteriaSetting>) => onChange({...value, ...patch});
-
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <NumberField label="Altitude (°)" value={value.alt} onChange={(alt) => set({alt})} />
+    <div className="grid gap-3">
+      <p className="text-sm text-muted">
+        Kriteria awal bulan untuk kalender Hijriah, sama dengan pilihan di Almanak{" "}
+        <a className="underline" href="https://times.persis.or.id" rel="noreferrer" target="_blank">
+          PERSIS Times
+        </a>
+        . Hisab memakai titik acuan baku tiap kriteria, bukan lokasi Anda.
+      </p>
       <SelectField
-        label="Metode Altitude"
-        options={ALT_METHOD_OPTIONS}
-        value={value.method_alt}
-        onChange={(method_alt) => set({method_alt})}
+        label="Kriteria"
+        options={HIJRI_CRITERIA.map((c) => ({id: c.id, label: c.label}))}
+        value={value}
+        onChange={onChange}
       />
-      <NumberField label="Elongasi (°)" value={value.elongation} onChange={(elongation) => set({elongation})} />
-      <SelectField
-        label="Metode Elongasi"
-        options={ELONGATION_METHOD_OPTIONS}
-        value={value.method_elongation}
-        onChange={(method_elongation) => set({method_elongation})}
-      />
-      <NumberField label="Umur Bulan (jam)" value={value.age} onChange={(age) => set({age})} />
+      <p className="text-xs text-muted">{HIJRI_CRITERIA.find((c) => c.id === value)?.description}</p>
     </div>
   );
 }
@@ -336,7 +329,7 @@ export function CriteriaForm({value, onChange}: FormProps<"criteria">) {
 const SECTIONS: {key: SettingKey; title: string}[] = [
   {key: "location", title: "Lokasi"},
   {key: "prayer", title: "Waktu Shalat"},
-  {key: "criteria", title: "Kriteria Hilal"},
+  {key: "criteria", title: "Kriteria Kalender Hijriah"},
 ];
 
 function SectionForm<K extends SettingKey>({k}: {k: K}) {
@@ -360,7 +353,7 @@ function SectionForm<K extends SettingKey>({k}: {k: K}) {
       form = <PrayerForm value={draft as PrayerSetting} onChange={(v) => setDraft(v as Settings[K])} />;
       break;
     default:
-      form = <CriteriaForm value={draft as CriteriaSetting} onChange={(v) => setDraft(v as Settings[K])} />;
+      form = <CriteriaForm value={draft as HijriCriteria} onChange={(v) => setDraft(v as Settings[K])} />;
   }
 
   return (

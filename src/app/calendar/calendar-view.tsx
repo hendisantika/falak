@@ -7,7 +7,7 @@ import {useState} from "react";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import {CheckboxField, PageHeader} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
-import {currentMonth} from "@/lib/astro/hijriyah";
+import {criteriaLabel, hijriFromJdn, todayJdn} from "@/lib/hijri";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 
@@ -18,12 +18,12 @@ export function CalendarView() {
   const {location, criteria} = useSettings();
   const [showNote, setShowNote] = useState(false);
 
-  const [currentYear] = currentMonth() as number[];
+  const [currentYear] = useState(() => hijriFromJdn(criteria, todayJdn(location.offset || 420)).year);
   const y = Math.max(1, Math.floor(queryNumber(params, "y") ?? currentYear));
 
   return (
     <>
-      <PageHeader title="Kalender Hijriah">
+      <PageHeader title={`Kalender Hijriah (${criteriaLabel(criteria)})`}>
         <CheckboxField isSelected={showNote} label="Keterangan" onChange={setShowNote} />
         <YearNav path="/calendar" value={y} />
       </PageHeader>

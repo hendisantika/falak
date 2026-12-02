@@ -6,9 +6,9 @@ import {useEffect, useMemo, useState} from "react";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import type {HijriMonth} from "@/components/hijriyah-calendar";
 import {Crescent, KhatamStar, OrnamentRule} from "@/components/ornaments";
-import {Criteria, Hijriah, MONTHS} from "@/lib/astro/hijriyah";
-import {Globe, now} from "@/lib/astro/horison";
+import {Globe} from "@/lib/astro/horison";
 import {toArab} from "@/lib/astro/time";
+import {criteriaLabel, hijriFromJdn, HIJRI_MONTHS, HIJRI_MONTHS_ARABIC, todayJdn} from "@/lib/hijri";
 import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
 import type {PrayerKey} from "@/lib/prayer-options";
@@ -17,55 +17,23 @@ import {useSettings} from "@/lib/settings";
 /** Waktu yang ditampilkan di beranda (jadwal lengkap ada di halaman Waktu Shalat). */
 const HOME_KEYS: PrayerKey[] = ["subuh", "syuruk", "zuhur", "asar", "magrib", "isya"];
 
-const ARABIC_MONTHS = [
-  "مُحَرَّم",
-  "صَفَر",
-  "رَبِيع الأَوَّل",
-  "رَبِيع الآخِر",
-  "جُمَادَى الأُولَى",
-  "جُمَادَى الآخِرَة",
-  "رَجَب",
-  "شَعْبَان",
-  "رَمَضَان",
-  "شَوَّال",
-  "ذُو القَعْدَة",
-  "ذُو الحِجَّة",
-];
-
-type MonthInfo = {year: number; month: number; jd: number; count: number};
-
-/** Tanggal Hijriah hari ini (tanggal sipil) menurut kriteria & lokasi pengguna. */
-function useHijriToday() {
+/** Tanggal Hijriah hari ini (tanggal sipil lokasi) menurut kriteria kalender pengguna. */
+function useHijriToday(nowMs: number) {
   const {location, criteria} = useSettings();
+  const offset = location.offset || 420;
+  const jdn = todayJdn(offset, nowMs);
   return useMemo(() => {
-    const offsetDays = (location.offset || 420) / 1440;
-    const {jd} = now();
-    const today = Math.floor(jd + 0.5 + offsetDays);
-    let info = new Hijriah(new Criteria({...criteria})).calcMonth(Globe.fromLoc(location)) as MonthInfo;
-    // info.jd = maghrib awal bulan; tanggal 1 (sipil) adalah hari setelahnya.
-    let start = Math.floor(info.jd + 0.5 + offsetDays);
-    if (today - start > info.count) {
-      // sudah masuk bulan berikutnya
-      const ny = info.month === 12 ? info.year + 1 : info.year;
-      const nm = info.month === 12 ? 1 : info.month + 1;
-      info = new Hijriah(new Criteria({...criteria})).calcMonth(Globe.fromLoc(location), ny, nm) as MonthInfo;
-      start = Math.floor(info.jd + 0.5 + offsetDays);
-    }
-    const day = today - start;
+    const {year, month, day} = hijriFromJdn(criteria, jdn);
     return {
-      day,
-      month: info.month,
-      year: info.year,
-      arabic: `${toArab(day)} ${ARABIC_MONTHS[info.month - 1]} ${toArab(info.year)}`,
-      latin: `${day} ${MONTHS[info.month - 1].name} ${info.year} H`,
+      arabic: `${toArab(day)} ${HIJRI_MONTHS_ARABIC[month - 1]} ${toArab(year)}`,
+      latin: `${day} ${HIJRI_MONTHS[month - 1]} ${year} H · ${criteriaLabel(criteria)}`,
     };
-  }, [location, criteria]);
+  }, [criteria, jdn]);
 }
 
 export function HomeView() {
   const {location, prayer, criteria} = useSettings();
   const [month, setMonth] = useState<HijriMonth>({});
-  const hijri = useHijriToday();
 
   // Waktu sekarang, diperbarui berkala agar penanda "shalat berikutnya" ikut berpindah.
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -73,6 +41,7 @@ export function HomeView() {
     const id = setInterval(() => setNowMs(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
+  const hijri = useHijriToday(nowMs);
 
   const times = useMemo(() => {
     // Tanggal hari ini menurut zona waktu lokasi (bukan zona waktu browser).

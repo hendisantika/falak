@@ -2,15 +2,13 @@
  * Waktu shalat memakai `@persislabs/persis-times` (port library PERSIS TIMES),
  * sehingga hasilnya sama dengan https://times.persis.or.id.
  *
- * Memakai `WaktuSalat` (inti perhitungan) dan meniru `SalatService.waktuSalatHarian`,
- * karena `SalatService` ikut memuat `CalendarService` beserta data Bulan ELPMPP02 (±4 MB)
- * yang hanya diperlukan untuk mendeteksi Ramadan pada metode Ummul Qura.
+ * Memakai `WaktuSalat` (inti perhitungan) dan meniru `SalatService.waktuSalatHarian`;
+ * deteksi Ramadan (metode Ummul Qura) memakai kalender MABIMS bersama di `@/lib/hijri`
+ * yang hasilnya di-cache per bulan.
  */
 import {MathFunction, PrayerMethod, SalatStatus, SalatValue, WaktuSalat} from "@persislabs/persis-times";
 
-import {Criteria, Hijriah} from "@/lib/astro/hijriyah";
-import {Globe} from "@/lib/astro/horison";
-import {dateToJD} from "@/lib/astro/time";
+import {hijriFromJdn, jdnFromGregorian} from "@/lib/hijri";
 import {CUSTOM_METHOD, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import type {PrayerKey} from "@/lib/prayer-options";
 import type {LocationSetting, PrayerSetting} from "@/lib/settings";
@@ -36,28 +34,11 @@ export function methodFromSetting(setting: PrayerSetting): PrayerMethod {
 const ws = new WaktuSalat();
 const mf = new MathFunction();
 
-/** Kriteria MABIMS, dipakai PERSIS Times untuk mendeteksi malam Ramadan. */
-const MABIMS = new Criteria({alt: 3, elongation: 6.4});
-
 type Ymd = {year: number; month: number; day: number};
 
-/** Malam Ramadan = tanggal Hijriah BESOK (MABIMS) jatuh di bulan Ramadan, seperti PERSIS Times. */
-function isRamadanNight(date: Ymd, location: LocationSetting): boolean {
-  const offsetDays = (location.offset || 420) / 1440;
-  const besok = Math.floor(dateToJD(new Date(Date.UTC(date.year, date.month - 1, date.day + 1, 12))) + offsetDays);
-  const hijriah = new Hijriah(MABIMS);
-  const globe = Globe.fromLoc(location);
-  // Ramadan tahun Hijriah yang paling mungkin (cek tahun ini & sebelumnya agar aman di awal/akhir tahun).
-  const approxYear = Math.floor((besok - 1948439.5) / 354.36707) + 1;
-  for (const year of [approxYear, approxYear - 1, approxYear + 1]) {
-    const info = hijriah.calcMonth(globe, year, 9) as {jd: number; count: number};
-    // info.jd = maghrib awal bulan; tanggal 1 sipil adalah hari setelahnya.
-    const start = Math.floor(info.jd + 0.5 + offsetDays) + 1;
-    if (besok >= start && besok < start + info.count) {
-      return true;
-    }
-  }
-  return false;
+/** Malam Ramadan = tanggal Hijriah BESOK (CalendarService MABIMS) jatuh di bulan Ramadan, seperti SalatService. */
+function isRamadanNight(date: Ymd): boolean {
+  return hijriFromJdn("MABIMS", jdnFromGregorian(date.year, date.month, date.day) + 1).month === 9;
 }
 
 /**
@@ -84,7 +65,7 @@ export function prayerSchedule(date: Ymd, location: LocationSetting, setting: Pr
     if (!magribRaw.isNormal) {
       isya = magribRaw;
     } else {
-      const menit = isRamadanNight(date, location)
+      const menit = isRamadanNight(date)
         ? (method.isyaMenitSetelahMagribRamadan ?? method.isyaMenitSetelahMagrib!)
         : method.isyaMenitSetelahMagrib!;
       isya = ihtiyath(new SalatValue({time: magribRaw.time! + menit / 60, status: SalatStatus.normal}), ih.isya);

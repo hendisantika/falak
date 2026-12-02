@@ -3,6 +3,9 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
+import {DEFAULT_CRITERIA, isHijriCriteria} from "@/lib/hijri-criteria";
+import type {HijriCriteria} from "@/lib/hijri-criteria";
+
 export type LocationSetting = {
   id: number;
   name: string;
@@ -41,18 +44,11 @@ export type PrayerSetting = {
 export type AltMethod = "g" | "t" | "a" | "au" | "al";
 export type ElongationMethod = "g" | "t";
 
-export type CriteriaSetting = {
-  alt: number;
-  elongation: number;
-  age: number;
-  method_alt: AltMethod;
-  method_elongation: ElongationMethod;
-};
-
 export type Settings = {
   location: LocationSetting;
   prayer: PrayerSetting;
-  criteria: CriteriaSetting;
+  /** Kriteria kalender Hijriah (seperti Almanak PERSIS Times). */
+  criteria: HijriCriteria;
 };
 
 export type SettingKey = keyof Settings;
@@ -74,13 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
     elevationCorrection: false,
     ihtiyath: {subuh: 2, syuruk: -2, zuhur: 2, asar: 2, magrib: 2, isya: 2},
   },
-  criteria: {
-    alt: 2,
-    elongation: 3,
-    age: 8,
-    method_alt: "a",
-    method_elongation: "g",
-  },
+  criteria: DEFAULT_CRITERIA,
 };
 
 const STORAGE_PREFIX = "falak/";
@@ -129,7 +119,11 @@ function readStorage<K extends SettingKey>(key: K): Settings[K] {
       if (key === "prayer") {
         return migratePrayer(stored) as Settings[K];
       }
-      return {...DEFAULT_SETTINGS[key], ...stored};
+      if (key === "criteria") {
+        // Versi lama menyimpan objek kriteria kustom (alt/elongasi) → kembali ke MABIMS.
+        return (isHijriCriteria(stored) ? stored : DEFAULT_CRITERIA) as Settings[K];
+      }
+      return {...(DEFAULT_SETTINGS[key] as object), ...stored} as Settings[K];
     }
   } catch {
     // abaikan storage yang rusak / tidak tersedia
