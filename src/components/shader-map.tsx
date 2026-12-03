@@ -19,6 +19,8 @@ export type ShaderMapHandle = {
   /** Atur kamera globe secara sinkron (radian). */
   setCamera: (lat: number, lon: number, distance?: number) => void;
   downloadPNG: (filename: string) => void;
+  /** Gambar peta saat ini (JPEG data URL) beserta ukurannya, mis. untuk PDF. */
+  snapshot: () => {url: string; width: number; height: number} | null;
   downloadGIF: (
     onFrame: (progress: number) => boolean | void,
     options: {duration?: number; fps?: number; filename: string},
@@ -225,6 +227,15 @@ export function ShaderMap({
           st.controls.update();
           renderNow(st);
         }
+      },
+      snapshot() {
+        const st = stateRef.current;
+        if (!st) {
+          return null;
+        }
+        renderNow(st);
+        const canvas = st.renderer.domElement;
+        return {url: canvas.toDataURL("image/jpeg", 0.9), width: canvas.width, height: canvas.height};
       },
       downloadPNG(filename) {
         const st = stateRef.current;

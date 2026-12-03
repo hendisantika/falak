@@ -35,7 +35,7 @@ function contactValue(r: SolarEclipseGlobalResult, prefix: string, key: Contact)
   return (r as unknown as AnyRecord)[`${prefix}${k}`];
 }
 
-function contactJd(r: SolarEclipseGlobalResult, key: Contact, scale: TimeScale) {
+export function contactJd(r: SolarEclipseGlobalResult, key: Contact, scale: TimeScale) {
   const name = key === "Mx" ? "mx" : key.toLowerCase();
   return (r as unknown as AnyRecord)[`${name}${scale}`];
 }

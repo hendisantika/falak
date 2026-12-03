@@ -1,6 +1,6 @@
 "use client";
 
-import {ArrowDownToLine, Pause, Play} from "@gravity-ui/icons";
+import {ArrowDownToLine, FileText, Pause, Play} from "@gravity-ui/icons";
 import {Button, Label, Modal, ProgressBar} from "@heroui/react";
 import {useEffect, useMemo, useRef, useState} from "react";
 
@@ -8,12 +8,15 @@ import {ShaderMap} from "@/components/shader-map";
 import type {MapType, ShaderMapHandle, UniformValues} from "@/components/shader-map";
 import {CheckboxField, Panel, SelectField} from "@/components/ui";
 import {fileName} from "@/lib/export";
+import {downloadMapPdf} from "@/lib/map-pdf";
 import {SOLAR_ECLIPSE_FRAGMENT_SHADER} from "@/lib/astro/shaders";
 import {jdToDate} from "@/lib/astro/time";
 import {poly} from "@/lib/eclipse";
 import type {SolarEclipseGlobalResult} from "@/lib/eclipse";
 import moment from "@/lib/moment";
 
+import {formatJd} from "../../eclipse-shared";
+import {CONTACTS, contactJd} from "../eclipse-info-view";
 import {EclipseShell} from "../eclipse-shell";
 import type {EclipseContext} from "../eclipse-shell";
 
@@ -101,6 +104,37 @@ function EclipseMap({global: r, date}: EclipseContext) {
   const jde = timeAt(r, slider) - (b.deltaT ?? 0) / 86400;
   const timeLabel = moment(jdToDate(jde)).utc().format("DD MMMM YYYY, HH:mm:ss [UT]");
 
+  const PROJECTION = {globe: "Globe", mer: "Mercator", ae: "Azimuthal Equidistant"} as const;
+
+  function savePdf() {
+    setPlaying(false);
+    const image = mapRef.current?.snapshot();
+    if (!image) {
+      return;
+    }
+    const contacts = CONTACTS.filter((c) => contactJd(r, c.key, "UT") != null);
+    void downloadMapPdf({
+      title: `Peta Gerhana Matahari ${date}`,
+      subtitle: `${r.jenis ?? ""} - kondisi pukul ${timeLabel} - proyeksi ${PROJECTION[type]}`,
+      image,
+      legend: [
+        {color: "#000000", label: "Umbra (total)"},
+        {color: "#ff0000", label: "Antumbra (cincin)"},
+        {color: "#7a7a7a", label: "Penumbra (sebagian)"},
+        {color: "#2a2a3a", label: "Malam"},
+      ],
+      table: [
+        ["Kontak", "Waktu (UT)"],
+        ...contacts.map((c) => {
+          const t = formatJd(contactJd(r, c.key, "UT"));
+          return [c.label, `${t.date.replace(/^\w+, /, "")} ${t.time}`];
+        }),
+      ],
+      notes: ["Dihitung dengan SolarEclipseService (@persislabs/persis-times), sama dengan PERSIS Times."],
+      filename: `${fileName("peta-gerhana-matahari", date)}.pdf`,
+    });
+  }
+
   async function saveGif() {
     setPlaying(false);
     cancelRef.current = false;
@@ -126,10 +160,16 @@ function EclipseMap({global: r, date}: EclipseContext) {
     <Panel
       title={timeLabel}
       tools={
-        <Button size="sm" variant="secondary" onPress={saveGif}>
-          <ArrowDownToLine />
-          Simpan GIF
-        </Button>
+        <>
+          <Button size="sm" variant="secondary" onPress={savePdf}>
+            <FileText />
+            Unduh PDF
+          </Button>
+          <Button size="sm" variant="secondary" onPress={saveGif}>
+            <ArrowDownToLine />
+            Simpan GIF
+          </Button>
+        </>
       }
     >
       <div className="mb-3 flex items-center gap-2">

@@ -45,7 +45,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/hilal` | Fase bulan (ijtimak, kuarter, purnama) per tahun Hijriah |
 | `/hilal/[tahun-bulan]` | Hisab awal bulan sesuai lokasi (geosentris/toposentris), tabel per-provinsi / se-Indonesia, dan peta visibilitas hilal (MABIMS, Turki, Wujud Hilal, Odeh, Yallop, SAAO, Maunder, Bruin), serta kurva visibilitas (diagram posisi hilal saat ghurub per lokasi terhadap kurva QRNU-99G, DANJON-7T, TURKI-58G, MABIMS-364T/364G/238T dan zona Odeh; CSV/Excel/PNG), dan kurva Kastner (Dm per menit sejak ghurub untuk k = 0,2/0,4/0,6, modus kasat mata/binokular/teleskop, first visibility & best time) |
 | `/solar-eclipse` | Daftar gerhana matahari per 3 tahun Hijriah, dengan filter jenis dan visibilitas di lokasi |
-| `/solar-eclipse/[tahun-bulan]` | Gerhana global (waktu kontak UT/TD, koordinat, Besselian), gerhana lokal, dan peta animasi bayangan (bisa diekspor ke GIF) |
+| `/solar-eclipse/[tahun-bulan]` | Gerhana global (waktu kontak UT/TD, koordinat, Besselian), gerhana lokal, dan peta animasi bayangan (bisa diekspor ke GIF dan PDF untuk dicetak) |
 | `/lunar-eclipse` | Daftar gerhana bulan per 3 tahun Hijriah (filter jenis & terlihat di lokasi), detail global (kontak UT, magnitudo, durasi, Besselian) dan lokal (waktu lokal, azimut/altitude Bulan) |
 | `/sun`, `/moon` | Posisi Matahari & Bulan real time (azimut, tinggi, RA, deklinasi, jarak, iluminasi) dengan animasi panorama ufuk (lintasan harian, warna langit, fase Bulan, kecepatan 1×–3600×), plus ephemeris matahari/bulan per jam (TD/UT, geosentris/toposentris) dengan kolom seperti PERSIS Times |
 | `/calc` | Kalkulator scientific (trigonometri DEG/RAD, pangkat, akar, log, faktorial, Ans, riwayat, hasil dalam derajat-menit-detik) |
