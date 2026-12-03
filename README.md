@@ -50,7 +50,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/sun`, `/moon` | Ephemeris matahari/bulan per jam (TD/UT, geosentris/toposentris) dengan kolom seperti PERSIS Times |
 | `/polynom` | Polinomial posisi matahari/bulan beserta errornya |
 | `/calc` | Kalkulator Julian Day, ΔT, nutasi, obliquity, equation of time, dan GST |
-| `/setting` | Lokasi, metode & ihtiyath waktu shalat, dan kriteria hilal |
+| `/setting` | Lokasi, metode & ihtiyath waktu shalat, kriteria hilal, dan adzan otomatis (muadzin per waktu shalat) |
 
 Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times.persis.or.id](https://times.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).
 
@@ -96,6 +96,12 @@ Bila environment variable berikut diset, tamu yang membuka `/` melihat **landing
 | `ADMIN_EMAILS` | Daftar email admin dipisah koma, yang boleh membuka `/admin` |
 
 Tabel `users` dan `user_activity` dibuat otomatis saat pertama dipakai. DAU = jumlah user login yang membuka aplikasi pada hari itu (zona Asia/Jakarta); pengunjung tanpa login tetap tercatat di Vercel Web Analytics.
+
+### Adzan otomatis
+
+Pengaturan → **Adzan**: bila diaktifkan, adzan diputar saat waktu Subuh, Zuhur, Asar, Magrib, dan Isya tiba, selama tab Falak terbuka (`src/components/adzan-player.tsx`, dipasang di AppShell). Muadzin bisa dipilih per waktu shalat. Browser hanya mengizinkan audio setelah pengguna pernah mengklik halaman; bila suara ditahan, muncul banner "Putar adzan".
+
+Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_VOICES` (`src/lib/adzan.ts`) dengan `src` (Zuhur–Isya) dan `subuhSrc` (adzan Subuh berlafaz *ash-shalatu khairun minan naum*). Pastikan rekamannya berizin. Katalog saat ini masih kosong.
 
 ## Struktur folder
 

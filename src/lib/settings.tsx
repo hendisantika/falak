@@ -3,6 +3,8 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
+import {DEFAULT_ADZAN} from "@/lib/adzan";
+import type {AdzanSetting} from "@/lib/adzan";
 import {DEFAULT_CRITERIA, isHijriCriteria} from "@/lib/hijri-criteria";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
 
@@ -46,6 +48,8 @@ export type Settings = {
   prayer: PrayerSetting;
   /** Kriteria kalender Hijriah (seperti Almanak PERSIS Times). */
   criteria: HijriCriteria;
+  /** Adzan otomatis saat waktu shalat tiba. */
+  adzan: AdzanSetting;
 };
 
 export type SettingKey = keyof Settings;
@@ -68,10 +72,11 @@ export const DEFAULT_SETTINGS: Settings = {
     ihtiyath: {subuh: 2, syuruk: -2, zuhur: 2, asar: 2, magrib: 2, isya: 2},
   },
   criteria: DEFAULT_CRITERIA,
+  adzan: DEFAULT_ADZAN,
 };
 
 const STORAGE_PREFIX = "falak/";
-const KEYS: SettingKey[] = ["location", "prayer", "criteria"];
+const KEYS: SettingKey[] = ["location", "prayer", "criteria", "adzan"];
 
 /**
  * Pengaturan waktu shalat versi lama (sebelum memakai @persislabs/persis-times):
@@ -120,6 +125,9 @@ function readStorage<K extends SettingKey>(key: K): Settings[K] {
         // Versi lama menyimpan objek kriteria kustom (alt/elongasi) → kembali ke MABIMS.
         return (isHijriCriteria(stored) ? stored : DEFAULT_CRITERIA) as Settings[K];
       }
+      if (key === "adzan") {
+        return {...DEFAULT_ADZAN, ...stored, voices: {...DEFAULT_ADZAN.voices, ...stored.voices}} as Settings[K];
+      }
       return {...(DEFAULT_SETTINGS[key] as object), ...stored} as Settings[K];
     }
   } catch {
@@ -133,6 +141,7 @@ function readAll(): Settings {
     location: readStorage("location"),
     prayer: readStorage("prayer"),
     criteria: readStorage("criteria"),
+    adzan: readStorage("adzan"),
   };
 }
 

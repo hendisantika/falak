@@ -7,6 +7,7 @@ import {usePathname} from "next/navigation";
 import {Suspense, useState} from "react";
 import type {ReactNode} from "react";
 
+import {AdzanPlayer} from "@/components/adzan-player";
 import {AuthMenu} from "@/components/auth-menu";
 import {MENU_ICONS} from "@/components/menu-icons";
 import {AppVersion} from "@/components/app-version";
@@ -120,6 +121,7 @@ export function AppShell({children}: {children: ReactNode}) {
 
   return (
     <div className="flex min-h-full">
+      <AdzanPlayer />
       {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-malam lg:flex">
         <SidebarBody />

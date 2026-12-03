@@ -1,11 +1,13 @@
 "use client";
 
-import {ChevronDown} from "@gravity-ui/icons";
+import {ChevronDown, Play, Stop} from "@gravity-ui/icons";
 import {Accordion, Button, ComboBox, Description, Input, Label, ListBox, Spinner} from "@heroui/react";
 import type {Key} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
+import {ADZAN_PRAYERS, ADZAN_VOICES, SILENT, adzanSrc, playAdzan, stopAdzan, voicesFor} from "@/lib/adzan";
+import type {AdzanPrayer, AdzanSetting} from "@/lib/adzan";
 import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
 import {CheckboxField, NumberField, SelectField} from "@/components/ui";
 import {HIJRI_CRITERIA} from "@/lib/hijri-criteria";
@@ -324,12 +326,95 @@ export function CriteriaForm({value, onChange}: FormProps<"criteria">) {
   );
 }
 
+export function AdzanForm({value, onChange}: FormProps<"adzan">) {
+  const [testing, setTesting] = useState<AdzanPrayer | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  const setVoice = (prayer: AdzanPrayer, id: string) => onChange({...value, voices: {...value.voices, [prayer]: id}});
+
+  // Hentikan tes saat form ditutup.
+  useEffect(() => stopAdzan, []);
+
+  function test(prayer: AdzanPrayer) {
+    if (testing === prayer) {
+      stopAdzan();
+      setTesting(null);
+      return;
+    }
+    const src = adzanSrc(value, prayer);
+    if (!src) {
+      return;
+    }
+    setTesting(prayer);
+    setBlocked(false);
+    playAdzan(src, value.volume, () => setTesting(null)).catch(() => {
+      setTesting(null);
+      setBlocked(true);
+    });
+  }
+
+  return (
+    <div className="grid gap-4">
+      <p className="text-sm text-muted">
+        Adzan diputar otomatis saat waktu shalat tiba, selama tab Falak terbuka (boleh di latar belakang). Bila
+        browser menahan suara, akan muncul tombol untuk memutarnya.
+      </p>
+      {ADZAN_VOICES.length === 0 && (
+        <p className="rounded-xl bg-kuningan/10 p-3 text-sm ring-1 ring-kuningan/30">
+          Belum ada rekaman adzan yang tersedia. Pilihan muadzin akan muncul di sini setelah rekamannya ditambahkan.
+        </p>
+      )}
+      <CheckboxField
+        isSelected={value.enabled}
+        label="Putar adzan saat waktu shalat tiba"
+        onChange={(enabled) => onChange({...value, enabled})}
+      />
+      <label className="grid max-w-sm gap-1 text-sm">
+        <span>Volume: {value.volume}%</span>
+        <input
+          className="accent-zamrud"
+          max={100}
+          min={0}
+          step={5}
+          type="range"
+          value={value.volume}
+          onChange={(e) => onChange({...value, volume: Number(e.target.value)})}
+        />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {ADZAN_PRAYERS.map((prayer) => (
+          <div key={prayer} className="flex items-end gap-2">
+            <SelectField
+              className="flex-1"
+              label={PRAYER_LABELS[prayer]}
+              options={[{id: SILENT, label: "Tanpa suara"}, ...voicesFor(prayer).map((v) => ({id: v.id, label: v.label}))]}
+              value={voicesFor(prayer).some((v) => v.id === value.voices[prayer]) ? value.voices[prayer] : SILENT}
+              onChange={(id) => setVoice(prayer, id)}
+            />
+            <Button
+              isIconOnly
+              aria-label={testing === prayer ? `Hentikan adzan ${PRAYER_LABELS[prayer]}` : `Dengarkan adzan ${PRAYER_LABELS[prayer]}`}
+              isDisabled={!adzanSrc(value, prayer)}
+              variant="ghost"
+              onPress={() => test(prayer)}
+            >
+              {testing === prayer ? <Stop /> : <Play />}
+            </Button>
+          </div>
+        ))}
+      </div>
+      {blocked && <p className="text-sm text-danger">Audio gagal diputar. Periksa file rekamannya atau izin suara browser.</p>}
+      <p className="text-xs text-muted">Adzan Subuh memakai rekaman khusus berlafaz &ldquo;ash-shalatu khairun minan naum&rdquo;.</p>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 
 const SECTIONS: {key: SettingKey; title: string}[] = [
   {key: "location", title: "Lokasi"},
   {key: "prayer", title: "Waktu Shalat"},
   {key: "criteria", title: "Kriteria Kalender Hijriah"},
+  {key: "adzan", title: "Adzan"},
 ];
 
 function SectionForm<K extends SettingKey>({k}: {k: K}) {
@@ -351,6 +436,9 @@ function SectionForm<K extends SettingKey>({k}: {k: K}) {
       break;
     case "prayer":
       form = <PrayerForm value={draft as PrayerSetting} onChange={(v) => setDraft(v as Settings[K])} />;
+      break;
+    case "adzan":
+      form = <AdzanForm value={draft as AdzanSetting} onChange={(v) => setDraft(v as Settings[K])} />;
       break;
     default:
       form = <CriteriaForm value={draft as HijriCriteria} onChange={(v) => setDraft(v as Settings[K])} />;
