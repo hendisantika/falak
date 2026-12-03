@@ -9,6 +9,10 @@ import {fileName} from "@/lib/export";
 import {criteriaLabel, HIJRI_MONTHS, hijriFromJdn, monthStart, todayJdn} from "@/lib/hijri";
 import type {HijriCriteria} from "@/lib/hijri";
 import {useSettings} from "@/lib/settings";
+import {enablePreciseHijri} from "@/lib/hijri-precise";
+
+// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
+enablePreciseHijri();
 
 /** Urutan kolom seperti tab Perbandingan PERSIS Times. */
 const COLUMNS: {id: HijriCriteria; label: string}[] = [

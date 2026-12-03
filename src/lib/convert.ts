@@ -10,6 +10,10 @@ import {JulianDay} from "@persislabs/persis-times";
 
 import {HIJRI_CRITERIA, hijriFromJdn, jdnFromGregorian, monthInfo} from "@/lib/hijri";
 import type {HijriCriteria, HijriDate} from "@/lib/hijri";
+import {enablePreciseHijri} from "@/lib/hijri-precise";
+
+// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
+enablePreciseHijri();
 
 const julianDay = new JulianDay();
 

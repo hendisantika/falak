@@ -12,6 +12,10 @@ import {YearNav} from "@/components/year-nav";
 import {criteriaLabel, hijriFromJdn, todayJdn} from "@/lib/hijri";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
+import {enablePreciseHijri} from "@/lib/hijri-precise";
+
+// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
+enablePreciseHijri();
 
 const MONTHS = Array.from({length: 12}, (_, i) => i + 1);
 

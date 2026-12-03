@@ -2,11 +2,12 @@
 
 import {Calendar, ChevronLeft, ChevronRight} from "@gravity-ui/icons";
 import {Button} from "@heroui/react";
-import {useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 
-import {hijriFromJdn, hilalNote, HIJRI_MONTHS, HIJRI_MONTHS_ARABIC, jdnToUtcMs, monthInfo, todayJdn} from "@/lib/hijri";
+import {hijriFromJdn, HIJRI_MONTHS, HIJRI_MONTHS_ARABIC, jdnToUtcMs, monthInfo, todayJdn} from "@/lib/hijri";
 import type {HijriCriteria} from "@/lib/hijri";
 import {hms, jdToDate, toArab} from "@/lib/astro/time";
+import type {HilalNote} from "@/lib/hilal-note";
 import {importantDates, importantDayMap} from "@/lib/important-dates";
 import type {ImportantKind} from "@/lib/important-dates";
 import moment from "@/lib/moment";
@@ -57,7 +58,7 @@ export function useHijriMonth(
   // Bulan ini dihitung sekali per render pertama (nilai "hari ini" tidak perlu reaktif).
   const [todayValue] = useState(() => todayJdn(offset));
 
-  return useMemo(() => {
+  const base = useMemo(() => {
     let y = year;
     let m = month;
     if (y === undefined || m === undefined) {
@@ -104,7 +105,6 @@ export function useHijriMonth(
       }
     }
 
-    const note = withNote ? hilalNote(info.year, info.month, loc) : null;
     const fmt = (ms: number, f: string) => moment(ms).utc().format(f);
     const important = importantDates(criteria, info.year, info.month).map((x) => ({
       key: x.title,
@@ -123,15 +123,39 @@ export function useHijriMonth(
       masehi: `${fmt(jdnToUtcMs(info.start), "D MMM YYYY")} – ${fmt(jdnToUtcMs(info.start + info.count - 1), "D MMM YYYY")}`,
       matrix,
       important,
-      note: note && {
-        conjunction: moment(jdToDate(note.conjunction)).utcOffset(offset).format("dddd, D MMMM YYYY [pukul] HH:mm:ss"),
-        sunset: moment(jdToDate(note.sunset)).utcOffset(offset).format("D MMM YYYY HH:mm:ss"),
-        alt: note.altitude.toFixed(4),
-        elongation: note.elongation.toFixed(4),
-        age: note.age > 0 ? hms(note.age, 0, true) : "-",
-      },
     };
-  }, [loc, criteria, year, month, withNote, offset, todayValue]);
+  }, [criteria, year, month, todayValue]);
+
+  // Catatan hilal butuh tabel Bulan ELPMPP02 (±1,2 MB): dimuat setelah kalender tampil.
+  const noteKey = withNote ? `${base.year}/${base.month}/${loc.lat}/${loc.lon}/${loc.height}/${offset}` : null;
+  const [loaded, setLoaded] = useState<{key: string; note: HilalNote} | null>(null);
+  useEffect(() => {
+    if (!noteKey) {
+      return;
+    }
+    let cancelled = false;
+    import("@/lib/hilal-note").then(({hilalNote}) => {
+      if (!cancelled) {
+        setLoaded({key: noteKey, note: hilalNote(base.year, base.month, loc)});
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [noteKey, base.year, base.month, loc]);
+
+  const note = loaded && loaded.key === noteKey ? loaded.note : null;
+  return {
+    ...base,
+    noteLoading: !!noteKey && !note,
+    note: note && {
+      conjunction: moment(jdToDate(note.conjunction)).utcOffset(offset).format("dddd, D MMMM YYYY [pukul] HH:mm:ss"),
+      sunset: moment(jdToDate(note.sunset)).utcOffset(offset).format("D MMM YYYY HH:mm:ss"),
+      alt: note.altitude.toFixed(4),
+      elongation: note.elongation.toFixed(4),
+      age: note.age > 0 ? hms(note.age, 0, true) : "-",
+    },
+  };
 }
 
 export function HijriyahCalendar({
@@ -273,6 +297,7 @@ export function HijriyahCalendar({
           <b className="text-foreground">{info.note.age}</b>.
         </p>
       )}
+      {info.noteLoading && <p className="mt-2 min-h-8 animate-pulse text-xs text-muted">Menghitung data hilal (ijtimak, tinggi hilal saat ghurub)…</p>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "falak",
-  "version": "2.15.0",
+  "version": "2.15.1",
   "private": true,
   "license": "MIT",
   "packageManager": "bun@1.3.13",
@@ -8,7 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "gen:hijri": "bun scripts/gen-hijri-table.ts"
   },
   "dependencies": {
     "@gravity-ui/icons": "^2.24.0",

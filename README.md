@@ -103,6 +103,14 @@ Pengaturan → **Adzan**: bila diaktifkan, adzan diputar saat waktu Subuh, Zuhur
 
 Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_VOICES` (`src/lib/adzan.ts`) dengan `src` (Zuhur–Isya) dan `subuhSrc` (adzan Subuh berlafaz *ash-shalatu khairun minan naum*). Pastikan rekamannya berizin. Katalog saat ini masih kosong.
 
+### Tabel awal bulan Hijriah
+
+Supaya halaman seperti Beranda dan Waktu Shalat tidak memuat tabel teori Bulan ELPMPP02 (±1,2 MB terkompresi), awal bulan Hijriah 1280–1799 H untuk keempat kriteria disimpan di `src/lib/hijri-table.ts`. Isinya hasil `CalendarService` dari persis-times, jadi identik dengan library. Di luar rentang itu, halaman Konversi, Almanak, dan Perbandingan Kriteria memakai `CalendarService` langsung (`src/lib/hijri-precise.ts`). Catatan hilal (`src/lib/hilal-note.ts`) dimuat dinamis setelah kalender tampil. Buat ulang tabel setelah memperbarui persis-times:
+
+```bash
+bun run gen:hijri   # ±1,5 menit
+```
+
 ## Struktur folder
 
 ```
