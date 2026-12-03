@@ -8,7 +8,7 @@ import type {ReactNode} from "react";
 import {HIJRI_ID} from "@/app/(app)/solar-eclipse/eclipse-shared";
 import {PageHeader} from "@/components/ui";
 import {HIJRI_MONTHS} from "@/lib/hijri-criteria";
-import {globalLunar, LUNAR_KIND_LABELS, lunarDate, lunarKind} from "@/lib/lunar-eclipse";
+import {globalLunar, LUNAR_KIND_LABELS, lunarDate, lunarKind, PENUMBRAL_NOTE} from "@/lib/lunar-eclipse";
 import type {LunarEclipseGlobalResult} from "@/lib/lunar-eclipse";
 
 export type LunarContext = {
@@ -82,6 +82,11 @@ export function LunarShell({tab, children}: {tab: Tab; children: (ctx: LunarCont
           </Link>
         ))}
       </nav>
+      {lunarKind(ctx.global.jenis) === "penumbral" && (
+        <p className="mb-4 rounded-xl bg-kuningan/10 p-3 text-sm ring-1 ring-kuningan/30" role="note">
+          <span className="font-semibold">Gerhana penumbra.</span> {PENUMBRAL_NOTE}
+        </p>
+      )}
       {children(ctx)}
     </>
   );

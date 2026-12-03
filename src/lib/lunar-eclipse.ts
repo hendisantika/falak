@@ -34,6 +34,10 @@ export const LUNAR_KIND_LABELS: Record<LunarKind, string> = {
   penumbral: "Penumbra (Penumbral)",
 };
 
+/** Keterangan fikih untuk gerhana penumbra (ditampilkan di daftar & detail gerhana). */
+export const PENUMBRAL_NOTE =
+  "Pada gerhana Bulan penumbra tidak ada syariat ibadah gerhana (shalat khusuf), karena Bulan hanya sedikit meredup dan tidak tampak tergerhanai secara kasatmata.";
+
 export type LunarContact = "p1" | "u1" | "u2" | "mx" | "u3" | "u4" | "p4";
 
 /** Urutan & label kontak seperti PERSIS Times. */

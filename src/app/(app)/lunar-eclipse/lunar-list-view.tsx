@@ -9,7 +9,7 @@ import {formatDuration, formatJd} from "@/app/(app)/solar-eclipse/eclipse-shared
 import {CheckboxField, PageHeader, Panel, SelectField} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
 import {hijriFromJdn, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
-import {globalLunars, isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarDateRange, lunarKind} from "@/lib/lunar-eclipse";
+import {globalLunars, isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarDateRange, lunarKind, PENUMBRAL_NOTE} from "@/lib/lunar-eclipse";
 import type {LunarKind} from "@/lib/lunar-eclipse";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
@@ -89,7 +89,10 @@ export function LunarListView() {
                         {HIJRI_MONTHS[r.month - 1]} {r.year} H
                       </Link>
                     </Table.Cell>
-                    <Table.Cell>{LUNAR_KIND_LABELS[r.kind]}</Table.Cell>
+                    <Table.Cell>
+                      {LUNAR_KIND_LABELS[r.kind]}
+                      {r.kind === "penumbral" && <span className="block text-xs text-muted">tanpa ibadah gerhana*</span>}
+                    </Table.Cell>
                     <Table.Cell>{r.dates}</Table.Cell>
                     <Table.Cell className="tabular-nums">{r.peak.time}</Table.Cell>
                     <Table.Cell className="text-right tabular-nums">
@@ -115,6 +118,7 @@ export function LunarListView() {
           Dihitung dengan LunarEclipseService (@persislabs/persis-times), sama dengan Gerhana Bulan Global & Lokal di PERSIS
           Times. &ldquo;Terlihat&rdquo; = Bulan di atas ufuk lokasi pada salah satu kontak.
         </p>
+        <p className="mt-1 text-xs text-muted">* {PENUMBRAL_NOTE}</p>
       </Panel>
     </>
   );
