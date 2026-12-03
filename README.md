@@ -48,6 +48,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/solar-eclipse/[tahun-bulan]` | Gerhana global (waktu kontak UT/TD, koordinat, Besselian), gerhana lokal, dan peta animasi bayangan (bisa diekspor ke GIF) |
 | `/lunar-eclipse` | Daftar gerhana bulan per 3 tahun Hijriah (filter jenis & terlihat di lokasi), detail global (kontak UT, magnitudo, durasi, Besselian) dan lokal (waktu lokal, azimut/altitude Bulan) |
 | `/sun`, `/moon` | Ephemeris matahari/bulan per jam (TD/UT, geosentris/toposentris) dengan kolom seperti PERSIS Times |
+| `/calc` | Kalkulator scientific (trigonometri DEG/RAD, pangkat, akar, log, faktorial, Ans, riwayat, hasil dalam derajat-menit-detik) |
 | `/setting` | Lokasi, metode & ihtiyath waktu shalat, kriteria hilal, dan adzan otomatis (muadzin per waktu shalat) |
 
 Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times.persis.or.id](https://times.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).

@@ -19,5 +19,6 @@ export const MENU: MenuItem[] = [
   {label: "Konversi Tanggal", href: "/convert", description: "Konversi tanggal Masehi ↔ Hijriah.", icon: "convert"},
   {label: "Julian Day", href: "/julian-day", description: "Konversi tanggal & jam ke Julian Day dan sebaliknya.", icon: "julian"},
   {label: "Jarak Safar", href: "/safar", description: "Jarak antara dua tempat sebagai acuan rukhsah safar.", icon: "safar"},
+  {label: "Kalkulator", href: "/calc", description: "Kalkulator scientific: trigonometri derajat/radian, pangkat, akar, logaritma, dan hasil dalam derajat-menit-detik.", icon: "calculator"},
   {label: "Bola Langit", href: "/celestial-sphere", description: "Bola langit 3D: koordinat horizon, ekuator, dan ekliptika.", icon: "sphere"},
 ];
