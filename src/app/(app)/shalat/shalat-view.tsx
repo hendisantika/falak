@@ -10,47 +10,95 @@ import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 import {Globe} from "@/lib/astro/horison";
 import {padMiddle} from "@/lib/astro/time";
+import {criteriaLabel, HIJRI_MONTHS, hijriFromJdn, jdnFromGregorian, jdnToUtcMs, monthInfo} from "@/lib/hijri";
 import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
 import {methodName, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 
+type Ymd = {year: number; month: number; day: number};
+
+type DayRow = {
+  /** JDN tanggal sipil. */
+  jdn: number;
+  /** Kolom pertama: tanggal di kalender yang dipilih (2 digit). */
+  day: string;
+  /** Tanggal padanan di kalender lain (mode Hijriah: tanggal Masehi). */
+  other?: string;
+  times: ReturnType<typeof prayerSchedule>;
+};
+
+function gregorianFromJdn(jdn: number): Ymd {
+  const d = new Date(jdnToUtcMs(jdn));
+  return {year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate()};
+}
+
 export function ShalatView() {
   const params = useSearchParams();
-  const {location, prayer} = useSettings();
+  const {location, prayer, criteria} = useSettings();
 
   // "Hari ini" menurut zona waktu lokasi.
   const [nowMs] = useState(() => Date.now());
   const local = new Date(nowMs + (location.offset || 420) * 60_000);
   const today = {y: local.getUTCFullYear(), m: local.getUTCMonth() + 1, d: local.getUTCDate()};
-  const y = Math.floor(queryNumber(params, "y") ?? today.y);
-  const m = Math.min(12, Math.max(1, Math.floor(queryNumber(params, "m") ?? today.m)));
-  const monthLabel = moment(new Date(y, m - 1, 1)).format("MMMM YYYY");
+  const todayJdn = jdnFromGregorian(today.y, today.m, today.d);
+
+  const hijriMode = params.get("cal") === "h";
+  const base = hijriMode ? hijriFromJdn(criteria, todayJdn) : {year: today.y, month: today.m};
+  const y = Math.max(1, Math.floor(queryNumber(params, "y") ?? base.year));
+  const m = Math.min(12, Math.max(1, Math.floor(queryNumber(params, "m") ?? base.month)));
+
+  const monthLabel = hijriMode ? `${HIJRI_MONTHS[m - 1]} ${y} H` : moment(new Date(y, m - 1, 1)).format("MMMM YYYY");
 
   const {rows, text, table} = useMemo(() => {
-    const last = new Date(y, m, 0).getDate();
-    const rows = Array.from({length: last}, (_, i) => ({
-      day: i + 1,
-      times: prayerSchedule({year: y, month: m, day: i + 1}, location, prayer),
-    }));
+    let rows: DayRow[];
+    if (hijriMode) {
+      const info = monthInfo(criteria, y, m);
+      rows = Array.from({length: info.count}, (_, i) => {
+        const jdn = info.start + i;
+        return {
+          jdn,
+          day: String(i + 1).padStart(2, "0"),
+          other: moment(jdnToUtcMs(jdn)).utc().format("ddd, D MMM YYYY"),
+          times: prayerSchedule(gregorianFromJdn(jdn), location, prayer),
+        };
+      });
+    } else {
+      const last = new Date(y, m, 0).getDate();
+      rows = Array.from({length: last}, (_, i) => ({
+        jdn: jdnFromGregorian(y, m, i + 1),
+        day: String(i + 1).padStart(2, "0"),
+        times: prayerSchedule({year: y, month: m, day: i + 1}, location, prayer),
+      }));
+    }
 
     const globe = Globe.fromLoc(location);
     const lokasi = location.name ? `${location.name} (${globe})` : String(globe);
     const metode = methodName(prayer);
+    const otherWidth = 18;
 
-    const head = [" Tanggal ", ...PRAYER_KEYS.map((k) => padMiddle(PRAYER_LABELS[k], 12))].join(" ");
+    const head = [
+      " Tanggal ",
+      ...(hijriMode ? [padMiddle("Masehi", otherWidth)] : []),
+      ...PRAYER_KEYS.map((k) => padMiddle(PRAYER_LABELS[k], 12)),
+    ].join(" ");
     const garis = "*".repeat(head.length);
     const text = [
       `Data         : Waktu Shalat`,
       `Lokasi       : ${lokasi}`,
       `Bulan        : ${monthLabel}`,
+      ...(hijriMode ? [`Kalender     : Hijriah, kriteria ${criteriaLabel(criteria)}`] : []),
       `Metode       : ${metode}`,
       garis,
       head,
       garis,
       ...rows.map((r) =>
-        [`${r.day}  `.padStart(9, " "), ...r.times.map((t) => padMiddle(t.hhmm, 12))].join(" "),
+        [
+          `${r.day}  `.padStart(9, " "),
+          ...(hijriMode ? [padMiddle(r.other ?? "", otherWidth)] : []),
+          ...r.times.map((t) => padMiddle(t.hhmm, 12)),
+        ].join(" "),
       ),
     ].join("\n");
 
@@ -58,22 +106,36 @@ export function ShalatView() {
       name: "Jadwal Waktu Salat",
       meta: [
         ["Bulan", monthLabel],
+        ...(hijriMode ? [["Kalender", `Hijriah, kriteria ${criteriaLabel(criteria)}`] as [string, string]] : []),
         ["Lokasi", lokasi],
         ["Metode", metode],
       ],
-      header: ["Tanggal", ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])],
-      rows: rows.map((r) => [String(r.day).padStart(2, "0"), ...r.times.map((t) => t.hhmm)]),
+      header: ["Tanggal", ...(hijriMode ? ["Masehi"] : []), ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])],
+      rows: rows.map((r) => [r.day, ...(hijriMode ? [r.other ?? ""] : []), ...r.times.map((t) => t.hhmm)]),
     };
 
     return {rows, text, table};
-  }, [y, m, monthLabel, location, prayer]);
+  }, [hijriMode, criteria, y, m, monthLabel, location, prayer]);
 
-  const href = (yy: number, mm: number) => withQuery("/shalat", {y: yy, m: mm});
-  const isThisMonth = y === today.y && m === today.m;
+  const href = (yy: number, mm: number) => withQuery("/shalat", {cal: hijriMode ? "h" : undefined, y: yy, m: mm});
+
+  // Pindah kalender dengan tetap menampilkan bulan yang bersesuaian (patokan: pertengahan bulan).
+  const midJdn = rows[Math.floor(rows.length / 2)]?.jdn ?? todayJdn;
+  const midHijri = hijriFromJdn(criteria, midJdn);
+  const midGreg = gregorianFromJdn(midJdn);
+  const switchLinks = [
+    {href: withQuery("/shalat", {y: midGreg.year, m: midGreg.month}), label: "Masehi", active: !hijriMode},
+    {href: withQuery("/shalat", {cal: "h", y: midHijri.year, m: midHijri.month}), label: "Hijriah", active: hijriMode},
+  ];
 
   return (
     <>
-      <PageHeader title="Waktu Shalat" />
+      <PageHeader title="Waktu Shalat">
+        <div aria-label="Kalender" className="flex items-center gap-2 text-sm" role="group">
+          <span className="text-muted">Kalender</span>
+          <NavLinks links={switchLinks} />
+        </div>
+      </PageHeader>
       <Panel
         title={
           <NavLinks
@@ -87,17 +149,29 @@ export function ShalatView() {
           />
         }
         tools={
-          <DownloadButtons filename={fileName("waktu-shalat", `${y}-${String(m).padStart(2, "0")}`, placeSlug(location))} tables={[table]} text={text} />
+          <DownloadButtons
+            filename={fileName("waktu-shalat", `${y}-${String(m).padStart(2, "0")}${hijriMode ? "H" : ""}`, placeSlug(location))}
+            tables={[table]}
+            text={text}
+          />
         }
       >
         <p className="mb-3 text-sm text-muted">
           Lokasi {location.name || "koordinat kustom"}, metode {methodName(prayer)}.
+          {hijriMode && (
+            <>
+              {" "}
+              Awal bulan menurut kriteria {criteriaLabel(criteria)} (ubah di Pengaturan). Tanggal Hijriah berganti saat
+              Magrib; baris menunjukkan hari Masehi tempat tanggal tersebut jatuh.
+            </>
+          )}
         </p>
         <Table>
           <Table.ScrollContainer>
-            <Table.Content aria-label={`Jadwal waktu shalat ${monthLabel}`} className="min-w-[760px]">
+            <Table.Content aria-label={`Jadwal waktu shalat ${monthLabel}`} className={hijriMode ? "min-w-[900px]" : "min-w-[760px]"}>
               <Table.Header>
                 <Table.Column isRowHeader>Tanggal</Table.Column>
+                {hijriMode ? <Table.Column>Masehi</Table.Column> : null}
                 {PRAYER_KEYS.map((k) => (
                   <Table.Column key={k} className="text-center">
                     {PRAYER_LABELS[k]}
@@ -106,10 +180,11 @@ export function ShalatView() {
               </Table.Header>
               <Table.Body>
                 {rows.map((r) => {
-                  const isToday = isThisMonth && r.day === today.d;
+                  const isToday = r.jdn === todayJdn;
                   return (
-                    <Table.Row key={r.day} className={isToday ? "bg-kuningan/15 font-semibold" : undefined}>
-                      <Table.Cell>{String(r.day).padStart(2, "0")}</Table.Cell>
+                    <Table.Row key={r.jdn} className={isToday ? "bg-kuningan/15 font-semibold" : undefined}>
+                      <Table.Cell>{r.day}</Table.Cell>
+                      {hijriMode ? <Table.Cell className="whitespace-nowrap text-muted">{r.other}</Table.Cell> : null}
                       {r.times.map((t) => (
                         <Table.Cell key={t.key} className="text-center tabular-nums">
                           {t.hhmm}
