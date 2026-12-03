@@ -3,7 +3,7 @@ export type MenuItem = {
   href: string;
   /** Ringkasan singkat untuk landing page. */
   description: string;
-  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "sphere" | "function" | "calculator";
+  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "sphere" | "calculator";
 };
 
 export const MENU: MenuItem[] = [
@@ -20,6 +20,4 @@ export const MENU: MenuItem[] = [
   {label: "Julian Day", href: "/julian-day", description: "Konversi tanggal & jam ke Julian Day dan sebaliknya.", icon: "julian"},
   {label: "Jarak Safar", href: "/safar", description: "Jarak antara dua tempat sebagai acuan rukhsah safar.", icon: "safar"},
   {label: "Bola Langit", href: "/celestial-sphere", description: "Bola langit 3D: koordinat horizon, ekuator, dan ekliptika.", icon: "sphere"},
-  {label: "Generate Polinomial", href: "/polynom", description: "Koefisien polinomial posisi Matahari & Bulan.", icon: "function"},
-  {label: "Kalkulator", href: "/calc", description: "JD, ΔT, kemiringan ekliptika, nutasi, perata waktu, dan GST untuk waktu tertentu.", icon: "calculator"},
 ];

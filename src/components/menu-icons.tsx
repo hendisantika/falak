@@ -5,7 +5,6 @@ import {
   Calendar,
   ChartColumn,
   Circle,
-  Function as FunctionIcon,
   Globe,
   Hashtag,
   House,
@@ -59,6 +58,5 @@ export const MENU_ICONS: Record<MenuItem["icon"] | "home" | "stats", (p: {classN
   julian: Hashtag,
   safar: Route,
   sphere: Globe,
-  function: FunctionIcon,
   calculator: Calculator,
 };

@@ -48,13 +48,11 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/solar-eclipse/[tahun-bulan]` | Gerhana global (waktu kontak UT/TD, koordinat, Besselian), gerhana lokal, dan peta animasi bayangan (bisa diekspor ke GIF) |
 | `/lunar-eclipse` | Daftar gerhana bulan per 3 tahun Hijriah (filter jenis & terlihat di lokasi), detail global (kontak UT, magnitudo, durasi, Besselian) dan lokal (waktu lokal, azimut/altitude Bulan) |
 | `/sun`, `/moon` | Ephemeris matahari/bulan per jam (TD/UT, geosentris/toposentris) dengan kolom seperti PERSIS Times |
-| `/polynom` | Polinomial posisi matahari/bulan beserta errornya |
-| `/calc` | Kalkulator Julian Day, ΔT, nutasi, obliquity, equation of time, dan GST |
 | `/setting` | Lokasi, metode & ihtiyath waktu shalat, kriteria hilal, dan adzan otomatis (muadzin per waktu shalat) |
 
 Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times.persis.or.id](https://times.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).
 
-Fitur lain juga memakai persis-times dan dicocokkan dengan times.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), kurva visibilitas (`computeKurvaVisib`), kurva Kastner (`hitungKastner`), gerhana matahari global & lokal (`SolarEclipseService`), gerhana bulan global & lokal (`LunarEclipseService`), arah kiblat, bayangan kiblat, rashdul kiblat, dan antipoda (`QiblaService`), konversi kalender Hakiki/Urfi dan Julian Day (`CalendarService`, `JulianDay` — Urfi dengan epoch 16 Juli 622 M seperti PERSIS Times), Jarak Safar (`vincentyDistance`, `parseKoordinat`), serta Bola Langit (posisi apparent geosentris `SunFunction`/`MoonFunction`, LST dari `greenwichApparentSiderialTime`, ε dari `NutationAndObliquity`). Rashdul kiblat Bulan dihitung dari kulminasi atas Bulan di Makkah memakai `MoonFunction`, karena `getRashdulBulanRange` di persis-times 0.1.1 menghasilkan kulminasi bawah (bergeser ±12 jam). Polinomial dan kalkulator memakai fungsi dasar yang sama (ΔT, nutasi, obliquitas, EoT, GAST).
+Fitur lain juga memakai persis-times dan dicocokkan dengan times.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), kurva visibilitas (`computeKurvaVisib`), kurva Kastner (`hitungKastner`), gerhana matahari global & lokal (`SolarEclipseService`), gerhana bulan global & lokal (`LunarEclipseService`), arah kiblat, bayangan kiblat, rashdul kiblat, dan antipoda (`QiblaService`), konversi kalender Hakiki/Urfi dan Julian Day (`CalendarService`, `JulianDay` — Urfi dengan epoch 16 Juli 622 M seperti PERSIS Times), Jarak Safar (`vincentyDistance`, `parseKoordinat`), serta Bola Langit (posisi apparent geosentris `SunFunction`/`MoonFunction`, LST dari `greenwichApparentSiderialTime`, ε dari `NutationAndObliquity`). Rashdul kiblat Bulan dihitung dari kulminasi atas Bulan di Makkah memakai `MoonFunction`, karena `getRashdulBulanRange` di persis-times 0.1.1 menghasilkan kulminasi bawah (bergeser ±12 jam).
 
 Setiap tabel hasil bisa diunduh sebagai **CSV** atau **Excel (.xlsx)**, ditambah TXT untuk laporan berformat teks seperti di PERSIS Times. Kriteria kalender bawaan adalah **MABIMS (PERSIS)** — IR MABIMS baru (tinggi ≥ 3°, elongasi ≥ 6,4°) yang dipakai Dewan Hisab dan Rukyat PP PERSIS dan menjadi default PERSIS Times; kriteria lain (Wujud Hilal, Turki/KHGT, Ummul Qura) bisa dipilih di Pengaturan, halaman Kalender, atau kartu Hari Raya di beranda.
 
@@ -64,7 +62,7 @@ Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar 
 
 - [Next.js 16](https://nextjs.org) (App Router, Cache Components) + React 19 + TypeScript
 - [HeroUI v3](https://heroui.com) + Tailwind CSS 4
-- [@persislabs/persis-times](https://www.npmjs.com/package/@persislabs/persis-times) untuk semua perhitungan: waktu shalat, posisi matahari & bulan, polinomial, kalender hijriah, hilal, dan gerhana
+- [@persislabs/persis-times](https://www.npmjs.com/package/@persislabs/persis-times) untuk semua perhitungan: waktu shalat, posisi matahari & bulan, kalender hijriah, hilal, dan gerhana
 - [three.js](https://threejs.org) + shader GLSL untuk peta hilal dan gerhana
 - [Moment.js](https://momentjs.com) (locale `id`) untuk format tanggal
 - Font Geist (teks) dan Amiri (teks Arab & judul)
@@ -126,7 +124,6 @@ src/
     ├── hijri.ts            # kalender Hijriah per kriteria (persis-times)
     ├── hilal.ts            # hisab awal bulan & peta visibilitas (persis-times)
     ├── eclipse.ts          # gerhana matahari global & lokal (persis-times)
-    ├── polynom.ts          # polinomial Lagrange dari ephemeris persis-times
     ├── geocode.ts          # pencarian tempat, ketinggian, timezone
     ├── prayer.ts           # waktu shalat (persis-times)
     ├── prayer-options.ts   # label, urutan, dan pilihan metode waktu shalat
