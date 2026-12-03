@@ -15,6 +15,7 @@ import {
   TextInput,
 } from "@/components/ui";
 import type {Option} from "@/components/ui";
+import {SkyLive} from "@/components/sky-live";
 import {dms, hms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
 import {deltaT as realDeltaT, ephemeris} from "@/lib/ephemeris";
 import type {AltMethod, Body, EphemerisRow, TimeScale} from "@/lib/ephemeris";
@@ -250,6 +251,7 @@ export function EphemerisView({body}: {body: Body}) {
   return (
     <>
       <PageHeader title={config.title} />
+      <SkyLive focus={body} />
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <Panel
           footer={
