@@ -16,6 +16,8 @@ import type {QiblaEventResult, QiblaMethod, ShadowTime} from "@/lib/qibla";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 
+import {QiblaMap} from "./qibla-map";
+
 /** Rentang tahun tabel rashdul & antipoda. */
 const SPAN = 5;
 
@@ -267,6 +269,10 @@ export function QiblaView() {
           <p className="mt-3 text-xs text-muted">Ka&apos;bah: 21° 25′ 21,02″ LU, 39° 49′ 34,27″ BT.</p>
         </Panel>
       </div>
+
+      <Panel className="mb-4" title="Peta Kiblat">
+        <QiblaMap azimuth={current.azimuth} lat={location.lat} lon={location.lon} place={place} />
+      </Panel>
 
       <Panel
         className="mb-4"

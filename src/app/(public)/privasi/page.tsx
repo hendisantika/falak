@@ -72,6 +72,17 @@ export default function PrivasiPage() {
         </ul>
       </Section>
 
+      <Section title="Layanan pihak ketiga di peramban">
+        <p>
+          Beberapa fitur memuat data langsung dari layanan lain melalui peramban Anda, sehingga layanan tersebut menerima
+          alamat IP Anda dan wilayah yang sedang dilihat atau dicari, tetapi tidak menerima data akun Anda:
+        </p>
+        <ul>
+          <li>Peta kiblat: ubin peta dari OpenStreetMap dan citra satelit dari Esri.</li>
+          <li>Pencarian tempat di Pengaturan: Photon (komoot, berbasis OpenStreetMap) dan ketinggian tempat dari Open-Meteo.</li>
+        </ul>
+      </Section>
+
       <Section title="Hak Anda & penghapusan data">
         <p>
           Anda dapat keluar kapan saja lewat menu akun. Untuk menghapus seluruh data akun Anda dari basis data Falak,
