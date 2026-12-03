@@ -1,9 +1,10 @@
 "use client";
 
 import {Button} from "@heroui/react";
-import {useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 
 import {Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info-view";
+import {SafarMap} from "@/app/(app)/safar/safar-map";
 import {PlaceSearch} from "@/components/settings/settings-forms";
 import {DownloadButtons, NumberField, PageHeader, Panel, TextInput} from "@/components/ui";
 import {fileName, placeSlug} from "@/lib/export";
@@ -131,15 +132,22 @@ export function SafarView() {
   const bias = useMemo(() => ({lat: location.lat, lon: location.lon}), [location.lat, location.lon]);
   const r = home && dest ? safarDistance(home, dest) : null;
   const isSafar = r ? r.jarakKm >= min : false;
+  const onMapPick = useCallback((which: "home" | "dest", p: SafarPoint) => (which === "home" ? setHome(p) : setDest(p)), []);
   const label = (p: SafarPoint) => p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`;
 
   return (
     <>
       <PageHeader title="Jarak Safar" />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <PointPanel bias={bias} color="bg-emerald-600" point={home} title="Rumahku" onChange={setHome} />
-        <PointPanel bias={bias} color="bg-red-600" point={dest} title="Lokasi 2" onChange={setDest} />
-      </div>
+      <Panel title="Peta">
+        <SafarMap
+          dest={dest}
+          distanceKm={r ? r.jarakKm : null}
+          fallback={bias}
+          home={home}
+          minKm={min}
+          onChange={onMapPick}
+        />
+      </Panel>
       <Panel
         className="mt-4"
         title="Jarak Rumahku ke Lokasi 2"
@@ -212,6 +220,10 @@ export function SafarView() {
           PERSIS Times dan dapat diubah.
         </p>
       </Panel>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <PointPanel bias={bias} color="bg-emerald-600" point={home} title="Titik 1 · Rumahku" onChange={setHome} />
+        <PointPanel bias={bias} color="bg-red-600" point={dest} title="Titik 2 · Lokasi 2" onChange={setDest} />
+      </div>
     </>
   );
 }

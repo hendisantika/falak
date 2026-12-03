@@ -50,6 +50,27 @@ function buildLabel(p: PhotonFeature["properties"]): string {
     .join(", ");
 }
 
+/** Nama tempat untuk satu titik (reverse geocoding Photon); null bila tidak ditemukan/gagal. */
+export async function reversePlace(lat: number, lon: number, signal?: AbortSignal): Promise<string | null> {
+  const params = new URLSearchParams({lat: String(lat), lon: String(lon), lang: "default", limit: "1"});
+  try {
+    const res = await fetch(`https://photon.komoot.io/reverse?${params}`, {signal});
+    if (!res.ok) {
+      return null;
+    }
+    const data = (await res.json()) as {features: PhotonFeature[]};
+    const p = data.features[0]?.properties;
+    if (!p) {
+      return null;
+    }
+    // Titik di jalan/bangunan tanpa nama: pakai nama jalan atau wilayah.
+    const label = buildLabel({...p, name: p.name ?? p.street});
+    return label || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function searchPlaces(
   query: string,
   bias: {lat: number; lon: number},

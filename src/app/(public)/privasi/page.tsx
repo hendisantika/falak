@@ -78,7 +78,7 @@ export default function PrivasiPage() {
           alamat IP Anda dan wilayah yang sedang dilihat atau dicari, tetapi tidak menerima data akun Anda:
         </p>
         <ul>
-          <li>Peta kiblat: ubin peta dari OpenStreetMap dan citra satelit dari Esri.</li>
+          <li>Peta kiblat dan peta Jarak Safar: ubin peta dari OpenStreetMap dan citra satelit dari Esri; nama tempat titik yang diklik dari Photon (komoot).</li>
           <li>Pencarian tempat di Pengaturan: Photon (komoot, berbasis OpenStreetMap) dan ketinggian tempat dari Open-Meteo.</li>
         </ul>
       </Section>
