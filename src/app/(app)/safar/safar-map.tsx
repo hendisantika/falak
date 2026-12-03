@@ -38,6 +38,7 @@ export function SafarMap({
   minKm,
   distanceKm,
   fallback,
+  fitKey,
   onChange,
 }: {
   home: SafarPoint | null;
@@ -47,6 +48,8 @@ export function SafarMap({
   /** Pusat awal peta bila belum ada titik (lokasi di Pengaturan). */
   fallback: {lat: number; lon: number};
   onChange: (which: Which, p: SafarPoint) => void;
+  /** Berubah saat titik dipilih dari pencarian: peta menampilkan titik-titiknya. */
+  fitKey?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -166,6 +169,14 @@ export function SafarMap({
       marker.addTo(group);
     }
   }, [ready, home, dest, minKm, distanceKm]);
+
+  useEffect(() => {
+    if (ready && fitKey) {
+      fit();
+    }
+    // Hanya saat pencarian memilih tempat, bukan tiap titik berubah.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey, ready]);
 
   function fit() {
     const Lf = lib.current;

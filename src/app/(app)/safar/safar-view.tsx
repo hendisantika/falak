@@ -29,13 +29,11 @@ function PointPanel({
   color,
   point,
   onChange,
-  bias,
 }: {
   title: string;
   color: string;
   point: SafarPoint | null;
   onChange: (p: SafarPoint | null) => void;
-  bias: {lat: number; lon: number};
 }) {
   const [coord, setCoord] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
@@ -85,7 +83,6 @@ function PointPanel({
       </div>
       {geoStatus && <p className="mb-2 text-xs text-muted">{geoStatus}</p>}
       <div className="grid gap-3">
-        <PlaceSearch bias={bias} onPick={async (p) => onChange({name: p.label, lat: p.lat, lon: p.lon})} />
         <div className="flex items-end gap-2">
           <TextInput
             label="Atau tempel koordinat"
@@ -120,6 +117,8 @@ export function SafarView() {
   );
   const [dest, setDest] = useState<SafarPoint | null>(stored.dest ?? null);
   const [min, setMin] = useState(stored.min ?? DEFAULT_MIN_SAFAR_KM);
+  // Bertambah tiap tempat dipilih dari pencarian: peta menyesuaikan ke titik-titiknya.
+  const [fitKey, setFitKey] = useState(0);
 
   useEffect(() => {
     try {
@@ -139,7 +138,31 @@ export function SafarView() {
     <>
       <PageHeader title="Jarak Safar" />
       <Panel title="Peta">
+        <div className="mb-4 grid gap-3 md:grid-cols-2">
+          {(
+            [
+              ["home", "Titik 1 · Rumahku", "bg-emerald-600"],
+              ["dest", "Titik 2 · Lokasi 2", "bg-red-600"],
+            ] as const
+          ).map(([which, title, color]) => (
+            <PlaceSearch
+              key={which}
+              bias={bias}
+              label={
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden className={"inline-block size-2.5 rounded-full " + color} />
+                  Cari {title}
+                </span>
+              }
+              onPick={async (p) => {
+                onMapPick(which, {name: p.label, lat: p.lat, lon: p.lon});
+                setFitKey((k) => k + 1);
+              }}
+            />
+          ))}
+        </div>
         <SafarMap
+          fitKey={fitKey}
           dest={dest}
           distanceKm={r ? r.jarakKm : null}
           fallback={bias}
@@ -221,8 +244,8 @@ export function SafarView() {
         </p>
       </Panel>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <PointPanel bias={bias} color="bg-emerald-600" point={home} title="Titik 1 · Rumahku" onChange={setHome} />
-        <PointPanel bias={bias} color="bg-red-600" point={dest} title="Titik 2 · Lokasi 2" onChange={setDest} />
+        <PointPanel color="bg-emerald-600" point={home} title="Titik 1 · Rumahku" onChange={setHome} />
+        <PointPanel color="bg-red-600" point={dest} title="Titik 2 · Lokasi 2" onChange={setDest} />
       </div>
     </>
   );

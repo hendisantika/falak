@@ -75,9 +75,11 @@ const MIN_QUERY = 3;
 export function PlaceSearch({
   bias,
   onPick,
+  label = "Cari tempat",
 }: {
   bias: {lat: number; lon: number};
   onPick: (place: Place) => Promise<void>;
+  label?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<Place[]>([]);
@@ -151,7 +153,7 @@ export function PlaceSearch({
         onPick(place).finally(() => setStatus("idle"));
       }}
     >
-      <Label>Cari tempat</Label>
+      <Label>{label}</Label>
       <ComboBox.InputGroup>
         <Input placeholder="Desa, kecamatan, kota, atau masjid" />
         <ComboBox.Trigger />
