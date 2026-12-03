@@ -3,14 +3,15 @@ export type MenuItem = {
   href: string;
   /** Ringkasan singkat untuk landing page. */
   description: string;
-  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "sphere" | "calculator";
+  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "sphere" | "calculator" | "ephemeris";
 };
 
 export const MENU: MenuItem[] = [
   {label: "Waktu Shalat", href: "/shalat", description: "Jadwal harian & bulanan untuk lokasi Anda, dengan ihtiyat dan kriteria waktu yang bisa diatur.", icon: "mosque"},
   {label: "Arah Kiblat", href: "/qibla", description: "Azimut kiblat dan jarak ke Ka'bah dari lokasi mana pun.", icon: "qibla"},
-  {label: "Posisi Matahari", href: "/sun", description: "Ephemeris Matahari: deklinasi, perata waktu, azimut, dan tinggi.", icon: "sun"},
-  {label: "Posisi Bulan", href: "/moon", description: "Ephemeris Bulan: posisi, fase, iluminasi, dan jarak.", icon: "moon"},
+  {label: "Posisi Matahari", href: "/sun", description: "Posisi Matahari real time: azimut, tinggi, deklinasi, dan lintasan harian di ufuk.", icon: "sun"},
+  {label: "Posisi Bulan", href: "/moon", description: "Posisi Bulan real time: azimut, tinggi, fase, iluminasi, dan jarak.", icon: "moon"},
+  {label: "Data Ephemeris", href: "/ephemeris", description: "Tabel ephemeris Matahari & Bulan per interval: bujur, RA, deklinasi, paralaks, semi diameter, perata waktu, fraksi iluminasi, dan lainnya.", icon: "ephemeris"},
   {label: "Hilal", href: "/hilal", description: "Data hilal awal bulan, peta & kurva visibilitas, serta kurva Kastner.", icon: "hilal"},
   {label: "Gerhana Matahari", href: "/solar-eclipse", description: "Daftar gerhana Matahari, jalur gerhana, dan waktu kontak di lokasi.", icon: "eclipse"},
   {label: "Gerhana Bulan", href: "/lunar-eclipse", description: "Daftar gerhana Bulan dan waktu kontak di lokasi Anda.", icon: "lunar"},

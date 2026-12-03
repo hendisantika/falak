@@ -8,6 +8,7 @@ import {
   Globe,
   Hashtag,
   House,
+  LayoutCells,
   Route,
   ScalesBalanced,
   Moon,
@@ -59,4 +60,5 @@ export const MENU_ICONS: Record<MenuItem["icon"] | "home" | "stats", (p: {classN
   safar: Route,
   sphere: Globe,
   calculator: Calculator,
+  ephemeris: LayoutCells,
 };

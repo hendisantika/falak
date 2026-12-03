@@ -9,13 +9,11 @@ import {
   DownloadButtons,
   NumberField,
   Output,
-  PageHeader,
   Panel,
   SelectField,
   TextInput,
 } from "@/components/ui";
 import type {Option} from "@/components/ui";
-import {SkyLive} from "@/components/sky-live";
 import {dms, hms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
 import {deltaT as realDeltaT, ephemeris} from "@/lib/ephemeris";
 import type {AltMethod, Body, EphemerisRow, TimeScale} from "@/lib/ephemeris";
@@ -85,8 +83,8 @@ const DEFAULT_VISIBLE: Record<Body, Key[]> = {
 };
 
 const CONFIG = {
-  sun: {title: "Posisi Matahari", filename: "posisi-matahari", columns: SUN_COLUMNS},
-  moon: {title: "Posisi Bulan", filename: "posisi-bulan", columns: MOON_COLUMNS},
+  sun: {title: "Ephemeris Matahari", filename: "ephemeris-matahari", columns: SUN_COLUMNS},
+  moon: {title: "Ephemeris Bulan", filename: "ephemeris-bulan", columns: MOON_COLUMNS},
 } as const;
 
 const ANGLE_FORMAT: Option<"decimal" | "dms">[] = [
@@ -243,15 +241,14 @@ export function EphemerisView({body}: {body: Body}) {
   };
 
   function submit() {
-    router.push(withQuery(pathname, {...draft}));
+    // Pertahankan pilihan objek (?body=) di halaman Data Ephemeris.
+    router.push(withQuery(pathname, {body: params.get("body") ?? undefined, ...draft}));
   }
 
   const half = Math.ceil(config.columns.length / 2);
 
   return (
     <>
-      <PageHeader title={config.title} />
-      <SkyLive focus={body} />
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <Panel
           footer={

@@ -47,7 +47,8 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/solar-eclipse` | Daftar gerhana matahari per 3 tahun Hijriah, dengan filter jenis dan visibilitas di lokasi |
 | `/solar-eclipse/[tahun-bulan]` | Gerhana global (waktu kontak UT/TD, koordinat, Besselian), gerhana lokal, peta animasi bayangan global (bisa diekspor ke GIF dan PDF untuk dicetak), dan animasi lokal piringan Matahari–Bulan dari lokasi (magnitudo, obskurasi, korona saat total) |
 | `/lunar-eclipse` | Daftar gerhana bulan per 3 tahun Hijriah (filter jenis & terlihat di lokasi), detail global (kontak UT, magnitudo, durasi, Besselian), lokal (waktu lokal, azimut/altitude Bulan), peta visibilitas (garis ufuk tiap kontak, bisa diunduh PDF), dan animasi Bulan melewati umbra/penumbra |
-| `/sun`, `/moon` | Posisi Matahari & Bulan real time (azimut, tinggi, RA, deklinasi, jarak, iluminasi) dengan animasi panorama ufuk (lintasan harian, warna langit, fase Bulan, kecepatan 1×–3600×), plus ephemeris matahari/bulan per jam (TD/UT, geosentris/toposentris) dengan kolom seperti PERSIS Times |
+| `/sun`, `/moon` | Posisi Matahari & Bulan real time (azimut, tinggi, RA, deklinasi, jarak, iluminasi) dengan animasi panorama ufuk (lintasan harian, warna langit, fase Bulan, kecepatan 1×–3600×) |
+| `/ephemeris` | Data Ephemeris: tabel ephemeris Matahari atau Bulan (`?body=sun` atau `?body=moon`) per interval detik/menit/jam/hari (TD/UT, geosentris/toposentris), kolom dapat dipilih seperti PERSIS Times, unduh CSV/Excel/teks |
 | `/calc` | Kalkulator scientific (trigonometri DEG/RAD, pangkat, akar, log, faktorial, Ans, riwayat, hasil dalam derajat-menit-detik) |
 | `/setting` | Lokasi, metode & ihtiyath waktu shalat, kriteria hilal, dan adzan otomatis (muadzin per waktu shalat) |
 
