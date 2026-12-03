@@ -5,6 +5,7 @@ import {Table} from "@heroui/react";
 import {useSearchParams} from "next/navigation";
 import {useMemo, useState} from "react";
 
+import {CriteriaSelect} from "@/components/criteria-select";
 import {DownloadButtons, NavLinks, PageHeader, Panel} from "@/components/ui";
 import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
@@ -24,8 +25,8 @@ type DayRow = {
   jdn: number;
   /** Kolom pertama: tanggal di kalender yang dipilih (2 digit). */
   day: string;
-  /** Tanggal padanan di kalender lain (mode Hijriah: tanggal Masehi). */
-  other?: string;
+  /** Tanggal padanan di kalender lain (mode Hijriah: Masehi; mode Masehi: Hijriah menurut kriteria). */
+  other: string;
   times: ReturnType<typeof prayerSchedule>;
 };
 
@@ -66,21 +67,27 @@ export function ShalatView() {
       });
     } else {
       const last = new Date(y, m, 0).getDate();
-      rows = Array.from({length: last}, (_, i) => ({
-        jdn: jdnFromGregorian(y, m, i + 1),
-        day: String(i + 1).padStart(2, "0"),
-        times: prayerSchedule({year: y, month: m, day: i + 1}, location, prayer),
-      }));
+      rows = Array.from({length: last}, (_, i) => {
+        const jdn = jdnFromGregorian(y, m, i + 1);
+        const h = hijriFromJdn(criteria, jdn);
+        return {
+          jdn,
+          day: String(i + 1).padStart(2, "0"),
+          other: `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}`,
+          times: prayerSchedule({year: y, month: m, day: i + 1}, location, prayer),
+        };
+      });
     }
 
     const globe = Globe.fromLoc(location);
     const lokasi = location.name ? `${location.name} (${globe})` : String(globe);
     const metode = methodName(prayer);
-    const otherWidth = 18;
+    const otherWidth = 24;
+    const otherLabel = hijriMode ? "Masehi" : "Hijriah";
 
     const head = [
       " Tanggal ",
-      ...(hijriMode ? [padMiddle("Masehi", otherWidth)] : []),
+      padMiddle(otherLabel, otherWidth),
       ...PRAYER_KEYS.map((k) => padMiddle(PRAYER_LABELS[k], 12)),
     ].join(" ");
     const garis = "*".repeat(head.length);
@@ -88,7 +95,7 @@ export function ShalatView() {
       `Data         : Waktu Shalat`,
       `Lokasi       : ${lokasi}`,
       `Bulan        : ${monthLabel}`,
-      ...(hijriMode ? [`Kalender     : Hijriah, kriteria ${criteriaLabel(criteria)}`] : []),
+      `Kriteria     : ${criteriaLabel(criteria)}${hijriMode ? " (bulan Hijriah)" : ""}`,
       `Metode       : ${metode}`,
       garis,
       head,
@@ -96,7 +103,7 @@ export function ShalatView() {
       ...rows.map((r) =>
         [
           `${r.day}  `.padStart(9, " "),
-          ...(hijriMode ? [padMiddle(r.other ?? "", otherWidth)] : []),
+          padMiddle(r.other, otherWidth),
           ...r.times.map((t) => padMiddle(t.hhmm, 12)),
         ].join(" "),
       ),
@@ -106,12 +113,12 @@ export function ShalatView() {
       name: "Jadwal Waktu Salat",
       meta: [
         ["Bulan", monthLabel],
-        ...(hijriMode ? [["Kalender", `Hijriah, kriteria ${criteriaLabel(criteria)}`] as [string, string]] : []),
+        ["Kriteria", criteriaLabel(criteria)],
         ["Lokasi", lokasi],
         ["Metode", metode],
       ],
-      header: ["Tanggal", ...(hijriMode ? ["Masehi"] : []), ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])],
-      rows: rows.map((r) => [r.day, ...(hijriMode ? [r.other ?? ""] : []), ...r.times.map((t) => t.hhmm)]),
+      header: ["Tanggal", otherLabel, ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])],
+      rows: rows.map((r) => [r.day, r.other, ...r.times.map((t) => t.hhmm)]),
     };
 
     return {rows, text, table};
@@ -131,6 +138,7 @@ export function ShalatView() {
   return (
     <>
       <PageHeader title="Waktu Shalat">
+        <CriteriaSelect />
         <div aria-label="Kalender" className="flex items-center gap-2 text-sm" role="group">
           <span className="text-muted">Kalender</span>
           <NavLinks links={switchLinks} />
@@ -158,20 +166,16 @@ export function ShalatView() {
       >
         <p className="mb-3 text-sm text-muted">
           Lokasi {location.name || "koordinat kustom"}, metode {methodName(prayer)}.
-          {hijriMode && (
-            <>
-              {" "}
-              Awal bulan menurut kriteria {criteriaLabel(criteria)} (ubah di Pengaturan). Tanggal Hijriah berganti saat
-              Magrib; baris menunjukkan hari Masehi tempat tanggal tersebut jatuh.
-            </>
-          )}
+          {" "}
+          Tanggal Hijriah menurut kriteria {criteriaLabel(criteria)}
+          {hijriMode ? "; tanggal Hijriah berganti saat Magrib, baris menunjukkan hari Masehi tempat tanggal itu jatuh." : "."}
         </p>
         <Table>
           <Table.ScrollContainer>
-            <Table.Content aria-label={`Jadwal waktu shalat ${monthLabel}`} className={hijriMode ? "min-w-[900px]" : "min-w-[760px]"}>
+            <Table.Content aria-label={`Jadwal waktu shalat ${monthLabel}`} className="min-w-[920px]">
               <Table.Header>
                 <Table.Column isRowHeader>Tanggal</Table.Column>
-                {hijriMode ? <Table.Column>Masehi</Table.Column> : null}
+                <Table.Column>{hijriMode ? "Masehi" : "Hijriah"}</Table.Column>
                 {PRAYER_KEYS.map((k) => (
                   <Table.Column key={k} className="text-center">
                     {PRAYER_LABELS[k]}
@@ -184,7 +188,7 @@ export function ShalatView() {
                   return (
                     <Table.Row key={r.jdn} className={isToday ? "bg-kuningan/15 font-semibold" : undefined}>
                       <Table.Cell>{r.day}</Table.Cell>
-                      {hijriMode ? <Table.Cell className="whitespace-nowrap text-muted">{r.other}</Table.Cell> : null}
+                      <Table.Cell className="whitespace-nowrap text-muted">{r.other}</Table.Cell>
                       {r.times.map((t) => (
                         <Table.Cell key={t.key} className="text-center tabular-nums">
                           {t.hhmm}
