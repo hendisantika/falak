@@ -1,5 +1,6 @@
 "use client";
 
+import {Copy, CopyCheck, FileArrowDown} from "@gravity-ui/icons";
 import {useMemo, useRef, useState} from "react";
 
 import {PageHeader, Panel} from "@/components/ui";
@@ -73,7 +74,21 @@ const KEY_CLASS: Record<NonNullable<Key["kind"]>, string> = {
   danger: "bg-red-500/10 text-red-600 hover:bg-red-500/20 text-sm font-semibold",
 };
 
+const CLIP_BTN = "inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-white/85 hover:bg-white/20";
+
 type HistoryItem = {expr: string; result: number; mode: AngleMode};
+
+/** Teks hasil untuk clipboard: minus ASCII agar bisa ditempel ke aplikasi lain. */
+const plain = (t: string) => t.replace(/−/g, "-");
+
+/** Bersihkan teks tempelan: koma desimal (1,5) → titik, buang spasi di ujung & baris baru. */
+function cleanPaste(text: string): string {
+  let t = text.trim().replace(/\s*\n\s*/g, " ");
+  if (t.includes(",") && !t.includes(".") && !/[a-z(]/i.test(t)) {
+    t = t.replace(/,/g, ".");
+  }
+  return t;
+}
 
 function tryEval(expr: string, mode: AngleMode, ans: number): {value?: number; error?: string} {
   if (!expr.trim()) {
@@ -93,6 +108,44 @@ export function CalcView() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [shown, setShown] = useState<{value?: number; error?: string}>({});
   const input = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [clipMsg, setClipMsg] = useState("");
+
+  async function copy(text: string, id: string) {
+    try {
+      await navigator.clipboard.writeText(plain(text));
+      setCopied(id);
+      setClipMsg("");
+      setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500);
+    } catch {
+      setClipMsg("Gagal menyalin; seleksi hasil lalu tekan Ctrl+C.");
+    }
+  }
+
+  /** Tempelan menggantikan hasil yang baru dihitung, selain itu disisipkan di posisi kursor. */
+  function pasteText(raw: string) {
+    const text = cleanPaste(raw);
+    if (!text) {
+      return;
+    }
+    if (shown.value !== undefined) {
+      setExpr(text);
+      setShown({});
+      focusAt(text.length);
+    } else {
+      insert(text);
+    }
+  }
+
+  async function paste() {
+    try {
+      pasteText(await navigator.clipboard.readText());
+      setClipMsg("");
+    } catch {
+      setClipMsg("Peramban menolak akses clipboard; klik kolom ekspresi lalu tekan Ctrl+V.");
+      focusAt(expr.length);
+    }
+  }
 
   const preview = useMemo(() => tryEval(expr, mode, ans), [expr, mode, ans]);
   const result = shown.value !== undefined || shown.error ? shown : preview;
@@ -205,6 +258,10 @@ export function CalcView() {
                   setExpr(e.target.value);
                   setShown({});
                 }}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  pasteText(e.clipboardData.getData("text"));
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === "=") {
                     e.preventDefault();
@@ -218,13 +275,32 @@ export function CalcView() {
               <output
                 aria-live="polite"
                 className={
-                  "mt-1 block min-h-10 truncate text-right font-mono tabular-nums " +
+                  "mt-1 block min-h-10 select-all truncate text-right font-mono tabular-nums " +
                   (result.error ? "text-sm text-red-300" : "text-3xl font-semibold")
                 }
               >
                 {result.error ?? (result.value !== undefined ? formatNumber(result.value) : "")}
               </output>
-              {showDms && <p className="text-right font-mono text-sm text-kuningan-muda">{toDms(result.value!)}</p>}
+              {showDms && <p className="select-all text-right font-mono text-sm text-kuningan-muda">{toDms(result.value!)}</p>}
+              <div className="mt-3 flex flex-wrap justify-end gap-1.5 text-xs">
+                <button className={CLIP_BTN} title="Tempel angka/ekspresi dari clipboard" type="button" onClick={paste}>
+                  <FileArrowDown className="size-3.5" />
+                  Tempel
+                </button>
+                {result.value !== undefined && (
+                  <button className={CLIP_BTN} title="Salin hasil" type="button" onClick={() => copy(formatNumber(result.value!), "result")}>
+                    {copied === "result" ? <CopyCheck className="size-3.5" /> : <Copy className="size-3.5" />}
+                    {copied === "result" ? "Tersalin" : "Salin hasil"}
+                  </button>
+                )}
+                {showDms && (
+                  <button className={CLIP_BTN} title="Salin hasil derajat-menit-detik" type="button" onClick={() => copy(toDms(result.value!), "dms")}>
+                    {copied === "dms" ? <CopyCheck className="size-3.5" /> : <Copy className="size-3.5" />}
+                    {copied === "dms" ? "Tersalin" : "Salin DMS"}
+                  </button>
+                )}
+              </div>
+              {clipMsg && <p className="mt-1 text-right text-xs text-red-300">{clipMsg}</p>}
             </div>
 
             {/* Tombol */}
@@ -245,7 +321,8 @@ export function CalcView() {
             <p className="text-xs text-muted">
               Bisa diketik langsung dengan keyboard: Enter untuk menghitung, Esc untuk menghapus. Contoh:{" "}
               <code>sin(23.44)·cos 30</code>, <code>2^10</code>, <code>√(2)</code>, <code>5!</code>. Mode DEG/RAD berlaku untuk
-              trigonometri; tanda <code>°</code> selalu berarti derajat. Hasil desimal juga ditampilkan dalam derajat-menit-detik.
+              trigonometri; tanda <code>°</code> selalu berarti derajat. Hasil desimal juga ditampilkan dalam derajat-menit-detik. Tombol Salin/Tempel (atau Ctrl+C/Ctrl+V) untuk memindahkan
+              angka dari dan ke aplikasi lain.
             </p>
           </div>
         </Panel>
@@ -265,9 +342,18 @@ export function CalcView() {
           ) : (
             <ul className="grid gap-1">
               {history.map((h, i) => (
-                <li key={i}>
+                <li key={i} className="group relative">
                   <button
-                    className="w-full rounded-lg px-2 py-1.5 text-right hover:bg-default/50"
+                    aria-label={`Salin hasil ${formatNumber(h.result)}`}
+                    className="absolute top-1.5 left-1 rounded-md p-1 text-muted opacity-60 hover:bg-default hover:opacity-100 group-hover:opacity-100"
+                    title="Salin hasil"
+                    type="button"
+                    onClick={() => copy(formatNumber(h.result), `h${i}`)}
+                  >
+                    {copied === `h${i}` ? <CopyCheck className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+                  </button>
+                  <button
+                    className="w-full rounded-lg py-1.5 pr-2 pl-8 text-right hover:bg-default/50"
                     title="Pakai lagi ekspresi ini"
                     type="button"
                     onClick={() => {
