@@ -21,11 +21,12 @@ export type LunarContext = {
   global: LunarEclipseGlobalResult;
 };
 
-type Tab = "info" | "local";
+type Tab = "info" | "local" | "map";
 
 const TABS: {key: Tab; label: string; suffix: string}[] = [
   {key: "info", label: "Global", suffix: ""},
   {key: "local", label: "Lokal", suffix: "/local"},
+  {key: "map", label: "Peta", suffix: "/map"},
 ];
 
 export function LunarShell({tab, children}: {tab: Tab; children: (ctx: LunarContext) => ReactNode}) {
