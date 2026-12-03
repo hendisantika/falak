@@ -21,8 +21,16 @@ export type BodyPosition = {
   dec: number;
   /** Sudut jam lokal (derajat, 0..360, positif ke barat). */
   ha: number;
+  /** Azimut & tinggi toposentris (tanpa refraksi), seperti PERSIS Times. */
   az: number;
   alt: number;
+  /** Azimut & tinggi geosentris. */
+  azGeo: number;
+  altGeo: number;
+  /** Bulan: elongasi (°), fraksi iluminasi (0..1), jarak (km). */
+  elongation?: number;
+  fraction?: number;
+  distance?: number;
   /** Lama di atas ufuk (jam); null bila sirkumpolar / tidak pernah terbit. */
   dayLength: number | null;
   /** true = selalu di atas ufuk, false = tidak pernah terbit (hanya bila dayLength null). */
@@ -112,10 +120,25 @@ export function sphereState({jd, lat, lon, object, star}: SphereInput): SphereSt
       const {ha, dec} = horToEq(star.az, star.alt, lat);
       const ra = norm360(lst - ha);
       const {lambda, beta} = eqToEcl(ra, dec, eps);
-      return {id, lambda, beta, ra, dec, ha, az: norm360(star.az), alt: star.alt, ...aboveHorizon(dec, lat, H0.star)};
+      const az = norm360(star.az);
+      return {id, lambda, beta, ra, dec, ha, az, alt: star.alt, azGeo: az, altGeo: star.alt, ...aboveHorizon(dec, lat, H0.star)};
     }
-    const r = ephemeris(id, jd, obs, "UT", "g");
-    return {id, lambda: r.lon, beta: r.lat, ra: r.ra, dec: r.dec, ha: norm360(r.lha), az: r.az, alt: r.alt, ...aboveHorizon(r.dec, lat, H0[id])};
+    const g = ephemeris(id, jd, obs, "UT", "g");
+    const t = ephemeris(id, jd, obs, "UT", "t");
+    return {
+      id,
+      lambda: g.lon,
+      beta: g.lat,
+      ra: g.ra,
+      dec: g.dec,
+      ha: norm360(g.lha),
+      az: t.az,
+      alt: t.alt,
+      azGeo: g.az,
+      altGeo: g.alt,
+      ...(id === "moon" ? {elongation: g.elongation, fraction: g.fraction, distance: g.range} : {}),
+      ...aboveHorizon(g.dec, lat, H0[id]),
+    };
   });
   return {jd, deltaT: dt, lst, eps, bodies};
 }
@@ -158,3 +181,42 @@ export const SEASON_PRESETS = [
   {label: "Ekuinoks Sep", month: 9, day: 23},
   {label: "Solstis Des", month: 12, day: 22},
 ];
+
+/** Beda bujur ekliptika Bulan − Matahari (0..360°) pada JD (UT). */
+export function moonSunElongation(jd: number): number {
+  const o = {lat: 0, lon: 0, height: 0};
+  return norm360(ephemeris("moon", jd, o, "UT", "g").lon - ephemeris("sun", jd, o, "UT", "g").lon);
+}
+
+/** Nama fase dari beda bujur Bulan − Matahari. */
+export function phaseName(d: number): string {
+  const x = norm360(d);
+  if (x < 6 || x >= 354) return "Bulan Baru (ijtimak)";
+  if (x < 84) return "Sabit Awal";
+  if (x < 96) return "Kuartal Awal";
+  if (x < 174) return "Cembung Awal";
+  if (x < 186) return "Purnama";
+  if (x < 264) return "Cembung Akhir";
+  if (x < 276) return "Kuartal Akhir";
+  return "Sabit Akhir";
+}
+
+export const PHASES = [
+  {label: "Bulan Baru", target: 0},
+  {label: "Kuartal Awal", target: 90},
+  {label: "Purnama", target: 180},
+  {label: "Kuartal Akhir", target: 270},
+] as const;
+
+/** JD (UT) fase Bulan terdekat (λ Bulan − λ Matahari = target) dari `jd`, presisi ~1 menit. */
+export function nearestPhase(jd: number, target: number): number {
+  let t = jd;
+  for (let i = 0; i < 8; i++) {
+    const diff = ((moonSunElongation(t) - target + 540) % 360) - 180;
+    t -= diff / 12.19;
+    if (Math.abs(diff) < 1e-4) {
+      break;
+    }
+  }
+  return t;
+}
