@@ -1,6 +1,7 @@
 "use client";
 
 import {Card} from "@heroui/react";
+import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {useState} from "react";
 
@@ -14,6 +15,15 @@ import {useSettings} from "@/lib/settings";
 
 const MONTHS = Array.from({length: 12}, (_, i) => i + 1);
 
+/** Tab hisab hilal awal bulan (halaman /hilal/[tahun-bulan]). */
+const HISAB_LINKS = [
+  {label: "Lokasi", suffix: ""},
+  {label: "Per provinsi / se-Indonesia", suffix: "/id"},
+  {label: "Peta visibilitas", suffix: "/map"},
+  {label: "Kurva visibilitas", suffix: "/curve"},
+  {label: "Kurva Kastner", suffix: "/kastner"},
+];
+
 export function CalendarView() {
   const params = useSearchParams();
   const {location, criteria} = useSettings();
@@ -24,7 +34,7 @@ export function CalendarView() {
 
   return (
     <>
-      <PageHeader title={`Kalender Hijriah · ${criteriaLabel(criteria)}`}>
+      <PageHeader title={`Almanak · ${criteriaLabel(criteria)}`}>
         <CriteriaSelect />
         <CheckboxField isSelected={showNote} label="Keterangan" onChange={setShowNote} />
         <YearNav path="/calendar" value={y} />
@@ -34,6 +44,21 @@ export function CalendarView() {
           <Card key={`${y}-${m}`}>
             <Card.Content>
               <HijriyahCalendar criteria={criteria} loc={location} month={m} showNote={showNote} year={y} />
+              <nav
+                aria-label={`Hisab hilal awal bulan ${m}/${y} H`}
+                className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5 border-t border-separator pt-3 text-xs"
+              >
+                <span className="mr-1 font-semibold text-muted">Hisab hilal:</span>
+                {HISAB_LINKS.map((l) => (
+                  <Link
+                    key={l.suffix}
+                    className="rounded-full bg-zamrud/10 px-2.5 py-1 text-zamrud hover:bg-zamrud/20"
+                    href={`/hilal/${y}-${m}${l.suffix}`}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
             </Card.Content>
           </Card>
         ))}

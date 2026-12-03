@@ -212,7 +212,7 @@ export function HijriyahCalendar({
         <thead>
           <tr>
             {DAYS.map((d, i) => (
-              <th key={i} className="border border-separator py-1 text-xs font-semibold">
+              <th key={i} className={"border border-separator py-1 text-xs font-semibold" + (i === 0 ? " text-red-600" : "")}>
                 <span className="sm:hidden">{d[0]}</span>
                 <span className="hidden sm:inline">{d[1]}</span>
               </th>
@@ -234,8 +234,8 @@ export function HijriyahCalendar({
                     (cell.isToday ? " relative bg-kuningan/15 outline-2 -outline-offset-2 outline-kuningan" : "")
                   }
                 >
-                  <div className="text-[0.7rem] leading-none text-muted">{cell.mDay}</div>
-                  <div className="font-arabic text-2xl leading-tight text-malam">{cell.dArab}</div>
+                  <div className={"text-[0.7rem] leading-none " + (c === 0 ? "text-red-600/80" : "text-muted")}>{cell.mDay}</div>
+                  <div className={"font-arabic text-2xl leading-tight " + (c === 0 ? "text-red-600" : "text-malam")}>{cell.dArab}</div>
                   <div className="text-[0.55rem] leading-none text-muted">{cell.pekan}</div>
                 </td>
               ))}

@@ -4,7 +4,7 @@ import {ClientView} from "@/components/browser-only";
 
 import {CalendarView} from "./calendar-view";
 
-export const metadata: Metadata = {title: "Kalender Hijriah"};
+export const metadata: Metadata = {title: "Almanak"};
 
 export default function CalendarPage() {
   return (

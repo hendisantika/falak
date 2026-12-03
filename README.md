@@ -13,7 +13,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | | |
 |---|---|
 | ![Kalender Hijriah 1447 H](docs/screenshots/kalender.png) | ![Jadwal shalat satu bulan](docs/screenshots/waktu-shalat.png) |
-| **Kalender Hijriah** (`/calendar`) | **Waktu shalat** (`/shalat`) |
+| **Almanak** (`/calendar`) | **Waktu shalat** (`/shalat`) |
 | ![Fase bulan tahun 1447 H](docs/screenshots/hilal.png) | ![Data hilal Ramadhan 1447 H untuk seluruh kota di Indonesia](docs/screenshots/hilal-indonesia.png) |
 | **Fase bulan** (`/hilal`) | **Hilal wilayah Indonesia** (`/hilal/1447-9/id`) |
 | ![Peta ketinggian hilal Ramadhan 1447 H](docs/screenshots/peta-hilal.png) | ![Peta animasi gerhana matahari total 8 April 2024](docs/screenshots/peta-gerhana.png) |
@@ -34,7 +34,7 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/` (login) | Tanggal Hijriah hari ini, jadwal shalat hari ini (waktu berikutnya ditandai), hitung mundur Awal Ramadhan / Idul Fitri / Idul Adha berikutnya, dan kalender Hijriah bulan berjalan |
 | `/shalat` | Jadwal shalat satu bulan (Subuh, Syuruq, Duha, Zuhur, Asar, Magrib, Isya, Akhir Isya), bisa diunduh sebagai CSV/TXT |
 | `/qibla` | Arah kiblat & jarak ke Ka'bah (spherical, ellipsoid, Vincenty) dengan kompas, jam bayangan kiblat per bulan (CSV), rashdul kiblat Matahari, antipoda Ka'bah, dan rashdul kiblat Bulan |
-| `/calendar` | Kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa, keterangan ijtimak/hilal, dan Tanggal Penting seperti Almanak PERSIS Times (hari raya, saum sunah, hari Tasyrik) |
+| `/calendar` | Almanak: kalender Hijriah 12 bulan dalam satu tahun (kriteria MABIMS, Wujud Hilal, Turki/KHGT, atau Ummul Qura), dengan pasaran Jawa, keterangan ijtimak/hilal, dan Tanggal Penting seperti Almanak PERSIS Times (hari raya, saum sunah, hari Tasyrik), kolom Ahad merah, dan tautan hisab hilal tiap awal bulan (lokasi, per provinsi/se-Indonesia, peta & kurva visibilitas, Kastner) |
 | `/compare` | Perbandingan Kriteria: tanggal 1 bulan Hijriah menurut IR MABIMS (PERSIS), Turki/KHGT, Wujudul Hilal, dan Ummul Qura untuk rentang tahun & bulan pilihan, dengan penanda beda dua kriteria dan unduhan CSV/Excel |
 | `/convert` | Konversi tanggal Masehi ↔ Hijriah Hakiki (kriteria MABIMS/PERSIS, Wujud Hilal, Turki/KHGT, Ummul Qura) dan Urfi (aritmetik), beserta perbandingan semua sistem (CSV/Excel) |
 | `/julian-day` | Masehi + jam (UT/WIB/WITA/WIT) → Julian Day & MJD, serta Julian Day → Masehi (UT & waktu lokal) |
