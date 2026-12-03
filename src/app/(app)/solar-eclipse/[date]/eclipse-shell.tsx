@@ -21,12 +21,13 @@ export type EclipseContext = {
   global: SolarEclipseGlobalResult;
 };
 
-type Tab = "info" | "local" | "map";
+type Tab = "info" | "local" | "map" | "animation";
 
 const TABS: {key: Tab; label: string; suffix: string}[] = [
   {key: "info", label: "Global", suffix: ""},
   {key: "local", label: "Lokal", suffix: "/local"},
   {key: "map", label: "Peta", suffix: "/map"},
+  {key: "animation", label: "Animasi Lokal", suffix: "/animation"},
 ];
 
 export function EclipseShell({tab, children}: {tab: Tab; children: (ctx: EclipseContext) => ReactNode}) {
