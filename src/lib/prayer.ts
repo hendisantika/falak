@@ -143,11 +143,27 @@ export function prayerSchedule(date: Ymd, location: LocationSetting, setting: Pr
     isya = ihtiyath(new SalatValue({time: magribRaw.time! + menit / 60, status: SalatStatus.normal}), ih.isya);
   }
 
+  // Awal Duha menurut pilihan (bawaan PERSIS Times: Syuruq + 15 menit).
+  const duhaRaw = (): SalatValue => {
+    switch (setting.duha) {
+      case "alt35":
+        return ws.subuh(tgl, bln, thn, lon, lat, tz, 3.5);
+      case "alt45":
+        return ws.subuh(tgl, bln, thn, lon, lat, tz, 4.5);
+      case "quarter":
+        return magribRaw.isNormal && syurukRaw.isNormal
+          ? new SalatValue({time: syurukRaw.time! + (magribRaw.time! - syurukRaw.time!) / 4, status: SalatStatus.normal})
+          : syurukRaw;
+      default:
+        return ws.duha(tgl, bln, thn, lon, lat, elev, tz);
+    }
+  };
+
   const values: Record<PrayerKey, SalatValue> = {
     subuh: ihtiyath(subuhRaw, ih.subuh),
     syuruk: ihtiyath(syurukRaw, ih.syuruk),
     // PERSIS Times memakai ihtiyath Syuruq untuk Duha, dan ihtiyath Magrib untuk Akhir Isya.
-    duha: ihtiyath(ws.duha(tgl, bln, thn, lon, lat, elev, tz), ih.syuruk),
+    duha: ihtiyath(duhaRaw(), ih.syuruk),
     zuhur: ihtiyath(ws.zuhur(tgl, bln, thn, lon, tz), ih.zuhur),
     asar: ihtiyath(ws.asar(tgl, bln, thn, lon, lat, tz), ih.asar),
     magrib: ihtiyath(magribRaw, ih.magrib),

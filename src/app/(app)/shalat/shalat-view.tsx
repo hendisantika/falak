@@ -15,7 +15,7 @@ import {criteriaLabel, HIJRI_MONTHS, hijriFromJdn, jdnFromGregorian, jdnToUtcMs,
 import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
 import type {PrayerTimeRow} from "@/lib/prayer";
-import {HIGH_LATITUDE_OPTIONS, methodName, PRAYER_HINTS, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
+import {DUHA_OPTIONS, HIGH_LATITUDE_OPTIONS, methodName, PRAYER_HINTS, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 import {tzMinutes} from "@/lib/tz";
@@ -188,7 +188,10 @@ export function ShalatView() {
                 {PRAYER_KEYS.map((k) => (
                   <Table.Column key={k} className="text-center">
                     {PRAYER_HINTS[k] ? (
-                      <span className="cursor-help underline decoration-dotted underline-offset-4" title={PRAYER_HINTS[k]}>
+                      <span
+                        className="cursor-help underline decoration-dotted underline-offset-4"
+                        title={k === "duha" ? DUHA_OPTIONS.find((o) => o.id === (prayer.duha ?? "syuruk15"))?.description : PRAYER_HINTS[k]}
+                      >
                         {PRAYER_LABELS[k]}
                       </span>
                     ) : (

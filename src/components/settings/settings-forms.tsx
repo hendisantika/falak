@@ -14,7 +14,7 @@ import {HIJRI_CRITERIA} from "@/lib/hijri-criteria";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
 import {fetchElevation, nearestTimezone, searchPlaces} from "@/lib/geocode";
 import type {Place} from "@/lib/geocode";
-import {CUSTOM_METHOD, HIGH_LATITUDE_OPTIONS, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
+import {CUSTOM_METHOD, DUHA_OPTIONS, HIGH_LATITUDE_OPTIONS, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
 import type {IhtiyathKey} from "@/lib/prayer-options";
 import {DEFAULT_SETTINGS, useSettings} from "@/lib/settings";
 import type {LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
@@ -306,6 +306,8 @@ export function PrayerForm({value, onChange}: FormProps<"prayer">) {
             label="Koreksi ketinggian tempat untuk Syuruq & Magrib"
             onChange={(elevationCorrection) => set({elevationCorrection})}
           />
+          <SelectField label="Awal Duha" options={DUHA_OPTIONS} value={value.duha ?? "syuruk15"} onChange={(duha) => set({duha})} />
+          <p className="-mt-1 text-xs text-muted">{DUHA_OPTIONS.find((o) => o.id === (value.duha ?? "syuruk15"))?.description}</p>
           <SelectField
             label="Lintang tinggi (Subuh & Isya tidak terjadi)"
             options={HIGH_LATITUDE_OPTIONS}

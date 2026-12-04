@@ -21,10 +21,20 @@ export const PRAYER_LABELS: Record<PrayerKey, string> = {
   nisfuLail: "Akhir Isya",
 };
 
+/** Definisi awal waktu Duha. PERSIS Times: Syuruq + 15 menit. */
+export type DuhaRule = "syuruk15" | "alt35" | "alt45" | "quarter";
+
+export const DUHA_OPTIONS: {id: DuhaRule; label: string; description: string}[] = [
+  {id: "syuruk15", label: "Syuruq + 15 menit (seperti PERSIS Times)", description: "Duha = 15 menit setelah Matahari terbit."},
+  {id: "alt35", label: "Tinggi Matahari +3,5°", description: "Duha saat Matahari setinggi 3°30′ di atas ufuk timur (dipakai Kemenag RI)."},
+  {id: "alt45", label: "Tinggi Matahari +4,5°", description: "Duha saat Matahari setinggi 4°30′ di atas ufuk timur."},
+  {id: "quarter", label: "Seperempat siang", description: "Duha = Syuruq + ¼ lama siang (Syuruq–Magrib)."},
+];
+
 /** Definisi singkat untuk tooltip header kolom. */
 export const PRAYER_HINTS: Partial<Record<PrayerKey, string>> = {
   syuruk: "Matahari terbit: batas akhir waktu Subuh, bukan waktu shalat.",
-  duha: "Awal waktu Duha.",
+  duha: "Awal waktu Duha; definisinya bisa dipilih di Pengaturan → Waktu Shalat.",
   nisfuLail:
     "Akhir waktu Isya = pertengahan malam antara Magrib dan Subuh (Nisful Lail). Sebagian ulama memakai tengah malam antara ghurub dan terbit, atau sepertiga malam.",
 };

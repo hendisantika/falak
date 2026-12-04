@@ -6,7 +6,7 @@ import type {ReactNode} from "react";
 import {DEFAULT_ADZAN} from "@/lib/adzan";
 import type {AdzanSetting} from "@/lib/adzan";
 import {DEFAULT_CRITERIA, isHijriCriteria} from "@/lib/hijri-criteria";
-import type {HighLatitudeRule} from "@/lib/prayer-options";
+import type {DuhaRule, HighLatitudeRule} from "@/lib/prayer-options";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
 
 export type LocationSetting = {
@@ -40,6 +40,8 @@ export type PrayerSetting = {
   isyaAngle: number;
   /** Pakai ketinggian tempat untuk syuruq/magrib. PERSIS Times: mati secara default. */
   elevationCorrection: boolean;
+  /** Definisi awal Duha. PERSIS Times: Syuruq + 15 menit. */
+  duha: DuhaRule;
   /** Pengganti Subuh & Isya di lintang tinggi. PERSIS Times: tanpa pengganti. */
   highLatitude: HighLatitudeRule;
   /** Ihtiyath (menit) per waktu. */
@@ -72,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
     subuhAngle: -20,
     isyaAngle: -18,
     elevationCorrection: false,
+    duha: "syuruk15",
     highLatitude: "none",
     ihtiyath: {subuh: 2, syuruk: -2, zuhur: 2, asar: 2, magrib: 2, isya: 2},
   },
