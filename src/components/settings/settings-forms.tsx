@@ -14,7 +14,7 @@ import {HIJRI_CRITERIA} from "@/lib/hijri-criteria";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
 import {fetchElevation, nearestTimezone, searchPlaces} from "@/lib/geocode";
 import type {Place} from "@/lib/geocode";
-import {CUSTOM_METHOD, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
+import {CUSTOM_METHOD, HIGH_LATITUDE_OPTIONS, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
 import type {IhtiyathKey} from "@/lib/prayer-options";
 import {DEFAULT_SETTINGS, useSettings} from "@/lib/settings";
 import type {LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
@@ -277,6 +277,16 @@ export function PrayerForm({value, onChange}: FormProps<"prayer">) {
             label="Koreksi ketinggian tempat untuk Syuruq & Magrib"
             onChange={(elevationCorrection) => set({elevationCorrection})}
           />
+          <SelectField
+            label="Lintang tinggi (Subuh & Isya tidak terjadi)"
+            options={HIGH_LATITUDE_OPTIONS}
+            value={value.highLatitude ?? "none"}
+            onChange={(highLatitude) => set({highLatitude})}
+          />
+          <p className="-mt-1 text-xs text-muted">
+            {HIGH_LATITUDE_OPTIONS.find((o) => o.id === (value.highLatitude ?? "none"))?.description} Hanya berlaku saat Matahari
+            tidak mencapai sudut Subuh/Isya, mis. lintang di atas ±48° di musim panas.
+          </p>
           {!isDefault && (
             <Button
               className="justify-self-start"

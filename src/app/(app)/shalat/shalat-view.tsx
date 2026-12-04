@@ -14,7 +14,8 @@ import {padMiddle} from "@/lib/astro/time";
 import {criteriaLabel, HIJRI_MONTHS, hijriFromJdn, jdnFromGregorian, jdnToUtcMs, monthInfo} from "@/lib/hijri";
 import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
-import {methodName, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
+import type {PrayerTimeRow} from "@/lib/prayer";
+import {HIGH_LATITUDE_OPTIONS, methodName, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 import {tzMinutes} from "@/lib/tz";
@@ -82,7 +83,9 @@ export function ShalatView() {
 
     const globe = Globe.fromLoc(location);
     const lokasi = location.name ? `${location.name} (${globe})` : String(globe);
-    const metode = methodName(prayer);
+    const highLat = prayer.highLatitude && prayer.highLatitude !== "none" ? HIGH_LATITUDE_OPTIONS.find((o) => o.id === prayer.highLatitude) : null;
+    const metode = methodName(prayer) + (highLat ? `; lintang tinggi: ${highLat.label}` : "");
+    const hhmm = (t: PrayerTimeRow) => (t.substitute ? `${t.hhmm}*` : t.hhmm);
     const otherWidth = 24;
     const otherLabel = hijriMode ? "Masehi" : "Hijriah";
 
@@ -105,9 +108,10 @@ export function ShalatView() {
         [
           `${r.day}  `.padStart(9, " "),
           padMiddle(r.other, otherWidth),
-          ...r.times.map((t) => padMiddle(t.hhmm, 12)),
+          ...r.times.map((t) => padMiddle(hhmm(t), 12)),
         ].join(" "),
       ),
+      ...(rows.some((r) => r.times.some((t) => t.substitute)) ? ["", "* waktu pengganti lintang tinggi"] : []),
     ].join("\n");
 
     const table: ExportTable = {
@@ -119,7 +123,7 @@ export function ShalatView() {
         ["Metode", metode],
       ],
       header: ["Tanggal", otherLabel, ...PRAYER_KEYS.map((k) => PRAYER_LABELS[k])],
-      rows: rows.map((r) => [r.day, r.other, ...r.times.map((t) => t.hhmm)]),
+      rows: rows.map((r) => [r.day, r.other, ...r.times.map(hhmm)]),
     };
 
     return {rows, text, table};
@@ -166,7 +170,11 @@ export function ShalatView() {
         }
       >
         <p className="mb-3 text-sm text-muted">
-          Lokasi {location.name || "koordinat kustom"}, metode {methodName(prayer)}.
+          Lokasi {location.name || "koordinat kustom"}, metode {methodName(prayer)}
+          {prayer.highLatitude && prayer.highLatitude !== "none"
+            ? `, lintang tinggi: ${HIGH_LATITUDE_OPTIONS.find((o) => o.id === prayer.highLatitude)?.label}`
+            : ""}
+          .
           {" "}
           Tanggal Hijriah menurut kriteria {criteriaLabel(criteria)}
           {hijriMode ? "; tanggal Hijriah berganti saat Magrib, baris menunjukkan hari Masehi tempat tanggal itu jatuh." : "."}
@@ -192,7 +200,13 @@ export function ShalatView() {
                       <Table.Cell className="whitespace-nowrap text-muted">{r.other}</Table.Cell>
                       {r.times.map((t) => (
                         <Table.Cell key={t.key} className="text-center tabular-nums">
-                          {t.hhmm}
+                          {t.note ? (
+                            <span className={"cursor-help " + (t.substitute ? "italic text-zamrud" : "text-muted underline decoration-dotted")} title={t.note}>
+                              {t.substitute ? `${t.hhmm}*` : t.hhmm}
+                            </span>
+                          ) : (
+                            t.hhmm
+                          )}
                         </Table.Cell>
                       ))}
                     </Table.Row>
@@ -202,6 +216,18 @@ export function ShalatView() {
             </Table.Content>
           </Table.ScrollContainer>
         </Table>
+        {rows.some((r) => r.times.some((t) => t.substitute)) && (
+          <p className="mt-3 text-xs text-muted">
+            <span className="italic text-zamrud">Angka bertanda *</span> adalah waktu pengganti lintang tinggi:{" "}
+            {HIGH_LATITUDE_OPTIONS.find((o) => o.id === prayer.highLatitude)?.description}
+          </p>
+        )}
+        {rows.some((r) => r.times.some((t) => t.hours === null)) && (
+          <p className="mt-3 text-xs text-muted">
+            Sel &quot;-&quot; berarti waktu itu tidak terjadi secara astronomis pada lintang ini (arahkan kursor untuk sebabnya). Metode
+            pengganti bisa dipilih di Pengaturan → Waktu Shalat → Lintang tinggi.
+          </p>
+        )}
       </Panel>
     </>
   );

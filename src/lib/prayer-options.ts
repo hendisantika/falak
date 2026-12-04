@@ -27,6 +27,32 @@ export const IHTIYATH_KEYS: IhtiyathKey[] = ["subuh", "syuruk", "zuhur", "asar",
 
 export const CUSTOM_METHOD = "custom";
 
+/**
+ * Metode pengganti Subuh & Isya di lintang tinggi, saat Matahari tidak mencapai sudut fajar/syafak
+ * (mis. Eropa utara di musim panas). PERSIS Times tidak memakai pengganti (tampil "-").
+ */
+export type HighLatitudeRule = "none" | "aqrab" | "nisf" | "sabu" | "angle";
+
+export const HIGH_LATITUDE_OPTIONS: {id: HighLatitudeRule; label: string; description: string}[] = [
+  {id: "none", label: "Tanpa pengganti (seperti PERSIS Times)", description: "Waktu yang tidak terjadi ditampilkan \"-\"."},
+  {
+    id: "aqrab",
+    label: "Aqrab al-Bilad (lintang 45°)",
+    description: "Subuh & Isya dihitung pada lintang 45° terdekat dengan bujur dan zona waktu yang sama.",
+  },
+  {id: "nisf", label: "Nisful Lail (pertengahan malam)", description: "Isya & Subuh = tengah malam antara Magrib dan Syuruq."},
+  {
+    id: "sabu",
+    label: "Sub'ul Lail (sepertujuh malam)",
+    description: "Isya = Magrib + 1/7 malam, Subuh = Syuruq − 1/7 malam.",
+  },
+  {
+    id: "angle",
+    label: "Berbasis sudut (sudut/60 malam)",
+    description: "Isya = Magrib + (sudut Isya/60) malam, Subuh = Syuruq − (sudut Subuh/60) malam.",
+  },
+];
+
 /** Pilihan metode: 9 metode bawaan PERSIS Times + kustom. */
 export const METHOD_OPTIONS = [
   ...PrayerMethod.predefined.map((m) => ({
