@@ -35,6 +35,14 @@ export function hoursToTime(h: number | null | undefined): string {
   return `${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
 }
 
+/** Umur Bulan saat ghurub (jam). Negatif = ijtimak terjadi setelah Matahari terbenam. */
+export function moonAge(hours: number): string {
+  if (!Number.isFinite(hours)) {
+    return "-";
+  }
+  return hours < 0 ? `−${hoursToTime(-hours)} (belum ijtimak saat ghurub)` : hoursToTime(hours);
+}
+
 export function zoneName(offset: number): string {
   return ({420: "WIB", 480: "WITA", 540: "WIT"} as Record<number, string>)[offset] ?? `UTC${offset >= 0 ? "+" : ""}${offset / 60}`;
 }
@@ -57,7 +65,7 @@ export function hisabSections(r: HisabAwalBulanResult, offset: number, view: {su
       {label: "Ghurub Matahari", value: `${localTime(r.sunsetJD, offset)} ${z}`},
       {label: "Ghurub Bulan", value: r.moonsetJD ? `${localTime(r.moonsetJD, offset)} ${z}` : "Tidak terbenam"},
       {label: "Best Time", value: r.hilal.bestTime === null ? "-" : `${hoursToTime(r.hilal.bestTime)} ${z}`},
-      {label: "Umur Bulan", value: hoursToTime((r.sunsetJD - r.geojdIjtimak) * 24).replace(/^-/, "")},
+      {label: "Umur Bulan", value: moonAge((r.sunsetJD - r.geojdIjtimak) * 24)},
     ],
   };
 
