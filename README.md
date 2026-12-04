@@ -106,11 +106,23 @@ Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_
 
 ### Tabel awal bulan Hijriah
 
-Supaya halaman seperti Beranda dan Waktu Shalat tidak memuat tabel teori Bulan ELPMPP02 (±1,2 MB terkompresi), awal bulan Hijriah 1280–1799 H untuk keempat kriteria disimpan di `src/lib/hijri-table.ts`. Isinya hasil `CalendarService` dari persis-times, jadi identik dengan library. Di luar rentang itu, halaman Konversi, Almanak, dan Perbandingan Kriteria memakai `CalendarService` langsung (`src/lib/hijri-precise.ts`). Catatan hilal (`src/lib/hilal-note.ts`) dimuat dinamis setelah kalender tampil. Buat ulang tabel setelah memperbarui persis-times:
+Supaya halaman seperti Beranda dan Waktu Shalat tidak memuat tabel teori Bulan ELPMPP02 (±1,2 MB terkompresi), awal bulan Hijriah 1–1799 H untuk keempat kriteria disimpan di `src/lib/hijri-table.ts`. Isinya hasil `CalendarService` dari persis-times dengan panjang bulan dipaksa 29–30 hari (library 0.1.1 memberi bulan tidak wajar di 1246–1276 H; perbaikannya dicatat saat tabel dibuat). Di luar rentang itu, halaman Konversi, Almanak, dan Perbandingan Kriteria memakai `CalendarService` langsung (`src/lib/hijri-precise.ts`). Catatan hilal (`src/lib/hilal-note.ts`) dimuat dinamis setelah kalender tampil. Buat ulang tabel setelah memperbarui persis-times:
 
 ```bash
-bun run gen:hijri   # ±1,5 menit
+bun run gen:hijri   # ±5 menit
 ```
+
+### Test
+
+Golden test hisab (waktu shalat, zona waktu/DST, lintang tinggi, kalender Hijriah, kiblat, safar, ijtimak, login) ada di `tests/` dan memakai runner bawaan Bun. Nilai acuannya dari laporan QA (Skyfield/DE421, GeographicLib, PERSIS Times).
+
+```bash
+bun run test        # test
+bun run lint        # ESLint
+bun run typecheck   # next typegen + tsc
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan ketiganya di setiap push ke `main` dan pull request, termasuk PR Dependabot.
 
 ## Struktur folder
 
@@ -149,7 +161,7 @@ Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-
 
 ## Dependabot
 
-`.github/dependabot.yml` memeriksa update dependency (`bun.lock`) setiap hari pukul 05.00 WIB. Update minor & patch digabung dalam satu PR, update major dibuat PR terpisah. Tiap PR mendapat preview deploy Vercel untuk dicek sebelum di-merge.
+`.github/dependabot.yml` memeriksa update dependency (`bun.lock`) setiap hari pukul 05.00 WIB. Update minor & patch digabung dalam satu PR, update major dibuat PR terpisah. Tiap PR mendapat preview deploy Vercel dan dicek CI (lint, typecheck, test) sebelum di-merge. Update major TypeScript diabaikan sampai typescript-eslint mendukung TS 7.
 
 ## Versi
 
