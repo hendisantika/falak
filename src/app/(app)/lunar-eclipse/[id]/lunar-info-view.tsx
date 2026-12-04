@@ -7,7 +7,7 @@ import {PeakEphemeris, Rows} from "@/app/(app)/solar-eclipse/[date]/eclipse-info
 import {DownloadButtons, Panel} from "@/components/ui";
 import {fileName} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
-import {LUNAR_CONTACTS, LUNAR_KIND_LABELS, lunarKind, PENUMBRAL_NOTE} from "@/lib/lunar-eclipse";
+import {LUNAR_CONTACTS, LUNAR_KIND_LABELS, lunarKind, PENUMBRAL_NOTE, FAINT_PENUMBRAL_NOTE, isFaintPenumbral} from "@/lib/lunar-eclipse";
 import type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalResult} from "@/lib/lunar-eclipse";
 
 import {LunarShell} from "./lunar-shell";
@@ -135,6 +135,7 @@ function GlobalInfo({global: r, date, id, year, month}: LunarContext) {
       `Durasi Umbra    : ${formatDuration(r.durasiUmbral)}`,
       `Durasi Total    : ${formatDuration(r.durasiTotal)}`,
       ...(lunarKind(r.jenis) === "penumbral" ? [`Keterangan      : ${PENUMBRAL_NOTE}`] : []),
+      ...(isFaintPenumbral(r) ? [`                  ${FAINT_PENUMBRAL_NOTE}`] : []),
       "",
       "Waktu Kontak (UT)",
       ...contacts.map((c) => {

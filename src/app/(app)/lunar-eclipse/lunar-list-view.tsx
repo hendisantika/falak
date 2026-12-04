@@ -9,7 +9,7 @@ import {formatDuration, formatJd} from "@/app/(app)/solar-eclipse/eclipse-shared
 import {CheckboxField, PageHeader, Panel, SelectField} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
 import {hijriFromJdn, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
-import {globalLunars, isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarDateRange, lunarKind, PENUMBRAL_NOTE} from "@/lib/lunar-eclipse";
+import {FAINT_PENUMBRAL_NOTE, globalLunars, isFaintPenumbral, isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarDateRange, lunarKind, PENUMBRAL_NOTE} from "@/lib/lunar-eclipse";
 import type {LunarKind} from "@/lib/lunar-eclipse";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
@@ -43,6 +43,7 @@ export function LunarListView() {
           year,
           month,
           kind: lunarKind(result.jenis),
+          faint: isFaintPenumbral(result),
           dates: lunarDateRange(result),
           peak: formatJd(result.mx),
           magnitude: result.magnitudeUmbral && result.magnitudeUmbral > 0 ? result.magnitudeUmbral : result.magnitudePenumbral,
@@ -102,9 +103,12 @@ export function LunarListView() {
                     <Table.Cell className="text-right tabular-nums">{r.totality}</Table.Cell>
                     <Table.Cell>
                       {r.local ? (
-                        <Link className="text-link hover:underline" href={`/lunar-eclipse/${r.id}/local`}>
-                          Terlihat · {r.local.dates}
-                        </Link>
+                        <>
+                          <Link className="text-link hover:underline" href={`/lunar-eclipse/${r.id}/local`}>
+                            Terlihat · {r.local.dates}
+                          </Link>
+                          {r.faint && <span className="block text-xs text-muted">praktis tidak teramati**</span>}
+                        </>
                       ) : (
                         <span className="text-muted">Tidak terlihat</span>
                       )}
@@ -120,6 +124,7 @@ export function LunarListView() {
           Times. &ldquo;Terlihat&rdquo; = Bulan di atas ufuk lokasi pada salah satu kontak.
         </p>
         <p className="mt-1 text-xs text-muted">* {PENUMBRAL_NOTE}</p>
+        <p className="mt-1 text-xs text-muted">** {FAINT_PENUMBRAL_NOTE}</p>
       </Panel>
     </>
   );

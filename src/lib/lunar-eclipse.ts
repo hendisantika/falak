@@ -40,6 +40,19 @@ export const LUNAR_KIND_LABELS: Record<LunarKind, string> = {
 export const PENUMBRAL_NOTE =
   "Pada gerhana Bulan penumbra tidak ada syariat ibadah gerhana (shalat khusuf), karena Bulan hanya sedikit meredup dan tidak tampak tergerhanai secara kasatmata.";
 
+/**
+ * Di bawah magnitudo penumbra ±0,6 peredupan Bulan umumnya tidak tampak oleh mata telanjang,
+ * walaupun Bulan di atas ufuk ("Terlihat" hanya berarti posisinya di atas ufuk).
+ */
+export const FAINT_PENUMBRAL_MAGNITUDE = 0.6;
+
+export const FAINT_PENUMBRAL_NOTE = `Magnitudo penumbra di bawah ±${String(FAINT_PENUMBRAL_MAGNITUDE).replace(".", ",")}: peredupan Bulan praktis tidak teramati dengan mata telanjang.`;
+
+/** Gerhana penumbra yang praktis tidak teramati (magnitudo penumbra < 0,6). */
+export function isFaintPenumbral(r: {jenis?: string | null; magnitudePenumbral?: number | null}): boolean {
+  return lunarKind(r.jenis) === "penumbral" && (r.magnitudePenumbral ?? 0) < FAINT_PENUMBRAL_MAGNITUDE;
+}
+
 export type LunarContact = "p1" | "u1" | "u2" | "mx" | "u3" | "u4" | "p4";
 
 /** Urutan & label kontak seperti PERSIS Times. */

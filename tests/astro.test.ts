@@ -50,3 +50,10 @@ describe("login", () => {
     expect(safeNext("/shalat?y=2027&m=6")).toBe("/shalat?y=2027&m=6");
   });
 });
+
+test("gerhana penumbra bermagnitudo kecil ditandai praktis tidak teramati (QA FB-12)", async () => {
+  const {isFaintPenumbral} = await import("@/lib/lunar-eclipse");
+  expect(isFaintPenumbral({jenis: "PENUMBRAL", magnitudePenumbral: 0.0012})).toBe(true);
+  expect(isFaintPenumbral({jenis: "PENUMBRAL", magnitudePenumbral: 0.95})).toBe(false);
+  expect(isFaintPenumbral({jenis: "PARTIAL", magnitudePenumbral: 0.3})).toBe(false);
+});
