@@ -22,6 +22,25 @@ const nextConfig: NextConfig = {
   // Disuntik saat build untuk footer: tahun © (copyright-year.tsx) dan versi SemVer + commit (app-version.tsx).
   env: {BUILD_YEAR: String(new Date().getFullYear()), APP_VERSION: pkg.version, APP_COMMIT: commitSha()},
   cacheComponents: true,
+  // Header keamanan untuk semua respons. CSP sengaja minimal (tanpa membatasi skrip) agar tidak merusak
+  // skrip inline Next.js, peta, dan analitik; yang dikunci: pembingkaian, <base>, dan plugin.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"},
+          {key: "X-Frame-Options", value: "SAMEORIGIN"},
+          {key: "X-Content-Type-Options", value: "nosniff"},
+          {key: "Referrer-Policy", value: "strict-origin-when-cross-origin"},
+          {
+            key: "Permissions-Policy",
+            value: "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), browsing-topics=()",
+          },
+        ],
+      },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
