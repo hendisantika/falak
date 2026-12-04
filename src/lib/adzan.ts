@@ -2,8 +2,8 @@
  * Katalog rekaman adzan & pemutarnya.
  *
  * Menambah muadzin: taruh file audio (MP3/OGG/M4A) di `public/adzan/`, lalu tambahkan entri ke `ADZAN_VOICES`.
- * Adzan Subuh memakai lafaz tambahan "ash-shalatu khairun minan naum", jadi sediakan `subuhSrc`
- * bila ada; tanpa itu muadzin tersebut tidak muncul sebagai pilihan untuk Subuh.
+ * Sesuai PERSIS, adzan Subuh sama dengan waktu lain (tanpa "ash-shalatu khairun minan naum"),
+ * jadi satu rekaman dipakai untuk kelima waktu.
  * Pastikan rekaman yang ditambahkan memang boleh dipakai (izin dari pemilik/berlisensi terbuka).
  */
 
@@ -15,18 +15,16 @@ export type AdzanVoice = {
   id: string;
   /** Nama muadzin / sumber rekaman yang ditampilkan di pengaturan. */
   label: string;
-  /** Adzan untuk Zuhur, Asar, Magrib, Isya. */
+  /** Rekaman adzan untuk kelima waktu shalat. */
   src: string;
-  /** Adzan Subuh (dengan "ash-shalatu khairun minan naum"). */
-  subuhSrc?: string;
 };
 
 /**
  * Contoh entri:
- * {id: "dhr-1", label: "Muadzin Masjid PP PERSIS", src: "/adzan/dhr-1.mp3", subuhSrc: "/adzan/dhr-1-subuh.mp3"}
+ * {id: "pp-persis", label: "Muadzin Masjid PP PERSIS", src: "/adzan/pp-persis.mp3"}
  */
 export const ADZAN_VOICES: AdzanVoice[] = [
-  // Dari aplikasi PERSIS (persis-super-app, assets/music.mp3). Belum ada versi Subuh.
+  // Dari aplikasi PERSIS (persis-super-app, assets/music.mp3).
   {id: "masjidil-haram", label: "Masjidil Haram", src: "/adzan/masjidil-haram.mp3"},
 ];
 
@@ -45,21 +43,12 @@ export type AdzanSetting = {
 export const DEFAULT_ADZAN: AdzanSetting = {
   enabled: false,
   volume: 80,
-  voices: {subuh: SILENT, zuhur: "masjidil-haram", asar: "masjidil-haram", magrib: "masjidil-haram", isya: "masjidil-haram"},
+  voices: {subuh: "masjidil-haram", zuhur: "masjidil-haram", asar: "masjidil-haram", magrib: "masjidil-haram", isya: "masjidil-haram"},
 };
-
-/** Pilihan muadzin yang tersedia untuk satu waktu shalat. */
-export function voicesFor(prayer: AdzanPrayer): AdzanVoice[] {
-  return prayer === "subuh" ? ADZAN_VOICES.filter((v) => v.subuhSrc) : ADZAN_VOICES;
-}
 
 /** URL audio untuk waktu shalat tertentu, atau null bila tanpa suara / muadzin tidak dikenal. */
 export function adzanSrc(setting: AdzanSetting, prayer: AdzanPrayer): string | null {
-  const voice = voicesFor(prayer).find((v) => v.id === setting.voices[prayer]);
-  if (!voice) {
-    return null;
-  }
-  return prayer === "subuh" ? voice.subuhSrc! : voice.src;
+  return ADZAN_VOICES.find((v) => v.id === setting.voices[prayer])?.src ?? null;
 }
 
 /* ------------------------------------------------------------------ */

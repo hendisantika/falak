@@ -6,7 +6,7 @@ import type {Key} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
-import {ADZAN_PRAYERS, ADZAN_VOICES, SILENT, adzanSrc, playAdzan, stopAdzan, voicesFor} from "@/lib/adzan";
+import {ADZAN_PRAYERS, ADZAN_VOICES, SILENT, adzanSrc, playAdzan, stopAdzan} from "@/lib/adzan";
 import type {AdzanPrayer, AdzanSetting} from "@/lib/adzan";
 import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
 import {CheckboxField, NumberField, SelectField} from "@/components/ui";
@@ -388,8 +388,8 @@ export function AdzanForm({value, onChange}: FormProps<"adzan">) {
             <SelectField
               className="flex-1"
               label={PRAYER_LABELS[prayer]}
-              options={[{id: SILENT, label: "Tanpa suara"}, ...voicesFor(prayer).map((v) => ({id: v.id, label: v.label}))]}
-              value={voicesFor(prayer).some((v) => v.id === value.voices[prayer]) ? value.voices[prayer] : SILENT}
+              options={[{id: SILENT, label: "Tanpa suara"}, ...ADZAN_VOICES.map((v) => ({id: v.id, label: v.label}))]}
+              value={ADZAN_VOICES.some((v) => v.id === value.voices[prayer]) ? value.voices[prayer] : SILENT}
               onChange={(id) => setVoice(prayer, id)}
             />
             <Button
@@ -406,8 +406,7 @@ export function AdzanForm({value, onChange}: FormProps<"adzan">) {
       </div>
       {blocked && <p className="text-sm text-danger">Audio gagal diputar. Periksa file rekamannya atau izin suara browser.</p>}
       <p className="text-xs text-muted">
-        Adzan Subuh memakai rekaman khusus berlafaz &ldquo;ash-shalatu khairun minan naum&rdquo;
-        {voicesFor("subuh").length === 0 && "; rekamannya belum tersedia, jadi Subuh sementara tanpa suara"}. Rekaman
+        Sesuai PERSIS, adzan Subuh sama dengan waktu lain (tanpa &ldquo;ash-shalatu khairun minan naum&rdquo;). Rekaman
         Masjidil Haram diambil dari aplikasi PERSIS.
       </p>
     </div>

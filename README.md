@@ -101,7 +101,7 @@ Tabel `users` dan `user_activity` dibuat otomatis saat pertama dipakai. DAU = ju
 
 Pengaturan → **Adzan**: bila diaktifkan, adzan diputar saat waktu Subuh, Zuhur, Asar, Magrib, dan Isya tiba, selama tab Falak terbuka (`src/components/adzan-player.tsx`, dipasang di AppShell). Muadzin bisa dipilih per waktu shalat. Browser hanya mengizinkan audio setelah pengguna pernah mengklik halaman; bila suara ditahan, muncul banner "Putar adzan".
 
-Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_VOICES` (`src/lib/adzan.ts`) dengan `src` (Zuhur–Isya) dan `subuhSrc` (adzan Subuh berlafaz *ash-shalatu khairun minan naum*). Pastikan rekamannya berizin. Katalog saat ini: **Masjidil Haram** (`public/adzan/masjidil-haram.mp3`, dari aplikasi PERSIS), bawaan untuk Zuhur–Isya; Subuh belum punya rekaman berlafaz Subuh.
+Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_VOICES` (`src/lib/adzan.ts`) dengan `src`. Sesuai PERSIS, adzan Subuh sama dengan waktu lain (tanpa *ash-shalatu khairun minan naum*), jadi satu rekaman dipakai untuk kelima waktu. Pastikan rekamannya berizin. Katalog saat ini: **Masjidil Haram** (`public/adzan/masjidil-haram.mp3`, dari aplikasi PERSIS), bawaan untuk kelima waktu.
 
 ### Tabel awal bulan Hijriah
 
