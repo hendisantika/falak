@@ -9,7 +9,7 @@
  *   postfix = primary ("!" | "%" | "⁻¹" | "²" | "³" | "°" | "ʳ" | "ᵍ")*
  *   primary = angka [° angka ′ angka ″] | konstanta | variabel | Ans | fungsi "(" arg (";" arg)* ")" | "(" expr ")"
  *
- * nCr/nPr infiks: 5C2, 5P2. Argumen dipisah titik koma (;), mis. Pol(3;4), ∫(X²;0;1), d/dx(sin(X);30), Σ(X;1;10).
+ * Rumus penugasan: Y=A×B+C (hasil disimpan ke Y). nCr/nPr infiks: 5C2, 5P2. Argumen dipisah titik koma (;), mis. Pol(3;4), ∫(X²;0;1), d/dx(sin(X);30), Σ(X;1;10).
  */
 
 export type AngleMode = "deg" | "rad" | "gra";
@@ -163,7 +163,7 @@ function factorial(n: number): number {
 }
 
 /** ℭ = nCr dan ℘ = nPr infiks (5ℭ2, tampil "5C2" seperti Casio). */
-const OPS = "+-*/^()!%°′″ʳᵍ²³;ℭ℘";
+const OPS = "+-*/^()!%°′″ʳᵍ²³;ℭ℘=";
 
 export function tokenize(input: string): Token[] {
   const s = input
@@ -515,6 +515,12 @@ export function evaluate(input: string, opts: EvalOptions): number {
   if (tokens.length === 0) {
     throw new SyntaxError("Ekspresi kosong");
   }
+  // Rumus penugasan: Y=A×B+C menyimpan hasil ke variabel di kiri.
+  let target: VarName | null = null;
+  if (tokens[0].type === "var" && tokens[1]?.type === "op" && tokens[1].value === "=") {
+    target = tokens[0].value;
+    pos = 2;
+  }
   const v = expr();
   if (pos < tokens.length) {
     throw new SyntaxError(`Tanda "${(tokens[pos] as {value: unknown}).value}" di tempat yang salah`);
@@ -522,7 +528,29 @@ export function evaluate(input: string, opts: EvalOptions): number {
   if (Number.isNaN(v)) {
     throw new MathError("hasil tidak terdefinisi");
   }
+  if (target) {
+    vars[target] = tidy(v);
+  }
   return tidy(v);
+}
+
+/** Variabel yang dibaca rumus (urut kemunculan), mis. Y=A×B+A → [A, B]; X tidak ditanyakan bila rumus memakai ∫/d/dx/Σ (X variabel bebasnya). */
+export function formulaVars(input: string): {inputs: VarName[]; target: VarName | null} {
+  let tokens: Token[];
+  try {
+    tokens = tokenize(input);
+  } catch {
+    return {inputs: [], target: null};
+  }
+  const target = tokens[0]?.type === "var" && tokens[1]?.type === "op" && tokens[1].value === "=" ? tokens[0].value : null;
+  const bound = tokens.some((t) => t.type === "id" && ["integ", "ddx", "sum"].includes(t.value));
+  const inputs: VarName[] = [];
+  for (const t of tokens.slice(target ? 2 : 0)) {
+    if (t.type === "var" && !inputs.includes(t.value) && !(bound && t.value === "X")) {
+      inputs.push(t.value);
+    }
+  }
+  return {inputs, target};
 }
 
 /** Integral numerik: Simpson adaptif. */

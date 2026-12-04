@@ -1,11 +1,11 @@
 "use client";
 
-import {Copy, CopyCheck, FileArrowDown, Palette} from "@gravity-ui/icons";
+import {Copy, CopyCheck, FileArrowDown, Palette, TrashBin} from "@gravity-ui/icons";
 import {useCallback, useEffect, useRef, useState} from "react";
 import type {ReactNode} from "react";
 
 import {PageHeader, Panel} from "@/components/ui";
-import {emptyVars, evaluate, formatEng, formatValue, MathError, shownText, toDms, toFraction} from "@/lib/sci-calc";
+import {emptyVars, evaluate, formatEng, formatValue, formulaVars, MathError, shownText, toDms, toFraction} from "@/lib/sci-calc";
 import type {AngleMode, DisplayFormat, Shown, VarName, Vars} from "@/lib/sci-calc";
 
 import {CONSTANTS, THEMES} from "./calc-data";
@@ -25,7 +25,6 @@ type Cmd =
   | "drg"
   | "sd"
   | "eng"
-  | "engl"
   | "hyp"
   | "rcl"
   | "sto"
@@ -73,7 +72,7 @@ const TOP: KeyDef[] = [
   {main: ins("ln(", "ln"), shift: ins("e^", "eˣ")},
 
   {main: ins("-", "(−)", "−", "Tanda negatif"), shift: ins("Round(", "Rnd", undefined, "Round(x; n)"), alpha: "A"},
-  {main: cmd("eng", "ENG", "Notasi teknik"), shift: cmd("engl", "←ENG")},
+  {main: cmd("eng", "ENG", "Notasi teknik"), shift: ins("=", "=", undefined, "Tanda = untuk rumus, mis. Y=A×B+C")},
   {main: cmd("hyp", "hyp", "Hiperbolik"), shift: ins("∫(", "∫dx", undefined, "∫(f(X); a; b)"), alpha: "C"},
   ...(Object.keys(TRIG) as (keyof typeof TRIG)[]).map(
     (f, i): KeyDef => ({
@@ -125,12 +124,24 @@ type View = "dec" | "dms" | "frac" | "eng";
 type Result = {value: number} | {error: string; kind: "Syntax" | "Math"};
 type HistoryItem = {toks: Tok[]; value: number; mode: AngleMode};
 
-type Saved = {mode: AngleMode; fmt: DisplayFormat; theme: ThemeKey; vars: Vars; ans: number; history: HistoryItem[]};
+type Saved = {
+  mode: AngleMode;
+  fmt: DisplayFormat;
+  theme: ThemeKey;
+  vars: Vars;
+  ans: number;
+  history: HistoryItem[];
+  /** Rumus tersimpan (CALC), mis. Y=A×B+C. */
+  formulas: Tok[][];
+};
+
+/** Sedang menanyakan nilai variabel rumus satu per satu (seperti tombol CALC Casio). */
+type CalcPrompt = {formula: Tok[]; inputs: VarName[]; idx: number; values: Vars};
 
 const STORE = "falak.calc";
 
 function load(): Saved {
-  const base: Saved = {mode: "deg", fmt: {kind: "norm1", digits: 0}, theme: "abu", vars: emptyVars(), ans: 0, history: []};
+  const base: Saved = {mode: "deg", fmt: {kind: "norm1", digits: 0}, theme: "abu", vars: emptyVars(), ans: 0, history: [], formulas: []};
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<Saved>;
     return {...base, ...s, vars: {...base.vars, ...s.vars}};
@@ -191,7 +202,8 @@ export function CalcView() {
   const [alpha, setAlpha] = useState(false);
   const [hyp, setHyp] = useState(false);
   const [pending, setPending] = useState<"sto" | "rcl" | null>(null);
-  const [sheet, setSheet] = useState<null | "mode" | "const" | "drg" | "clr" | "theme">(null);
+  const [sheet, setSheet] = useState<null | "mode" | "const" | "drg" | "clr" | "theme" | "formula">(null);
+  const [prompt, setPrompt] = useState<CalcPrompt | null>(null);
   const [histIdx, setHistIdx] = useState(-1);
   const [copied, setCopied] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
@@ -271,6 +283,65 @@ export function CalcView() {
     return null;
   }
 
+  /** Simpan rumus (tanpa duplikat), terbaru di atas. */
+  function saveFormula(list: Tok[]) {
+    const text = exprText(list);
+    patch({formulas: [list, ...saved.formulas.filter((f) => exprText(f) !== text)].slice(0, 30)});
+  }
+
+  /** Jalankan rumus: tanyakan tiap variabel, atau langsung hitung bila tanpa variabel. */
+  function runFormula(list: Tok[]) {
+    const {inputs} = formulaVars(exprText(list));
+    setSheet(null);
+    setMsg("");
+    if (inputs.length === 0) {
+      const r = evalToks(list);
+      if ("value" in r) {
+        finish(list, r);
+      } else {
+        setToks(list);
+        setResult(r);
+      }
+      return;
+    }
+    setPrompt({formula: list, inputs, idx: 0, values: {...vars}});
+    setToks([]);
+    setCursor(0);
+    setResult(null);
+  }
+
+  /** "=" saat menanyakan nilai: kosong = pakai nilai lama. */
+  function promptNext(p: CalcPrompt) {
+    const name = p.inputs[p.idx];
+    let value = p.values[name];
+    if (toks.length > 0) {
+      const r = evalToks(toks);
+      if (!("value" in r)) {
+        setResult(r);
+        return;
+      }
+      value = r.value;
+    }
+    const values = {...p.values, [name]: value};
+    setToks([]);
+    setCursor(0);
+    setResult(null);
+    if (p.idx + 1 < p.inputs.length) {
+      setPrompt({...p, idx: p.idx + 1, values});
+      return;
+    }
+    setPrompt(null);
+    const nextVars = {...values};
+    try {
+      const v = evaluate(exprText(p.formula), {mode, ans, vars: nextVars});
+      finish(p.formula, {value: v}, {vars: nextVars});
+    } catch (e) {
+      patch({vars: values});
+      setToks(p.formula);
+      setResult({error: (e as Error).message, kind: e instanceof MathError ? "Math" : "Syntax"});
+    }
+  }
+
   function pickVar(name: VarName) {
     if (pending === "sto") {
       const cur = currentValue();
@@ -318,9 +389,8 @@ export function CalcView() {
         }
         return;
       case "eng":
-      case "engl":
         if (done && "value" in result!) {
-          setEngShift((s) => (view === "eng" ? s + (c === "eng" ? -1 : 1) : c === "eng" ? 0 : 1));
+          setEngShift((s) => (view === "eng" ? s - 1 : 0));
           setView("eng");
         }
         return;
@@ -352,6 +422,7 @@ export function CalcView() {
         }
         return;
       case "ac":
+        setPrompt(null);
         setToks([]);
         setCursor(0);
         setResult(null);
@@ -359,7 +430,17 @@ export function CalcView() {
         setMsg("");
         return;
       case "eq":
+        if (prompt) {
+          promptNext(prompt);
+          return;
+        }
         if (toks.length === 0) {
+          return;
+        }
+        // Rumus penugasan (Y=A×B+C): simpan, lalu tanyakan nilai variabelnya.
+        if (!done && formulaVars(exprText(toks)).target) {
+          saveFormula(toks);
+          runFormula(toks);
           return;
         }
         {
@@ -553,6 +634,7 @@ export function CalcView() {
                 className="mt-2 flex h-8 items-center overflow-x-auto font-mono text-xl whitespace-pre [scrollbar-width:none]"
                 role="textbox"
               >
+                {prompt && <span className="mr-1 font-semibold">{prompt.inputs[prompt.idx]}?</span>}
                 {toks.slice(0, cursor).map((x, i) => (
                   <span key={i}>{x.d ?? x.v}</span>
                 ))}
@@ -583,6 +665,10 @@ export function CalcView() {
                       out.text
                     )}
                   </span>
+                ) : prompt ? (
+                  <span className="truncate text-4xl font-light">
+                    {shownText(formatValue(prompt.values[prompt.inputs[prompt.idx]], fmt)).replace(/^-/, "−")}
+                  </span>
                 ) : (
                   !done && toks.length === 0 && <span className="text-4xl font-light">0</span>
                 )}
@@ -599,6 +685,9 @@ export function CalcView() {
               </IconBtn>
               <IconBtn label="Salin hasil" disabled={!out} onClick={() => out && copy(out.text, "result")}>
                 {copied === "result" ? <CopyCheck className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
+              </IconBtn>
+              <IconBtn label="Rumus tersimpan" onClick={() => setSheet("formula")}>
+                <span className="block w-4 text-center font-serif text-sm leading-4 italic">ƒx</span>
               </IconBtn>
               <IconBtn label="Tema warna" onClick={() => setSheet("theme")}>
                 <Palette className="size-4" />
@@ -667,7 +756,7 @@ export function CalcView() {
                   items={[
                     ["Memori", "Variabel A–F, X, Y, M dan Ans jadi 0", ""],
                     ["Riwayat", "Hapus riwayat perhitungan", ""],
-                    ["Semua", "Memori, riwayat, dan MODE kembali ke awal", ""],
+                    ["Semua", "Memori, riwayat, rumus, dan MODE kembali ke awal", ""],
                   ]}
                   title="CLR: hapus"
                   onPick={(_, i) => {
@@ -676,13 +765,58 @@ export function CalcView() {
                     } else if (i === 1) {
                       patch({history: []});
                     } else {
-                      patch({vars: emptyVars(), ans: 0, history: [], mode: "deg", fmt: {kind: "norm1", digits: 0}});
+                      patch({vars: emptyVars(), ans: 0, history: [], formulas: [], mode: "deg", fmt: {kind: "norm1", digits: 0}});
                     }
                     run("ac");
                     setSheet(null);
                     setMsg(["Memori dihapus", "Riwayat dihapus", "Semua direset"][i]);
                   }}
                 />
+              )}
+              {sheet === "formula" && (
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-amber-300">Rumus tersimpan — ketuk untuk menjalankan</p>
+                  {saved.formulas.length === 0 ? (
+                    <p className="text-sm text-white/70">
+                      Belum ada rumus. Ketik rumus di layar, mis. <code>Y=A×B+C</code> (tanda = lewat SHIFT ENG, variabel
+                      lewat ALPHA), lalu tekan =. Kalkulator menanyakan nilai A?, B?, C? lalu menyimpan hasilnya ke Y.
+                    </p>
+                  ) : (
+                    <ul className="grid gap-0.5">
+                      {saved.formulas.map((f, i) => (
+                        <li key={exprText(f)} className="flex items-center gap-1">
+                          <button
+                            className="min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-left font-mono text-sm hover:bg-white/10"
+                            type="button"
+                            onClick={() => runFormula(f)}
+                          >
+                            {shownExpr(f)}
+                          </button>
+                          <button
+                            aria-label={`Hapus rumus ${shownExpr(f)}`}
+                            className="rounded-md p-1.5 text-white/60 hover:bg-white/10 hover:text-white"
+                            type="button"
+                            onClick={() => patch({formulas: saved.formulas.filter((_, j) => j !== i)})}
+                          >
+                            <TrashBin className="size-4" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {toks.length > 0 && !prompt && !saved.formulas.some((f) => exprText(f) === exprText(toks)) && (
+                    <button
+                      className="mt-3 w-full rounded-lg bg-amber-400 py-2 text-sm font-semibold text-black hover:bg-amber-300"
+                      type="button"
+                      onClick={() => {
+                        saveFormula(toks);
+                        setMsg("Rumus disimpan");
+                      }}
+                    >
+                      Simpan “{shownExpr(toks)}” sebagai rumus
+                    </button>
+                  )}
+                </div>
               )}
               {sheet === "theme" && (
                 <div>
@@ -768,7 +902,11 @@ export function CalcView() {
               </li>
               <li>
                 <b>° ′ ″</b>: ketik 23 ° ′ ″ 26 ° ′ ″ untuk 23°26′. Setelah <b>=</b>, tombol ini mengubah hasil desimal ⇔
-                derajat-menit-detik. <b>S⇔D</b> mengubah ke pecahan, <b>ENG</b> ke notasi teknik.
+                derajat-menit-detik. <b>S⇔D</b> mengubah ke pecahan, <b>ENG</b> ke notasi teknik (tekan lagi untuk menggeser pangkat).
+              </li>
+              <li>
+                <b>Rumus</b> (ikon ƒx): ketik <code>Y=A×B+C</code> (= lewat SHIFT ENG) lalu tekan =. Kalkulator menanyakan A?,
+                B?, C? (tekan = tanpa angka untuk memakai nilai lama), menyimpan hasil ke Y, dan menyimpan rumusnya.
               </li>
               <li>
                 <b>nCr</b>/<b>nPr</b> (SHIFT × / SHIFT ÷): 5 nCr 2 tampil <code>5C2</code> = 10.
