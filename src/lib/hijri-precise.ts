@@ -4,6 +4,7 @@
  * menjangkau tahun mana pun (konversi, almanak, perbandingan kriteria, catatan hilal).
  */
 import {CalendarService} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import {setPreciseHijri} from "@/lib/hijri";
 

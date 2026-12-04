@@ -11,6 +11,7 @@
  * dan bernilai bulat pada pukul 12:00) agar mudah dibandingkan.
  */
 import {JulianDay} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import type {HijriCriteria} from "@/lib/hijri-criteria";
 import {HIJRI_TABLE, HIJRI_TABLE_FIRST_YEAR, HIJRI_TABLE_YEARS} from "@/lib/hijri-table";

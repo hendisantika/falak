@@ -3,6 +3,7 @@
  * ELPMPP02 (±1,2 MB): dimuat dinamis oleh kalender setelah tanggal tampil.
  */
 import {HisabAwalBulanService} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import {normalizeHijri} from "@/lib/hijri";
 import {enablePreciseHijri} from "@/lib/hijri-precise";

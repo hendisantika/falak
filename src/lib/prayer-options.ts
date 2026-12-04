@@ -3,6 +3,7 @@
  * Dipisah dari `prayer.ts` agar modal Pengaturan di app shell tidak memuat mesin perhitungan.
  */
 import {PrayerMethod} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 export type PrayerKey = "subuh" | "syuruk" | "duha" | "zuhur" | "asar" | "magrib" | "isya" | "nisfuLail";
 

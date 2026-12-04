@@ -7,6 +7,7 @@
  * yang hasilnya di-cache per bulan.
  */
 import {MathFunction, PrayerMethod, SalatStatus, SalatValue, WaktuSalat} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import {hijriFromJdn, jdnFromGregorian} from "@/lib/hijri";
 import {CUSTOM_METHOD, HIGH_LATITUDE_OPTIONS, PRAYER_KEYS, PRAYER_LABELS, PREDEFINED_METHODS} from "@/lib/prayer-options";

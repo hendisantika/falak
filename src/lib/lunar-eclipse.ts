@@ -3,6 +3,7 @@
  * Gerhana → Gerhana Bulan Global/Lokal di PERSIS Times. Semua waktu kontak dalam JD (UT).
  */
 import {LunarEclipseService} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalResult} from "@persislabs/persis-times";
 
 import moment from "@/lib/moment";

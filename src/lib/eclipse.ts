@@ -5,6 +5,7 @@
  * Gerhana diidentifikasi dengan bulan/tahun Hijriah seperti di PERSIS Times (mis. 2/1448 H).
  */
 import {JulianDay, SolarEclipseService} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {
   SolarBesselianResult,
   SolarEclipseGlobalResult,

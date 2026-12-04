@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import type {Option} from "@/components/ui";
 import {dms, hms, jdToDate, padMiddle, strToJD} from "@/lib/astro/time";
+import {DELTA_T_SOURCE} from "@/lib/delta-t";
 import {deltaT as realDeltaT, ephemeris} from "@/lib/ephemeris";
 import type {AltMethod, Body, EphemerisRow, TimeScale} from "@/lib/ephemeris";
 import {fileName, placeSlug} from "@/lib/export";
@@ -205,6 +206,7 @@ export function EphemerisView({body}: {body: Body}) {
       `Data         : ${config.title}`,
       `Lokasi       : ${lat}, ${lon} (${height} m)`,
       `Delta T      : ${result.deltaT.toFixed(2)} detik${scale === "TD" ? " (tabel dihitung per waktu TD, seperti PERSIS Times)" : ""}`,
+      `Sumber ΔT    : ${DELTA_T_SOURCE}`,
       garis,
       line,
       garis,
@@ -229,6 +231,7 @@ export function EphemerisView({body}: {body: Body}) {
         meta: [
           ["Lokasi", `${lat}, ${lon} (${height} m)`],
           ["Delta T (detik)", Number(result.deltaT.toFixed(2))],
+          ["Sumber ΔT", DELTA_T_SOURCE],
           ["Skala waktu", scale],
         ],
         header: [`Waktu (${scale})`, ...cols.map((c) => c.label)],

@@ -4,6 +4,7 @@
  * jam UT & bujur pengamat, serta konversi koordinat horizon ↔ ekuator ↔ ekliptika untuk "bintang".
  */
 import {NutationAndObliquity, SunFunction} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import {deltaT, ephemeris} from "@/lib/ephemeris";
 

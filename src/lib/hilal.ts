@@ -8,6 +8,7 @@ import {
   MoonFunction,
   PetaVisibilitasService,
 } from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {HisabAwalBulanResult, PetaVisibilitasHilalResult} from "@persislabs/persis-times";
 import {hijriDayMs, tzHours} from "@/lib/tz";
 

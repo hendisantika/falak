@@ -7,6 +7,7 @@
  * - Semua tanggal sipil dinyatakan sebagai JDN (bilangan bulat, hari berawal tengah malam).
  */
 import {JulianDay} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import {HIJRI_CRITERIA, hijriFromJdn, jdnFromGregorian, monthInfo} from "@/lib/hijri";
 import type {HijriCriteria, HijriDate} from "@/lib/hijri";

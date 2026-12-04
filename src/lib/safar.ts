@@ -3,6 +3,7 @@
  * dari `@persislabs/persis-times` antara Rumahku dan Lokasi 2, dibandingkan dengan jarak minimal safar.
  */
 import {parseKoordinat, vincentyDistance} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {VincentyResult} from "@persislabs/persis-times";
 
 export type {VincentyResult};

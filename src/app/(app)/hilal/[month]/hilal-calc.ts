@@ -1,4 +1,5 @@
 import {NutationCalculator} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 import {dms, jdToDate} from "@/lib/astro/time";
 import type {ExportTable} from "@/lib/export";

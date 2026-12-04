@@ -4,6 +4,7 @@
  * Semua posisi dari `computeKurvaVisib` (@persislabs/persis-times); PERSIS Times memakai elevasi 0.
  */
 import {batasZonaOdeh, computeKurvaVisib, dazPadaTinggi, kKurvaKriteria, KURVA_DEFAULT, memenuhiMabims364G, refsFor, toMari, zonaOdeh} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {KurvaKriteria, KurvaMeta, KurvaPoint, KurvaRefs} from "@persislabs/persis-times";
 
 export type {KurvaKriteria, KurvaMeta, KurvaPoint, KurvaRefs};

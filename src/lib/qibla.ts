@@ -3,6 +3,7 @@
  * dari `QiblaService` @persislabs/persis-times — sama dengan menu Arah Kiblat PERSIS Times.
  */
 import {DynamicalTime, JulianDay, MoonFunction, QiblaService, SunFunction} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {QiblaEventResult} from "@persislabs/persis-times";
 
 export type {QiblaEventResult};

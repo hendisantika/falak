@@ -3,6 +3,7 @@
  * sejak ghurub untuk koefisien ekstingsi k = 0,2 / 0,4 / 0,6 (`hitungKastner`, @persislabs/persis-times).
  */
 import {hitungKastner, KASTNER_AMBANG_DM, KastnerMode, KastnerObserver, KastnerOptics} from "@persislabs/persis-times";
+import "@/lib/delta-t";
 import type {KastnerResult} from "@persislabs/persis-times";
 
 export type {KastnerResult};

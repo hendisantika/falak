@@ -13,6 +13,7 @@ import {
   MoonLongitude,
   SunFunction,
 } from "@persislabs/persis-times";
+import "@/lib/delta-t";
 
 export type Body = "sun" | "moon";
 export type TimeScale = "TD" | "UT";
