@@ -145,9 +145,11 @@ export function HomeView() {
                 {t.isNext && (
                   <>
                     <KhatamStar className="size-3" />
-                    <span className="sr-only">(waktu shalat berikutnya)</span>
+                    {/* Syuruq bukan waktu shalat, melainkan batas akhir waktu Subuh. */}
+                    <span className="sr-only">{t.key === "syuruk" ? "(berikutnya: akhir waktu Subuh)" : "(waktu shalat berikutnya)"}</span>
                   </>
                 )}
+                {t.key === "syuruk" && <span className="text-[0.65rem] opacity-80">· akhir Subuh</span>}
               </div>
               <div className="text-2xl font-semibold tabular-nums">{t.time}</div>
             </li>
