@@ -21,6 +21,14 @@ export const PRAYER_LABELS: Record<PrayerKey, string> = {
   nisfuLail: "Akhir Isya",
 };
 
+/** Definisi singkat untuk tooltip header kolom. */
+export const PRAYER_HINTS: Partial<Record<PrayerKey, string>> = {
+  syuruk: "Matahari terbit: batas akhir waktu Subuh, bukan waktu shalat.",
+  duha: "Awal waktu Duha.",
+  nisfuLail:
+    "Akhir waktu Isya = pertengahan malam antara Magrib dan Subuh (Nisful Lail). Sebagian ulama memakai tengah malam antara ghurub dan terbit, atau sepertiga malam.",
+};
+
 /** Waktu yang punya ihtiyath sendiri (Duha memakai ihtiyath Syuruq, Akhir Isya memakai Magrib). */
 export type IhtiyathKey = "subuh" | "syuruk" | "zuhur" | "asar" | "magrib" | "isya";
 

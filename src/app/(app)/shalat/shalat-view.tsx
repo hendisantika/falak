@@ -15,7 +15,7 @@ import {criteriaLabel, HIJRI_MONTHS, hijriFromJdn, jdnFromGregorian, jdnToUtcMs,
 import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
 import type {PrayerTimeRow} from "@/lib/prayer";
-import {HIGH_LATITUDE_OPTIONS, methodName, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
+import {HIGH_LATITUDE_OPTIONS, methodName, PRAYER_HINTS, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 import {tzMinutes} from "@/lib/tz";
@@ -187,7 +187,13 @@ export function ShalatView() {
                 <Table.Column>{hijriMode ? "Masehi" : "Hijriah"}</Table.Column>
                 {PRAYER_KEYS.map((k) => (
                   <Table.Column key={k} className="text-center">
-                    {PRAYER_LABELS[k]}
+                    {PRAYER_HINTS[k] ? (
+                      <span className="cursor-help underline decoration-dotted underline-offset-4" title={PRAYER_HINTS[k]}>
+                        {PRAYER_LABELS[k]}
+                      </span>
+                    ) : (
+                      PRAYER_LABELS[k]
+                    )}
                   </Table.Column>
                 ))}
               </Table.Header>
@@ -216,6 +222,12 @@ export function ShalatView() {
             </Table.Content>
           </Table.ScrollContainer>
         </Table>
+        <p className="mt-3 text-xs text-muted">
+          Akhir Isya = pertengahan malam antara Magrib dan Subuh (Nisful Lail).{" "}
+          {prayer.elevationCorrection
+            ? `Syuruq & Magrib memakai koreksi ketinggian tempat ${location.height || 0} m.`
+            : "Koreksi ketinggian tempat untuk Syuruq & Magrib tidak dipakai (seperti PERSIS Times); di dataran tinggi, mis. 700 m, Syuruq ±3 menit lebih awal dan Magrib ±3 menit lebih lambat. Bisa diaktifkan di Pengaturan → Waktu Shalat."}
+        </p>
         {rows.some((r) => r.times.some((t) => t.substitute)) && (
           <p className="mt-3 text-xs text-muted">
             <span className="italic text-zamrud">Angka bertanda *</span> adalah waktu pengganti lintang tinggi:{" "}
