@@ -7,7 +7,7 @@ import {Suspense} from "react";
 import type {ReactNode} from "react";
 
 import {AppVersion} from "@/components/app-version";
-import {CopyrightYear} from "@/components/copyright-year";
+import {Copyright} from "@/components/copyright";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {useMe} from "@/lib/use-me";
 
@@ -109,12 +109,7 @@ export function PublicShell({children}: {children: ReactNode}) {
       <footer className="mx-auto w-full max-w-6xl px-4 pb-6 pt-10 text-xs text-muted md:px-6">
         <OrnamentRule className="mb-4" />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span>
-            <CopyrightYear /> Falak · Dewan Hisab &amp; Rukyat (DHR){" "}
-            <a className="underline" href="https://persis.or.id">
-              Pimpinan Pusat PERSIS
-            </a>
-          </span>
+          <Copyright />
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link className="underline" href="/privasi">
               Kebijakan Privasi &amp; Syarat Layanan

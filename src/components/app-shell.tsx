@@ -11,7 +11,7 @@ import {AdzanPlayer} from "@/components/adzan-player";
 import {AuthMenu} from "@/components/auth-menu";
 import {MENU_ICONS} from "@/components/menu-icons";
 import {AppVersion} from "@/components/app-version";
-import {CopyrightYear} from "@/components/copyright-year";
+import {Copyright} from "@/components/copyright";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {SettingsPanel} from "@/components/settings/settings-forms";
 import {featureOf} from "@/lib/features";
@@ -201,10 +201,7 @@ export function AppShell({children}: {children: ReactNode}) {
 
         <footer className="px-4 pb-4 text-xs text-muted md:px-6">
           <OrnamentRule className="mb-3" />
-          <CopyrightYear /> Falak · Dewan Hisab &amp; Rukyat (DHR){" "}
-          <a className="underline" href="https://persis.or.id">
-            Pimpinan Pusat PERSIS
-          </a>{" "}
+          <Copyright />{" "}
           ·{" "}
           <Link className="underline" href="/privasi">
             Privasi &amp; Syarat
