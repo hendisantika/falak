@@ -37,10 +37,12 @@ export function padMiddle(str, length, ch = ' ') {
  */
 function hmsFormat(value, format, fixed = 2, compact = false) {
     const neg = value < 0;
-    value = abs(value);
-    const d = floor(value);
-    let m = floor((value - d) * 60);
-    const s = ((value - d - m / 60) * 3600).toFixed(fixed);
+    // Bulatkan total detik lebih dulu agar 59.6″ menjadi menit berikutnya, bukan "60″".
+    const unit = 10 ** fixed;
+    const total = Math.round(abs(value) * 3600 * unit);
+    const d = floor(total / (3600 * unit));
+    const m = floor((total - d * 3600 * unit) / (60 * unit));
+    const s = ((total - (d * 3600 + m * 60) * unit) / unit).toFixed(fixed);
     const s2 = parseFloat(s) < 10 ? '0' + s : s;
 
     let result;
