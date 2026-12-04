@@ -18,6 +18,8 @@ describe("hisab", () => {
     expect(q.spherical!.azimuth).toBeCloseTo(295.1435139, 5);
     expect(q.vincenty!.azimuth).toBeCloseTo(295.0165778, 5);
     expect(q.vincenty!.distanceKm).toBeCloseTo(7918.973, 2);
+    // FB-05: jarak spherical dengan jari-jari rata-rata 6371 km (laporan QA: 7.916,84 km).
+    expect(q.spherical!.distanceKm).toBeCloseTo(7916.84, 0);
   });
 
   test("jarak safar Jakarta → Bandung", () => {

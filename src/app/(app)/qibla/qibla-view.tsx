@@ -253,6 +253,7 @@ export function QiblaView() {
                       <Table.Cell className="text-right tabular-nums">{dms(d.azimuth, 2)}</Table.Cell>
                       <Table.Cell className="text-right tabular-nums">
                         {d.distanceKm.toLocaleString("id-ID", {maximumFractionDigits: 3})} km
+                        {d.method === "vincenty" && <span className="block text-xs font-normal text-muted">jarak acuan</span>}
                       </Table.Cell>
                     </Table.Row>
                   ))}
@@ -267,7 +268,11 @@ export function QiblaView() {
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-muted">Ka&apos;bah: 21° 25′ 21,02″ LU, 39° 49′ 34,27″ BT.</p>
+          <p className="mt-3 text-xs text-muted">
+            Jarak acuan adalah Vincenty (geodesik WGS84). Jarak Spherical memakai jari-jari rata-rata 6.371 km; PERSIS Times
+            memakai jari-jari ekuator 6.378,137 km sehingga angkanya ±0,1% lebih panjang.
+          </p>
+          <p className="mt-1 text-xs text-muted">Ka&apos;bah: 21° 25′ 21,02″ LU, 39° 49′ 34,27″ BT.</p>
         </Panel>
       </div>
 

@@ -11,7 +11,7 @@ export type {QiblaEventResult};
 export type QiblaMethod = "spherical" | "ellipsoid" | "vincenty";
 
 export const QIBLA_METHODS: {id: QiblaMethod; label: string; description: string}[] = [
-  {id: "spherical", label: "Spherical", description: "Trigonometri bola (bumi bulat sempurna)"},
+  {id: "spherical", label: "Spherical", description: "Trigonometri bola (bumi bulat sempurna, jarak dengan jari-jari rata-rata 6.371 km)"},
   {id: "ellipsoid", label: "Ellipsoid", description: "Koreksi lintang geodetik ke geosentrik (WGS84)"},
   {id: "vincenty", label: "Vincenty", description: "Geodesik pada ellipsoid WGS84 (paling teliti)"},
 ];
@@ -25,6 +25,14 @@ const dynTime = new DynamicalTime();
 const sun = new SunFunction();
 const moon = new MoonFunction();
 
+/** Jari-jari ekuator WGS84 yang dipakai QiblaService untuk jarak spherical (km). */
+const LIBRARY_SPHERE_RADIUS_KM = 6378.137;
+/**
+ * Jari-jari rata-rata Bumi (km). Bola dengan jari-jari ekuator memberi jarak ±0,1% terlalu panjang
+ * (Jakarta: 7.925,7 vs Vincenty 7.919,0 km); jari-jari rata-rata lebih dekat ke geodesik (7.916,8 km).
+ */
+export const MEAN_EARTH_RADIUS_KM = 6371;
+
 type LatLon = {lat: number; lon: number};
 type Ymd = {y: number; m: number; d: number};
 
@@ -34,7 +42,7 @@ export type QiblaDirection = {method: QiblaMethod; azimuth: number; distanceKm: 
 export function qiblaDirections(loc: LatLon, date: Ymd, tzHours: number): QiblaDirection[] {
   const r = service.getQibla({tglM: date.d, blnM: date.m, thnM: date.y, gLon: loc.lon, gLat: loc.lat, tmZn: tzHours});
   return [
-    {method: "spherical", azimuth: r.arahSpherical, distanceKm: r.jarakSphericalKm},
+    {method: "spherical", azimuth: r.arahSpherical, distanceKm: (r.jarakSphericalKm / LIBRARY_SPHERE_RADIUS_KM) * MEAN_EARTH_RADIUS_KM},
     {method: "ellipsoid", azimuth: r.arahEllipsoid, distanceKm: r.jarakEllipsoidKm},
     {method: "vincenty", azimuth: r.arahVincenty, distanceKm: r.jarakVincentyKm},
   ];
