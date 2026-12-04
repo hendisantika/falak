@@ -37,6 +37,12 @@ export function eclipseKind(jenis: string | null | undefined): EclipseKind {
   return "total";
 }
 
+/** Label durasi fase sentral: totalitas (total), fase cincin (cincin), fase sentral (hibrida). */
+export function centralDurationLabel(jenis: string | null | undefined): string {
+  const kind = eclipseKind(jenis);
+  return kind === "annular" ? "Durasi Fase Cincin" : kind === "hybrid" ? "Durasi Fase Sentral" : "Durasi Totalitas";
+}
+
 export const KIND_LABELS: Record<EclipseKind, string> = {
   total: "Total",
   annular: "Cincin (Annular)",

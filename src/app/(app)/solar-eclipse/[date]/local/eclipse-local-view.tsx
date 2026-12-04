@@ -3,7 +3,7 @@
 import {useMemo, useState} from "react";
 
 import {Panel} from "@/components/ui";
-import {isLocalVisible, localEclipse} from "@/lib/eclipse";
+import {centralDurationLabel, isLocalVisible, localEclipse} from "@/lib/eclipse";
 import {useSettings} from "@/lib/settings";
 
 import {formatDuration, formatJd} from "../../eclipse-shared";
@@ -73,7 +73,7 @@ function LocalInfo({year, month}: EclipseContext) {
             ["Magnitudo", fixed(r.magnitude, 4)],
             ["Obskurasi", r.obscuration != null ? `${r.obscuration.toFixed(2)}%` : "-"],
             ["Durasi Gerhana", formatDuration(r.durasiGerhana)],
-            ["Durasi Totalitas", formatDuration(r.durasiTotalitas)],
+            [centralDurationLabel(r.jenis), formatDuration(r.durasiTotalitas)],
           ]}
         />
       </Panel>

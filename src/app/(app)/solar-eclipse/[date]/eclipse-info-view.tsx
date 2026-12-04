@@ -3,6 +3,7 @@
 import {useMemo, useState} from "react";
 
 import {DownloadButtons, Panel} from "@/components/ui";
+import {centralDurationLabel} from "@/lib/eclipse";
 import type {SolarEclipseGlobalResult} from "@/lib/eclipse";
 import {fileName} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
@@ -155,7 +156,7 @@ function GlobalInfo({global: r, date, id}: EclipseContext) {
       `Data        : Gerhana Matahari Global (PERSIS Times)`,
       `Gerhana     : ${r.jenis} ${date} (${id.replace(/(\d+)-(\d+)/, "$2/$1")} H)`,
       `Magnitudo   : ${fixed(r.magnitude, 4)}`,
-      `Totalitas   : ${formatDuration(r.durasiTotalitas)}`,
+      `${centralDurationLabel(r.jenis).replace("Durasi ", "").padEnd(12)}: ${formatDuration(r.durasiTotalitas)}`,
       `Lebar jalur : ${r.lebar && r.lebar > 0 ? `${r.lebar.toFixed(1)} km` : "-"}`,
       "",
       `${"Kontak".padEnd(34)}${"UT".padEnd(40)}${"TD".padEnd(40)}${"Longitude".padStart(12)}${"Latitude".padStart(12)}`,
@@ -195,7 +196,7 @@ function GlobalInfo({global: r, date, id}: EclipseContext) {
           ["Gerhana", `${r.jenis} ${date}`],
           ["Bulan Hijriah", id.replace(/(\d+)-(\d+)/, "$2/$1 H")],
           ["Magnitudo", num(r.magnitude, 4)],
-          ["Durasi Totalitas", formatDuration(r.durasiTotalitas)],
+          [centralDurationLabel(r.jenis), formatDuration(r.durasiTotalitas)],
           ["Lebar Jalur (km)", r.lebar && r.lebar > 0 ? num(r.lebar, 1) : "-"],
         ],
       },
@@ -264,7 +265,7 @@ function GlobalInfo({global: r, date, id}: EclipseContext) {
             rows={[
               ["Jenis", r.jenis ?? "-"],
               ["Magnitudo", fixed(r.magnitude, 4)],
-              ["Durasi Totalitas", formatDuration(r.durasiTotalitas)],
+              [centralDurationLabel(r.jenis), formatDuration(r.durasiTotalitas)],
               ["Lebar Jalur", r.lebar && r.lebar > 0 ? `${r.lebar.toFixed(1)} km` : "-"],
             ]}
           />

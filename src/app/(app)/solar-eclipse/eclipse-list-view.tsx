@@ -78,7 +78,7 @@ export function EclipseListView() {
                 <Table.Column>Jenis</Table.Column>
                 <Table.Column>Puncak (UT)</Table.Column>
                 <Table.Column className="text-right">Magnitudo</Table.Column>
-                <Table.Column className="text-right">Durasi Totalitas</Table.Column>
+                <Table.Column className="text-right">Durasi Fase Sentral</Table.Column>
                 <Table.Column className="text-right">Lebar Jalur</Table.Column>
                 <Table.Column>Di lokasi Anda</Table.Column>
               </Table.Header>
