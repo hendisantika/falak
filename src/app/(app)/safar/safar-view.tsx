@@ -8,7 +8,7 @@ import {SafarMap} from "@/app/(app)/safar/safar-map";
 import {PlaceSearch} from "@/components/settings/settings-forms";
 import {DownloadButtons, NumberField, PageHeader, Panel, TextInput} from "@/components/ui";
 import {fileName, placeSlug} from "@/lib/export";
-import {DEFAULT_MIN_SAFAR_KM, formatCoordinate, formatKm, parseCoordinate, safarDistance} from "@/lib/safar";
+import {DEFAULT_MIN_SAFAR_KM, formatCoordinate, formatKm, parseCoordinate, SAFAR_PRESETS, safarDistance} from "@/lib/safar";
 import type {SafarPoint} from "@/lib/safar";
 import {useSettings} from "@/lib/settings";
 
@@ -224,7 +224,22 @@ export function SafarView() {
             )}
             {!r && <p className="mt-1 text-sm text-muted">{home && dest ? "Jarak tidak dapat dihitung (titik hampir antipodal)." : "Pilih kedua lokasi."}</p>}
           </div>
-          <NumberField className="w-40" label="Minimal safar (km)" value={min} onChange={(v) => setMin(Math.max(0, v))} />
+          <div className="grid gap-2">
+            <NumberField className="w-40" label="Minimal safar (km)" value={min} onChange={(v) => setMin(Math.max(0, v))} />
+            <div aria-label="Preset jarak minimal safar" className="flex flex-wrap gap-1.5" role="group">
+              {SAFAR_PRESETS.map((p) => (
+                <Button
+                  key={p.km}
+                  aria-pressed={min === p.km}
+                  size="sm"
+                  variant={min === p.km ? "primary" : "secondary"}
+                  onPress={() => setMin(p.km)}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+          </div>
         </div>
         {r && (
           <div className="mt-4">
@@ -240,7 +255,8 @@ export function SafarView() {
         <p className="mt-3 text-xs text-muted">
           Jarak geodesik (garis lurus di permukaan elipsoid WGS84) dengan rumus Vincenty dari @persislabs/persis-times — sama
           dengan Jarak Safar di PERSIS Times. Jarak tempuh di jalan biasanya lebih jauh. Minimal safar bawaan 5 km mengikuti
-          PERSIS Times dan dapat diubah.
+          PERSIS Times dan dapat diubah (isi sendiri untuk nilai kustom).{" "}
+          {SAFAR_PRESETS.map((p) => `${p.label}: ${p.source}`).join(" ")}
         </p>
       </Panel>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">

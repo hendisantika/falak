@@ -13,6 +13,16 @@ export type SafarPoint = {name: string; lat: number; lon: number};
 /** Minimal safar bawaan PERSIS Times (km). */
 export const DEFAULT_MIN_SAFAR_KM = 5;
 
+/** Preset jarak minimal safar beserta rujukannya (perbedaan mazhab yang sah). */
+export const SAFAR_PRESETS: {km: number; label: string; source: string}[] = [
+  {km: 5, label: "PERSIS · 5 km", source: "Bawaan PERSIS Times."},
+  {
+    km: 81,
+    label: "Jumhur · 4 burud ≈ 81 km",
+    source: "Jumhur fuqaha (Malikiyah, Syafi'iyah, Hanabilah): 4 burud = 16 farsakh = 48 mil Hasyimi, ±81–89 km tergantung konversi mil.",
+  },
+];
+
 /**
  * Baca koordinat dari teks: desimal (`-6.971087, 107.517437`) atau DMS (`6° 58′ 15.87″ LS | 107° 31′ 2.77″ BT`).
  * Tanda kutip lengkung (’ ”) — format tampilan PERSIS Times — dinormalkan dulu karena `parseKoordinat`
