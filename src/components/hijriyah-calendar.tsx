@@ -23,14 +23,11 @@ const DAYS: [string, string][] = [
   ["S", "SABTU"],
 ];
 
-const PASARAN = ["PON", "WAGE", "KLIWON", "LEGI", "PAHING"];
-
 type Cell = {
   d: number;
   isToday: boolean;
   dArab: string;
   mDay: number;
-  pekan: string;
   isActive: boolean;
   /** Tanggal penting (hari raya / puasa sunah / haram puasa) pada tanggal ini. */
   mark?: {title: string; kind: ImportantKind};
@@ -95,7 +92,6 @@ export function useHijriMonth(
           isToday: jdn === todayValue,
           dArab: toArab(dd),
           mDay: new Date(jdnToUtcMs(jdn)).getUTCDate(),
-          pekan: PASARAN[(jdn + 3) % 5],
           isActive: d >= 1 && d <= info.count,
           mark: d >= 1 && d <= info.count ? marks.get(d) : undefined,
         });
@@ -260,7 +256,6 @@ export function HijriyahCalendar({
                 >
                   <div className={"text-[0.7rem] leading-none " + (c === 0 ? "text-red-600/80" : "text-muted")}>{cell.mDay}</div>
                   <div className={"font-arabic text-2xl leading-tight " + (c === 0 ? "text-red-600" : "text-malam")}>{cell.dArab}</div>
-                  <div className="text-[0.55rem] leading-none text-muted">{cell.pekan}</div>
                 </td>
               ))}
             </tr>

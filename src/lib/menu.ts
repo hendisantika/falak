@@ -15,7 +15,7 @@ export const MENU: MenuItem[] = [
   {label: "Hilal", href: "/hilal", description: "Data hilal awal bulan, peta & kurva visibilitas, serta kurva Kastner.", icon: "hilal"},
   {label: "Gerhana Matahari", href: "/solar-eclipse", description: "Daftar gerhana Matahari, jalur gerhana, dan waktu kontak di lokasi.", icon: "eclipse"},
   {label: "Gerhana Bulan", href: "/lunar-eclipse", description: "Daftar gerhana Bulan dan waktu kontak di lokasi Anda.", icon: "lunar"},
-  {label: "Almanak", href: "/calendar", description: "Kalender Hijriah setahun dengan pasaran dan tanggal penting, plus hisab hilal tiap awal bulan: per lokasi, per provinsi, se-Indonesia, peta dan kurva visibilitas.", icon: "calendar"},
+  {label: "Almanak", href: "/calendar", description: "Kalender Hijriah setahun dengan tanggal penting, plus hisab hilal tiap awal bulan: per lokasi, per provinsi, se-Indonesia, peta dan kurva visibilitas.", icon: "calendar"},
   {label: "Perbandingan Kriteria", href: "/compare", description: "Awal bulan menurut MABIMS, KHGT/Turki, Wujudul Hilal, dan Ummul Qura.", icon: "compare"},
   {label: "Konversi Tanggal", href: "/convert", description: "Konversi tanggal Masehi ↔ Hijriah.", icon: "convert"},
   {label: "Julian Day", href: "/julian-day", description: "Konversi tanggal & jam ke Julian Day dan sebaliknya.", icon: "julian"},
