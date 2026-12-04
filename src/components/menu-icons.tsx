@@ -43,6 +43,16 @@ function LunarEclipseIcon(props: {className?: string}) {
   );
 }
 
+function GregorianIcon(props: {className?: string}) {
+  return (
+    <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 16 16" width="16" {...props}>
+      <rect height="11.5" rx="1.75" width="12.5" x="1.75" y="2.75" />
+      <path d="M1.75 6.25h12.5M5 1.5v2.5M11 1.5v2.5" strokeLinecap="round" />
+      <path d="M4.5 9h1.5M7.25 9h1.5M10 9h1.5M4.5 11.5h1.5M7.25 11.5h1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export const MENU_ICONS: Record<MenuItem["icon"] | "home" | "stats", (p: {className?: string}) => ReactNode> = {
   home: House,
   stats: ChartColumn,
@@ -54,6 +64,7 @@ export const MENU_ICONS: Record<MenuItem["icon"] | "home" | "stats", (p: {classN
   eclipse: Circle,
   lunar: LunarEclipseIcon,
   calendar: Calendar,
+  gregorian: GregorianIcon,
   compare: ScalesBalanced,
   convert: ArrowRightArrowLeft,
   julian: Hashtag,

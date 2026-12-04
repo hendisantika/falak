@@ -3,7 +3,7 @@ export type MenuItem = {
   href: string;
   /** Ringkasan singkat untuk landing page. */
   description: string;
-  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "compare" | "convert" | "julian" | "safar" | "sphere" | "calculator" | "ephemeris";
+  icon: "mosque" | "qibla" | "sun" | "moon" | "hilal" | "eclipse" | "lunar" | "calendar" | "gregorian" | "compare" | "convert" | "julian" | "safar" | "sphere" | "calculator" | "ephemeris";
 };
 
 export const MENU: MenuItem[] = [
@@ -16,6 +16,7 @@ export const MENU: MenuItem[] = [
   {label: "Gerhana Matahari", href: "/solar-eclipse", description: "Daftar gerhana Matahari, jalur gerhana, dan waktu kontak di lokasi.", icon: "eclipse"},
   {label: "Gerhana Bulan", href: "/lunar-eclipse", description: "Daftar gerhana Bulan dan waktu kontak di lokasi Anda.", icon: "lunar"},
   {label: "Almanak", href: "/calendar", description: "Kalender Hijriah setahun dengan tanggal penting, plus hisab hilal tiap awal bulan: per lokasi, per provinsi, se-Indonesia, peta dan kurva visibilitas.", icon: "calendar"},
+  {label: "Kalender Masehi", href: "/masehi", description: "Kalender Masehi setahun dengan tanggal Hijriah serta hari libur nasional dan cuti bersama sesuai SKB 3 Menteri.", icon: "gregorian"},
   {label: "Perbandingan Kriteria", href: "/compare", description: "Awal bulan menurut MABIMS, KHGT/Turki, Wujudul Hilal, dan Ummul Qura.", icon: "compare"},
   {label: "Konversi Tanggal", href: "/convert", description: "Konversi tanggal Masehi ↔ Hijriah.", icon: "convert"},
   {label: "Julian Day", href: "/julian-day", description: "Konversi tanggal & jam ke Julian Day dan sebaliknya.", icon: "julian"},
