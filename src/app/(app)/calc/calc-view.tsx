@@ -1,379 +1,988 @@
 "use client";
 
-import {Copy, CopyCheck, FileArrowDown} from "@gravity-ui/icons";
-import {useMemo, useRef, useState} from "react";
+import {Copy, CopyCheck, FileArrowDown, Palette} from "@gravity-ui/icons";
+import {useCallback, useEffect, useRef, useState} from "react";
+import type {ReactNode} from "react";
 
 import {PageHeader, Panel} from "@/components/ui";
-import {evaluate, formatNumber, toDms} from "@/lib/sci-calc";
-import type {AngleMode} from "@/lib/sci-calc";
+import {emptyVars, evaluate, formatEng, formatValue, MathError, shownText, toDms, toFraction} from "@/lib/sci-calc";
+import type {AngleMode, DisplayFormat, Shown, VarName, Vars} from "@/lib/sci-calc";
 
-type Key = {
-  label: string;
-  /** Teks yang disisipkan; kosong untuk aksi khusus. */
-  insert?: string;
-  action?: "clear" | "back" | "equals" | "ans";
-  kind?: "fn" | "num" | "op" | "eq" | "danger";
-  title?: string;
+import {CONSTANTS, THEMES} from "./calc-data";
+import type {ThemeKey} from "./calc-data";
+
+/* ───────────── Model ───────────── */
+
+/** Satu token input: `v` dihitung mesin, `d` teks tampilan (bila beda). DEL menghapus satu token utuh. */
+type Tok = {v: string; d?: string};
+
+type Cmd =
+  | "shift"
+  | "alpha"
+  | "mode"
+  | "clr"
+  | "const"
+  | "drg"
+  | "sd"
+  | "eng"
+  | "engl"
+  | "hyp"
+  | "rcl"
+  | "sto"
+  | "dms"
+  | "mplus"
+  | "mminus"
+  | "del"
+  | "ac"
+  | "eq";
+
+/** Aksi tombol: sisipkan token atau perintah. */
+type Act = {label: ReactNode; ins?: Tok; cmd?: Cmd; title?: string};
+
+type KeyDef = {
+  main: Act;
+  shift?: Act;
+  alpha?: VarName;
+  kind?: "fn" | "num" | "op" | "del" | "shift" | "alpha";
 };
 
-const KEYS: Key[] = [
-  {label: "sin", insert: "sin(", kind: "fn"},
-  {label: "cos", insert: "cos(", kind: "fn"},
-  {label: "tan", insert: "tan(", kind: "fn"},
-  {label: "(", insert: "(", kind: "fn"},
-  {label: ")", insert: ")", kind: "fn"},
+const t = (v: string, d?: string): Tok => (d ? {v, d} : {v});
+const ins = (v: string, label: ReactNode = v, d?: string, title?: string): Act => ({label, ins: t(v, d), title});
+const cmd = (c: Cmd, label: ReactNode, title?: string): Act => ({label, cmd: c, title});
 
-  {label: "sin⁻¹", insert: "asin(", kind: "fn", title: "arcsin"},
-  {label: "cos⁻¹", insert: "acos(", kind: "fn", title: "arccos"},
-  {label: "tan⁻¹", insert: "atan(", kind: "fn", title: "arctan"},
-  {label: "xʸ", insert: "^", kind: "fn", title: "pangkat"},
-  {label: "√", insert: "√(", kind: "fn", title: "akar kuadrat"},
+const TRIG = {sin: "sin", cos: "cos", tan: "tan"} as const;
 
-  {label: "log", insert: "log(", kind: "fn", title: "logaritma basis 10"},
-  {label: "ln", insert: "ln(", kind: "fn", title: "logaritma natural"},
-  {label: "x²", insert: "^2", kind: "fn"},
-  {label: "n!", insert: "!", kind: "fn", title: "faktorial"},
-  {label: "°", insert: "°", kind: "fn", title: "tandai sudut dalam derajat"},
-
-  {label: "π", insert: "π", kind: "fn"},
-  {label: "e", insert: "e", kind: "fn", title: "bilangan Euler"},
-  {label: "1/x", insert: "^-1", kind: "fn", title: "kebalikan"},
-  {label: "|x|", insert: "abs(", kind: "fn", title: "nilai mutlak"},
-  {label: "AC", action: "clear", kind: "danger", title: "hapus semua (Esc)"},
-
-  {label: "7", insert: "7", kind: "num"},
-  {label: "8", insert: "8", kind: "num"},
-  {label: "9", insert: "9", kind: "num"},
-  {label: "÷", insert: "÷", kind: "op"},
-  {label: "⌫", action: "back", kind: "op", title: "hapus satu karakter"},
-
-  {label: "4", insert: "4", kind: "num"},
-  {label: "5", insert: "5", kind: "num"},
-  {label: "6", insert: "6", kind: "num"},
-  {label: "×", insert: "×", kind: "op"},
-  {label: "Ans", action: "ans", kind: "op", title: "hasil terakhir"},
-
-  {label: "1", insert: "1", kind: "num"},
-  {label: "2", insert: "2", kind: "num"},
-  {label: "3", insert: "3", kind: "num"},
-  {label: "−", insert: "−", kind: "op"},
-  {label: "%", insert: "%", kind: "op", title: "persen"},
-
-  {label: "0", insert: "0", kind: "num"},
-  {label: ".", insert: ".", kind: "num"},
-  {label: "EXP", insert: "e", kind: "op", title: "×10ⁿ, mis. 1.5e8"},
-  {label: "+", insert: "+", kind: "op"},
-  {label: "=", action: "equals", kind: "eq", title: "hitung (Enter)"},
+/** Tombol fungsi (bagian atas, 6 kolom; dua baris pertama 4 kolom + tombol arah). */
+const TOP_LEFT: KeyDef[] = [
+  {main: cmd("shift", "SHIFT"), kind: "shift"},
+  {main: cmd("alpha", "ALPHA"), kind: "alpha"},
+  {main: cmd("drg", "DRG", "Penanda satuan sudut ° r g"), shift: ins("atan2(", "atan2", undefined, "atan2(y; x)")},
+  {main: ins("Abs(", "Abs", undefined, "Nilai mutlak"), shift: ins("Frac(", "Frac", undefined, "Bagian pecahan")},
+  {main: cmd("mode", "MODE", "Satuan sudut & format tampilan"), shift: cmd("clr", "CLR", "Hapus memori/riwayat")},
+  {main: cmd("const", "CONST", "Konstanta fisika & astronomi")},
+  {main: ins("⁻¹", "x⁻¹", undefined, "Kebalikan"), shift: ins("!", "x!", undefined, "Faktorial")},
+  {main: ins("Int(", "Int", undefined, "Bagian bulat"), shift: ins("Intg(", "Intg", undefined, "Bulat ke bawah")},
 ];
 
-const KEY_CLASS: Record<NonNullable<Key["kind"]>, string> = {
-  fn: "bg-default/60 text-foreground hover:bg-default text-sm",
-  num: "bg-surface text-foreground ring-1 ring-separator hover:bg-default/50 text-lg font-medium",
-  op: "bg-zamrud/10 text-zamrud hover:bg-zamrud/20 text-lg font-medium",
-  eq: "bg-zamrud text-white hover:bg-zamrud/90 text-lg font-semibold",
-  danger: "bg-red-500/10 text-red-600 hover:bg-red-500/20 text-sm font-semibold",
-};
+const TOP: KeyDef[] = [
+  {main: cmd("sd", "S⇔D", "Hasil: desimal ⇔ pecahan")},
+  {main: ins("√(", "√"), shift: ins("∛(", "∛")},
+  {main: ins("²", "x²"), shift: ins("³", "x³")},
+  {main: ins("^", "^", undefined, "Pangkat"), shift: ins("ˣ√(", "ˣ√", undefined, "Akar pangkat n: ˣ√(n; x)")},
+  {main: ins("log(", "log"), shift: ins("10^", "10ˣ")},
+  {main: ins("ln(", "ln"), shift: ins("e^", "eˣ")},
 
-const CLIP_BTN = "inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-white/85 hover:bg-white/20";
+  {main: ins("-", "(−)", "−", "Tanda negatif"), shift: ins("Round(", "Rnd", undefined, "Round(x; n)"), alpha: "A"},
+  {main: cmd("eng", "ENG", "Notasi teknik"), shift: cmd("engl", "←ENG")},
+  {main: cmd("hyp", "hyp", "Hiperbolik"), shift: ins("∫(", "∫dx", undefined, "∫(f(X); a; b)"), alpha: "C"},
+  ...(Object.keys(TRIG) as (keyof typeof TRIG)[]).map(
+    (f, i): KeyDef => ({
+      main: ins(`${f}(`, f),
+      shift: ins(`a${f}(`, `${f}⁻¹`, `${f}⁻¹(`),
+      alpha: (["D", "E", "F"] as const)[i],
+    }),
+  ),
 
-type HistoryItem = {expr: string; result: number; mode: AngleMode};
+  {main: cmd("rcl", "RCL", "Panggil variabel"), shift: cmd("sto", "STO", "Simpan ke variabel")},
+  {main: cmd("dms", "° ′ ″", "Derajat-menit-detik"), shift: ins("Σ(", "Σ", undefined, "Σ(f(X); a; b)"), alpha: "B"},
+  {main: ins("("), shift: ins("d/dx(", "d/dx", undefined, "d/dx(f(X); x)"), alpha: "X"},
+  {main: ins(")"), shift: ins(";", ";", undefined, "Pemisah argumen"), alpha: "Y"},
+  {main: ins("π"), shift: ins("e", "e", undefined, "Bilangan Euler")},
+  {main: cmd("mplus", "M+", "Tambah ke memori M"), shift: cmd("mminus", "M−", "Kurangi dari memori M"), alpha: "M"},
+];
 
-/** Teks hasil untuk clipboard: minus ASCII agar bisa ditempel ke aplikasi lain. */
-const plain = (t: string) => t.replace(/−/g, "-");
+const n = (d: string, shift?: Act): KeyDef => ({main: ins(d), shift, kind: "num"});
+
+const BOTTOM: KeyDef[] = [
+  n("7"),
+  n("8"),
+  n("9"),
+  {main: cmd("del", "DEL", "Hapus (Backspace)"), kind: "del"},
+  {main: cmd("ac", "AC", "Hapus semua (Esc)"), kind: "del"},
+  n("4"),
+  n("5"),
+  n("6"),
+  {main: ins("×"), shift: ins("ℭ", "nCr", "C", "Kombinasi, mis. 5C2"), kind: "op"},
+  {main: ins("÷"), shift: ins("℘", "nPr", "P", "Permutasi, mis. 5P2"), kind: "op"},
+  n("1"),
+  n("2"),
+  n("3"),
+  {main: ins("+"), shift: ins("Pol(", "Pol", undefined, "Pol(x; y) → r, X=r, Y=θ"), kind: "op"},
+  {main: ins("−"), shift: ins("Rec(", "Rec", undefined, "Rec(r; θ) → x, X=x, Y=y"), kind: "op"},
+  n("0", ins("Ran#", "Ran#", undefined, "Bilangan acak 0–0,999")),
+  n("."),
+  {main: ins("ᴇ", "×10ˣ", undefined, "Eksponen, mis. 1.5ᴇ8"), shift: ins("mod(", "mod", undefined, "mod(a; b)"), kind: "op"},
+  {main: ins("Ans"), shift: ins("%"), kind: "op"},
+  {main: cmd("eq", "="), kind: "op"},
+];
+
+/** Token yang meneruskan hasil sebelumnya (Casio: tekan + setelah = → Ans+). */
+const CHAINS = new Set(["+", "−", "×", "÷", "^", "²", "³", "⁻¹", "!", "%", "ℭ", "℘"]);
+
+const ANGLE_LABEL: Record<AngleMode, string> = {deg: "DEG", rad: "RAD", gra: "GRA"};
+
+type View = "dec" | "dms" | "frac" | "eng";
+type Result = {value: number} | {error: string; kind: "Syntax" | "Math"};
+type HistoryItem = {toks: Tok[]; value: number; mode: AngleMode};
+
+type Saved = {mode: AngleMode; fmt: DisplayFormat; theme: ThemeKey; vars: Vars; ans: number; history: HistoryItem[]};
+
+const STORE = "falak.calc";
+
+function load(): Saved {
+  const base: Saved = {mode: "deg", fmt: {kind: "norm1", digits: 0}, theme: "abu", vars: emptyVars(), ans: 0, history: []};
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<Saved>;
+    return {...base, ...s, vars: {...base.vars, ...s.vars}};
+  } catch {
+    return base;
+  }
+}
+
+const exprText = (toks: Tok[]) => toks.map((x) => x.v).join("");
+const shownExpr = (toks: Tok[]) => toks.map((x) => x.d ?? x.v).join("");
+/** Teks polos untuk clipboard: minus ASCII agar bisa ditempel ke aplikasi lain. */
+const plain = (s: string) => s.replace(/−/g, "-");
 
 /** Bersihkan teks tempelan: koma desimal (1,5) → titik, buang spasi di ujung & baris baru. */
 function cleanPaste(text: string): string {
-  let t = text.trim().replace(/\s*\n\s*/g, " ");
-  if (t.includes(",") && !t.includes(".") && !/[a-z(]/i.test(t)) {
-    t = t.replace(/,/g, ".");
+  let s = text.trim().replace(/\s*\n\s*/g, " ");
+  if (s.includes(",") && !s.includes(".") && !/[a-z(]/i.test(s)) {
+    s = s.replace(/,/g, ".");
   }
-  return t;
+  return s;
 }
 
-function tryEval(expr: string, mode: AngleMode, ans: number): {value?: number; error?: string} {
-  if (!expr.trim()) {
-    return {};
+/** Ubah teks bebas (ketikan/tempelan) menjadi token per karakter. */
+const charToks = (s: string): Tok[] => [...s].map((c) => t(c === "*" ? "×" : c === "/" ? "÷" : c === "-" ? "−" : c));
+
+/** Hasil siap tampil di layar sesuai pilihan tampilan. */
+function display(value: number, view: View, fmt: DisplayFormat, engShift: number): {shown: Shown | null; text: string} {
+  if (view === "dms" && Number.isFinite(value)) {
+    const s = toDms(value);
+    return {shown: null, text: s};
   }
-  try {
-    return {value: evaluate(expr, mode, ans)};
-  } catch (e) {
-    return {error: (e as Error).message};
+  if (view === "frac") {
+    const f = toFraction(value);
+    if (f) {
+      return {shown: null, text: `${f[0] < 0 ? "−" : ""}${Math.abs(f[0])}⁄${f[1]}`};
+    }
   }
+  const shown = view === "eng" ? formatEng(value, engShift) : formatValue(value, fmt);
+  return {shown, text: shownText(shown)};
 }
+
+/* ───────────── Komponen ───────────── */
 
 export function CalcView() {
-  const [expr, setExpr] = useState("");
-  const [mode, setMode] = useState<AngleMode>("deg");
-  const [ans, setAns] = useState(0);
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [shown, setShown] = useState<{value?: number; error?: string}>({});
-  const input = useRef<HTMLInputElement>(null);
+  const [saved, setSaved] = useState<Saved>(load);
+  const {mode, fmt, theme, vars, ans, history} = saved;
+  const patch = useCallback((p: Partial<Saved>) => setSaved((s) => ({...s, ...p})), []);
+  useEffect(() => {
+    localStorage.setItem(STORE, JSON.stringify(saved));
+  }, [saved]);
+
+  const [toks, setToks] = useState<Tok[]>([]);
+  const [cursor, setCursor] = useState(0);
+  const [result, setResult] = useState<Result | null>(null);
+  const [view, setView] = useState<View>("dec");
+  const [engShift, setEngShift] = useState(0);
+  const [shift, setShift] = useState(false);
+  const [alpha, setAlpha] = useState(false);
+  const [hyp, setHyp] = useState(false);
+  const [pending, setPending] = useState<"sto" | "rcl" | null>(null);
+  const [sheet, setSheet] = useState<null | "mode" | "const" | "drg" | "clr" | "theme">(null);
+  const [histIdx, setHistIdx] = useState(-1);
   const [copied, setCopied] = useState<string | null>(null);
-  const [clipMsg, setClipMsg] = useState("");
+  const [msg, setMsg] = useState("");
+  const lcd = useRef<HTMLDivElement>(null);
+
+  /** Hasil baru dihitung: tombol berikutnya memulai ekspresi baru. */
+  const done = result !== null;
+
+  function evalToks(list: Tok[], v: Vars = vars): Result {
+    const nextVars = {...v};
+    try {
+      const value = evaluate(exprText(list), {mode, ans, vars: nextVars});
+      if (JSON.stringify(nextVars) !== JSON.stringify(v)) {
+        patch({vars: nextVars});
+      }
+      return {value};
+    } catch (e) {
+      return {error: (e as Error).message, kind: e instanceof MathError ? "Math" : "Syntax"};
+    }
+  }
+
+  function finish(list: Tok[], r: Result, extra: Partial<Saved> = {}) {
+    setToks(list);
+    setCursor(list.length);
+    setResult(r);
+    setView("dec");
+    setEngShift(0);
+    setHistIdx(-1);
+    if ("value" in r) {
+      patch({ans: r.value, history: [{toks: list, value: r.value, mode}, ...history].slice(0, 50), ...extra});
+    }
+  }
+
+  function insert(list: Tok[]) {
+    if (done) {
+      const chain = "value" in result! && CHAINS.has(list[0]?.v);
+      const next = chain ? [t("Ans"), ...list] : list;
+      setToks(next);
+      setCursor(next.length);
+      setResult(null);
+      return;
+    }
+    setToks([...toks.slice(0, cursor), ...list, ...toks.slice(cursor)]);
+    setCursor(cursor + list.length);
+  }
+
+  /** Tombol ° ′ ″: menandai derajat → menit → detik pada angka yang sedang diketik. */
+  function dmsMark(): Tok {
+    for (let i = cursor - 1; i >= 0; i--) {
+      const v = toks[i].v;
+      if (v === "°") {
+        return t("′");
+      }
+      if (v === "′") {
+        return t("″");
+      }
+      if (!/^[\d.]$/.test(v)) {
+        break;
+      }
+    }
+    return t("°");
+  }
+
+  /** Nilai untuk STO / M+: hasil terakhir, atau hitung ekspresi yang sedang diketik. */
+  function currentValue(): {value: number; list: Tok[]} | null {
+    if (done) {
+      return "value" in result! ? {value: result.value, list: toks} : null;
+    }
+    if (toks.length === 0) {
+      return {value: ans, list: [t("Ans")]};
+    }
+    const r = evalToks(toks);
+    if ("value" in r) {
+      return {value: r.value, list: toks};
+    }
+    setResult(r);
+    return null;
+  }
+
+  function pickVar(name: VarName) {
+    if (pending === "sto") {
+      const cur = currentValue();
+      if (cur) {
+        const nextVars = {...vars, [name]: cur.value};
+        patch({vars: nextVars});
+        finish(cur.list, {value: cur.value});
+        setMsg(`${name} = ${shownText(formatValue(cur.value, fmt))}`);
+      }
+    } else if (pending === "rcl") {
+      finish([t(name)], {value: vars[name]});
+    } else {
+      insert([t(name)]);
+    }
+    setPending(null);
+  }
+
+  function run(c: Cmd) {
+    switch (c) {
+      case "shift":
+        setShift((s) => !s);
+        setAlpha(false);
+        return;
+      case "alpha":
+        setAlpha((a) => !a);
+        setShift(false);
+        return;
+      case "hyp":
+        setHyp((h) => !h);
+        return;
+      case "mode":
+      case "clr":
+      case "const":
+      case "drg":
+        setSheet(c);
+        return;
+      case "rcl":
+      case "sto":
+        setPending((p) => (p === c ? null : c));
+        setMsg(c === "sto" ? "STO: pilih variabel A–F, X, Y, M (ALPHA tidak perlu)" : "RCL: pilih variabel");
+        return;
+      case "sd":
+        if (done && "value" in result!) {
+          setView((v) => (v === "frac" ? "dec" : "frac"));
+        }
+        return;
+      case "eng":
+      case "engl":
+        if (done && "value" in result!) {
+          setEngShift((s) => (view === "eng" ? s + (c === "eng" ? -1 : 1) : c === "eng" ? 0 : 1));
+          setView("eng");
+        }
+        return;
+      case "dms":
+        if (done && "value" in result!) {
+          setView((v) => (v === "dms" ? "dec" : "dms"));
+        } else {
+          insert([dmsMark()]);
+        }
+        return;
+      case "mplus":
+      case "mminus": {
+        const cur = currentValue();
+        if (cur) {
+          const m = vars.M + (c === "mplus" ? cur.value : -cur.value);
+          finish(cur.list, {value: cur.value}, {vars: {...vars, M: m}});
+          setMsg(`M = ${shownText(formatValue(m, fmt))}`);
+        }
+        return;
+      }
+      case "del":
+        if (done) {
+          setResult(null);
+          return;
+        }
+        if (cursor > 0) {
+          setToks([...toks.slice(0, cursor - 1), ...toks.slice(cursor)]);
+          setCursor(cursor - 1);
+        }
+        return;
+      case "ac":
+        setToks([]);
+        setCursor(0);
+        setResult(null);
+        setHistIdx(-1);
+        setMsg("");
+        return;
+      case "eq":
+        if (toks.length === 0) {
+          return;
+        }
+        {
+          const r = evalToks(toks);
+          if ("value" in r) {
+            finish(toks, r);
+          } else {
+            setResult(r);
+          }
+        }
+        return;
+    }
+  }
+
+  function press(k: KeyDef) {
+    setMsg("");
+    // ALPHA atau STO/RCL menunggu: tombol dengan huruf memakai variabelnya.
+    if ((alpha || pending) && k.alpha) {
+      setAlpha(false);
+      setShift(false);
+      pickVar(k.alpha);
+      return;
+    }
+    if (pending && !k.alpha) {
+      setPending(null);
+    }
+    const act = shift && k.shift ? k.shift : k.main;
+    if (act.cmd !== "shift") {
+      setShift(false);
+    }
+    if (act.cmd !== "alpha") {
+      setAlpha(false);
+    }
+    if (act.cmd) {
+      run(act.cmd);
+      return;
+    }
+    let tok = act.ins!;
+    // hyp + sin → sinh, hyp + SHIFT sin → sinh⁻¹.
+    const trig = /^(a?)(sin|cos|tan)\($/.exec(tok.v);
+    if (hyp && trig) {
+      tok = trig[1] ? t(`a${trig[2]}h(`, `${trig[2]}h⁻¹(`) : t(`${trig[2]}h(`);
+      setHyp(false);
+    }
+    insert([tok]);
+  }
+
+  function moveCursor(dir: -1 | 1) {
+    if (done) {
+      setResult(null);
+      setCursor(dir < 0 ? toks.length : 0);
+      return;
+    }
+    setCursor((c) => Math.max(0, Math.min(toks.length, c + dir)));
+  }
+
+  function recall(dir: -1 | 1) {
+    const i = Math.max(-1, Math.min(history.length - 1, histIdx + (dir < 0 ? 1 : -1)));
+    setHistIdx(i);
+    if (i < 0) {
+      run("ac");
+      return;
+    }
+    const h = history[i];
+    setToks(h.toks);
+    setCursor(h.toks.length);
+    setResult({value: h.value});
+    setView("dec");
+  }
+
+  const pasteText = (raw: string) => {
+    const s = cleanPaste(raw);
+    if (s) {
+      setMsg("");
+      if (done) {
+        const list = charToks(s);
+        setToks(list);
+        setCursor(list.length);
+        setResult(null);
+      } else {
+        insert(charToks(s));
+      }
+    }
+  };
+
+  async function paste() {
+    try {
+      pasteText(await navigator.clipboard.readText());
+    } catch {
+      setMsg("Peramban menolak akses clipboard; tekan Ctrl+V.");
+    }
+  }
 
   async function copy(text: string, id: string) {
     try {
       await navigator.clipboard.writeText(plain(text));
       setCopied(id);
-      setClipMsg("");
+      setMsg("");
       setTimeout(() => setCopied((c) => (c === id ? null : c)), 1500);
     } catch {
-      setClipMsg("Gagal menyalin; seleksi hasil lalu tekan Ctrl+C.");
+      setMsg("Gagal menyalin; seleksi hasil lalu tekan Ctrl+C.");
     }
   }
 
-  /** Tempelan menggantikan hasil yang baru dihitung, selain itu disisipkan di posisi kursor. */
-  function pasteText(raw: string) {
-    const text = cleanPaste(raw);
-    if (!text) {
-      return;
-    }
-    if (shown.value !== undefined) {
-      setExpr(text);
-      setShown({});
-      focusAt(text.length);
-    } else {
-      insert(text);
-    }
-  }
-
-  async function paste() {
-    try {
-      pasteText(await navigator.clipboard.readText());
-      setClipMsg("");
-    } catch {
-      setClipMsg("Peramban menolak akses clipboard; klik kolom ekspresi lalu tekan Ctrl+V.");
-      focusAt(expr.length);
-    }
-  }
-
-  const preview = useMemo(() => tryEval(expr, mode, ans), [expr, mode, ans]);
-  const result = shown.value !== undefined || shown.error ? shown : preview;
-
-  function focusAt(pos: number) {
-    requestAnimationFrame(() => {
-      input.current?.focus();
-      input.current?.setSelectionRange(pos, pos);
-    });
-  }
-
-  function insert(text: string) {
-    const el = input.current;
-    const start = el?.selectionStart ?? expr.length;
-    const end = el?.selectionEnd ?? expr.length;
-    setExpr(expr.slice(0, start) + text + expr.slice(end));
-    setShown({});
-    focusAt(start + text.length);
-  }
-
-  function backspace() {
-    const el = input.current;
-    const start = el?.selectionStart ?? expr.length;
-    const end = el?.selectionEnd ?? expr.length;
-    if (start !== end) {
-      setExpr(expr.slice(0, start) + expr.slice(end));
-      focusAt(start);
-    } else if (start > 0) {
-      setExpr(expr.slice(0, start - 1) + expr.slice(start));
-      focusAt(start - 1);
-    }
-    setShown({});
-  }
-
-  function equals() {
-    const r = tryEval(expr, mode, ans);
-    setShown(r);
-    if (r.value !== undefined) {
-      setAns(r.value);
-      setHistory((h) => [{expr, result: r.value!, mode}, ...h].slice(0, 30));
-      setExpr(formatNumber(r.value).replace("−", "-"));
-      focusAt(formatNumber(r.value).length);
-    }
-  }
-
-  function press(k: Key) {
-    switch (k.action) {
-      case "clear":
-        setExpr("");
-        setShown({});
-        focusAt(0);
+  // Keyboard fisik & tempel (Ctrl+V) saat fokus tidak di kolom isian lain.
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  const pasteRef = useRef<(e: ClipboardEvent) => void>(() => {});
+  useEffect(() => {
+    keyRef.current = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) {
         return;
-      case "back":
-        backspace();
+      }
+      if (sheet) {
+        if (e.key === "Escape") {
+          setSheet(null);
+        }
         return;
-      case "equals":
-        equals();
-        return;
-      case "ans":
-        insert("Ans");
-        return;
-      default:
-        insert(k.insert!);
-    }
-  }
+      }
+      const k = e.key;
+      const map: Record<string, () => void> = {
+        Enter: () => run("eq"),
+        "=": () => run("eq"),
+        Backspace: () => run("del"),
+        Delete: () => run("del"),
+        Escape: () => run("ac"),
+        ArrowLeft: () => moveCursor(-1),
+        ArrowRight: () => moveCursor(1),
+        ArrowUp: () => recall(-1),
+        ArrowDown: () => recall(1),
+      };
+      if (map[k]) {
+        e.preventDefault();
+        map[k]();
+      } else if (k.length === 1 && /[0-9.,+\-*/^()!%;a-zA-Z#°′″]/.test(k)) {
+        e.preventDefault();
+        setMsg("");
+        insert(charToks(k === "," ? "." : k));
+      }
+    };
+    pasteRef.current = (e) => {
+      e.preventDefault();
+      pasteText(e.clipboardData?.getData("text") ?? "");
+    };
+  });
+  useEffect(() => {
+    const busy = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+    };
+    const onKey = (e: KeyboardEvent) => !busy() && keyRef.current(e);
+    const onPaste = (e: ClipboardEvent) => !busy() && pasteRef.current(e);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("paste", onPaste);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("paste", onPaste);
+    };
+  }, []);
 
-  const showDms = result.value !== undefined && Number.isFinite(result.value) && !Number.isInteger(result.value);
+  // Kursor selalu terlihat di baris ekspresi.
+  useEffect(() => {
+    lcd.current?.querySelector("[data-caret]")?.scrollIntoView({block: "nearest", inline: "nearest"});
+  }, [cursor, toks]);
+
+  const out = result && "value" in result ? display(result.value, view, fmt, engShift) : null;
+  const th = THEMES[theme];
+  const fmtLabel = fmt.kind === "norm1" ? "Norm1" : fmt.kind === "norm2" ? "Norm2" : `${fmt.kind === "fix" ? "Fix" : "Sci"}${fmt.digits}`;
 
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title="Kalkulator" />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <Panel>
-          <div className="grid gap-4">
-            {/* Layar */}
-            <div className="rounded-2xl bg-malam p-4 text-white">
-              <div className="mb-2 flex items-center justify-between text-xs">
-                <div aria-label="Satuan sudut" className="inline-flex rounded-full bg-white/10 p-0.5" role="radiogroup">
-                  {(["deg", "rad"] as const).map((m) => (
-                    <button
-                      key={m}
-                      aria-checked={mode === m}
-                      className={
-                        "rounded-full px-3 py-1 font-semibold uppercase tracking-wide transition-colors " +
-                        (mode === m ? "bg-kuningan text-malam" : "text-white/70 hover:text-white")
-                      }
-                      role="radio"
-                      type="button"
-                      onClick={() => {
-                        setMode(m);
-                        setShown({});
-                      }}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
-                <span className="text-white/50">Ans = {formatNumber(ans)}</span>
-              </div>
-              <input
-                ref={input}
-                aria-label="Ekspresi"
-                autoComplete="off"
-                className="w-full bg-transparent text-right font-mono text-xl text-white/85 outline-none placeholder:text-white/30"
-                inputMode="none"
-                placeholder="0"
-                spellCheck={false}
-                value={expr}
-                onChange={(e) => {
-                  setExpr(e.target.value);
-                  setShown({});
-                }}
-                onPaste={(e) => {
-                  e.preventDefault();
-                  pasteText(e.clipboardData.getData("text"));
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === "=") {
-                    e.preventDefault();
-                    equals();
-                  } else if (e.key === "Escape") {
-                    setExpr("");
-                    setShown({});
-                  }
-                }}
-              />
-              <output
-                aria-live="polite"
-                className={
-                  "mt-1 block min-h-10 select-all truncate text-right font-mono tabular-nums " +
-                  (result.error ? "text-sm text-red-300" : "text-3xl font-semibold")
-                }
-              >
-                {result.error ?? (result.value !== undefined ? formatNumber(result.value) : "")}
-              </output>
-              {showDms && <p className="select-all text-right font-mono text-sm text-kuningan-muda">{toDms(result.value!)}</p>}
-              <div className="mt-3 flex flex-wrap justify-end gap-1.5 text-xs">
-                <button className={CLIP_BTN} title="Tempel angka/ekspresi dari clipboard" type="button" onClick={paste}>
-                  <FileArrowDown className="size-3.5" />
-                  Tempel
-                </button>
-                {result.value !== undefined && (
-                  <button className={CLIP_BTN} title="Salin hasil" type="button" onClick={() => copy(formatNumber(result.value!), "result")}>
-                    {copied === "result" ? <CopyCheck className="size-3.5" /> : <Copy className="size-3.5" />}
-                    {copied === "result" ? "Tersalin" : "Salin hasil"}
-                  </button>
-                )}
-                {showDms && (
-                  <button className={CLIP_BTN} title="Salin hasil derajat-menit-detik" type="button" onClick={() => copy(toDms(result.value!), "dms")}>
-                    {copied === "dms" ? <CopyCheck className="size-3.5" /> : <Copy className="size-3.5" />}
-                    {copied === "dms" ? "Tersalin" : "Salin DMS"}
-                  </button>
-                )}
-              </div>
-              {clipMsg && <p className="mt-1 text-right text-xs text-red-300">{clipMsg}</p>}
-            </div>
-
-            {/* Tombol */}
-            <div className="grid grid-cols-5 gap-2">
-              {KEYS.map((k) => (
-                <button
-                  key={k.label}
-                  aria-label={k.title ?? k.label}
-                  className={"h-12 rounded-xl transition-colors active:scale-[0.97] " + KEY_CLASS[k.kind ?? "fn"]}
-                  title={k.title}
-                  type="button"
-                  onClick={() => press(k)}
-                >
-                  {k.label}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-muted">
-              Bisa diketik langsung dengan keyboard: Enter untuk menghitung, Esc untuk menghapus. Contoh:{" "}
-              <code>sin(23.44)·cos 30</code>, <code>2^10</code>, <code>√(2)</code>, <code>5!</code>. Mode DEG/RAD berlaku untuk
-              trigonometri; tanda <code>°</code> selalu berarti derajat. Hasil desimal juga ditampilkan dalam derajat-menit-detik. Tombol Salin/Tempel (atau Ctrl+C/Ctrl+V) untuk memindahkan
-              angka dari dan ke aplikasi lain.
-            </p>
-          </div>
-        </Panel>
-
-        <Panel
-          title="Riwayat"
-          tools={
-            history.length > 0 && (
-              <button className="text-xs text-muted underline" type="button" onClick={() => setHistory([])}>
-                Hapus
-              </button>
-            )
-          }
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:justify-center">
+        <div
+          className="relative mx-auto w-full max-w-[26rem] overflow-hidden rounded-[1.75rem] p-3 shadow-xl ring-1 ring-black/20"
+          style={{background: th.body}}
         >
-          {history.length === 0 ? (
-            <p className="text-sm text-muted">Belum ada perhitungan.</p>
-          ) : (
-            <ul className="grid gap-1">
-              {history.map((h, i) => (
-                <li key={i} className="group relative">
-                  <button
-                    aria-label={`Salin hasil ${formatNumber(h.result)}`}
-                    className="absolute top-1.5 left-1 rounded-md p-1 text-muted opacity-60 hover:bg-default hover:opacity-100 group-hover:opacity-100"
-                    title="Salin hasil"
-                    type="button"
-                    onClick={() => copy(formatNumber(h.result), `h${i}`)}
-                  >
-                    {copied === `h${i}` ? <CopyCheck className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
-                  </button>
-                  <button
-                    className="w-full rounded-lg py-1.5 pr-2 pl-8 text-right hover:bg-default/50"
-                    title="Pakai lagi ekspresi ini"
-                    type="button"
-                    onClick={() => {
-                      setExpr(h.expr);
-                      setMode(h.mode);
-                      setShown({});
-                      focusAt(h.expr.length);
-                    }}
-                  >
-                    <span className="block truncate font-mono text-xs text-muted">
-                      {h.expr} <span className="uppercase">({h.mode})</span>
-                    </span>
-                    <span className="block font-mono font-semibold tabular-nums">= {formatNumber(h.result)}</span>
-                  </button>
-                </li>
+          {/* Layar LCD */}
+          <div className="overflow-hidden rounded-xl ring-4 ring-black/40">
+            <div ref={lcd} className="bg-gradient-to-br from-[#e6efe0] to-[#f3f6ee] px-3 pt-1.5 pb-2 text-[#1d2a1d]">
+              <div className="flex h-4 items-center gap-2 text-[10px] font-semibold tracking-wide">
+                {shift && <span className="rounded bg-amber-500 px-1 text-white">S</span>}
+                {alpha && <span className="rounded bg-rose-500 px-1 text-white">A</span>}
+                {hyp && <span>hyp</span>}
+                {pending && <span>{pending.toUpperCase()}</span>}
+                {vars.M !== 0 && <span>M</span>}
+                <span className="ml-auto">{ANGLE_LABEL[mode]}</span>
+                <span>{fmtLabel}</span>
+              </div>
+              <div
+                aria-label="Ekspresi"
+                className="mt-2 flex h-8 items-center overflow-x-auto font-mono text-xl whitespace-pre [scrollbar-width:none]"
+                role="textbox"
+              >
+                {toks.slice(0, cursor).map((x, i) => (
+                  <span key={i}>{x.d ?? x.v}</span>
+                ))}
+                {!done && <span data-caret className="mx-px inline-block h-6 w-0.5 shrink-0 animate-pulse bg-[#1d2a1d]" />}
+                {toks.slice(cursor).map((x, i) => (
+                  <span key={cursor + i}>{x.d ?? x.v}</span>
+                ))}
+              </div>
+              <output aria-live="polite" className="mt-1 flex min-h-12 items-end justify-end text-right tabular-nums">
+                {result && "error" in result ? (
+                  <span className="grid">
+                    <span className="text-2xl font-semibold">{result.kind} ERROR</span>
+                    <span className="text-xs text-[#4b5a4b]">{result.error}</span>
+                  </span>
+                ) : out ? (
+                  <span className="truncate text-4xl font-light select-all">
+                    {out.shown ? (
+                      <>
+                        {out.shown.mantissa.replace(/^-/, "−")}
+                        {out.shown.exp !== null && (
+                          <>
+                            <span className="text-2xl">×10</span>
+                            <sup className="text-lg">{String(out.shown.exp).replace("-", "−")}</sup>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      out.text
+                    )}
+                  </span>
+                ) : (
+                  !done && toks.length === 0 && <span className="text-4xl font-light">0</span>
+                )}
+              </output>
+            </div>
+            <div className="flex items-center gap-1 bg-[#1d232b] px-3 py-1 text-white/80">
+              <span className="text-xs font-semibold">
+                FALAK <span className="text-kuningan">Calc</span>
+              </span>
+              {msg && <span className="ml-2 truncate text-[10px] text-amber-300">{msg}</span>}
+              <span className="ml-auto" />
+              <IconBtn label="Tempel dari clipboard" onClick={paste}>
+                <FileArrowDown className="size-4" />
+              </IconBtn>
+              <IconBtn label="Salin hasil" disabled={!out} onClick={() => out && copy(out.text, "result")}>
+                {copied === "result" ? <CopyCheck className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
+              </IconBtn>
+              <IconBtn label="Tema warna" onClick={() => setSheet("theme")}>
+                <Palette className="size-4" />
+              </IconBtn>
+            </div>
+          </div>
+
+          {/* Tombol */}
+          <div className="mt-3 grid grid-cols-6 gap-x-1.5 gap-y-1">
+            <div className="col-span-4 grid grid-cols-4 gap-x-1.5 gap-y-1">
+              {TOP_LEFT.map((k, i) => (
+                <CalcKey key={i} k={k} theme={theme} onPress={press} />
               ))}
-            </ul>
+            </div>
+            <DPad onPress={(d) => (d === "l" ? moveCursor(-1) : d === "r" ? moveCursor(1) : d === "u" ? recall(-1) : d === "d" ? recall(1) : run("eq"))} />
+            {TOP.map((k, i) => (
+              <CalcKey key={i} k={k} theme={theme} onPress={press} />
+            ))}
+          </div>
+          <div className="mt-2 grid grid-cols-5 gap-x-2 gap-y-1">
+            {BOTTOM.map((k, i) => (
+              <CalcKey key={i} big k={k} theme={theme} onPress={press} />
+            ))}
+          </div>
+
+          {sheet && (
+            <Sheet onClose={() => setSheet(null)}>
+              {sheet === "mode" && (
+                <ModeSheet
+                  fmt={fmt}
+                  mode={mode}
+                  onFmt={(f) => {
+                    patch({fmt: f});
+                    setView("dec");
+                  }}
+                  onMode={(m) => patch({mode: m})}
+                />
+              )}
+              {sheet === "drg" && (
+                <SheetList
+                  items={[
+                    ["°", "Derajat", "30° = 30 derajat di mode apa pun"],
+                    ["ʳ", "Radian", "(π÷2)ʳ = 90°"],
+                    ["ᵍ", "Gradian", "100ᵍ = 90°"],
+                  ]}
+                  title="Penanda satuan sudut"
+                  onPick={(v) => {
+                    insert([t(v)]);
+                    setSheet(null);
+                  }}
+                />
+              )}
+              {sheet === "const" && (
+                <SheetList
+                  items={CONSTANTS.map((c) => [c.sym, c.name, `${c.value}${c.unit ? " " + c.unit : ""}`])}
+                  title="Konstanta"
+                  onPick={(_, i) => {
+                    const c = CONSTANTS[i];
+                    insert([t(`(${c.value})`, c.sym)]);
+                    setSheet(null);
+                  }}
+                />
+              )}
+              {sheet === "clr" && (
+                <SheetList
+                  items={[
+                    ["Memori", "Variabel A–F, X, Y, M dan Ans jadi 0", ""],
+                    ["Riwayat", "Hapus riwayat perhitungan", ""],
+                    ["Semua", "Memori, riwayat, dan MODE kembali ke awal", ""],
+                  ]}
+                  title="CLR: hapus"
+                  onPick={(_, i) => {
+                    if (i === 0) {
+                      patch({vars: emptyVars(), ans: 0});
+                    } else if (i === 1) {
+                      patch({history: []});
+                    } else {
+                      patch({vars: emptyVars(), ans: 0, history: [], mode: "deg", fmt: {kind: "norm1", digits: 0}});
+                    }
+                    run("ac");
+                    setSheet(null);
+                    setMsg(["Memori dihapus", "Riwayat dihapus", "Semua direset"][i]);
+                  }}
+                />
+              )}
+              {sheet === "theme" && (
+                <div>
+                  <p className="mb-3 text-xs font-semibold text-amber-300">Tema warna</p>
+                  <div className="flex flex-wrap gap-3">
+                    {(Object.keys(THEMES) as ThemeKey[]).map((k) => (
+                      <button
+                        key={k}
+                        aria-pressed={theme === k}
+                        className="grid justify-items-center gap-1 text-[11px]"
+                        type="button"
+                        onClick={() => patch({theme: k})}
+                      >
+                        <span
+                          className={"size-9 rounded-full ring-2 " + (theme === k ? "ring-white" : "ring-transparent")}
+                          style={{background: THEMES[k].body}}
+                        />
+                        {THEMES[k].name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </Sheet>
           )}
-        </Panel>
+        </div>
+
+        <div className="grid gap-4">
+          <Panel
+            title="Riwayat"
+            tools={
+              history.length > 0 && (
+                <button className="text-xs text-muted underline" type="button" onClick={() => patch({history: []})}>
+                  Hapus
+                </button>
+              )
+            }
+          >
+            {history.length === 0 ? (
+              <p className="text-sm text-muted">Belum ada perhitungan.</p>
+            ) : (
+              <ul className="grid max-h-[28rem] gap-1 overflow-y-auto">
+                {history.map((h, i) => {
+                  const v = shownText(formatValue(h.value, fmt));
+                  return (
+                    <li key={i} className="group relative">
+                      <button
+                        aria-label={`Salin hasil ${v}`}
+                        className="absolute top-1.5 left-1 rounded-md p-1 text-muted opacity-60 hover:bg-default hover:opacity-100 group-hover:opacity-100"
+                        title="Salin hasil"
+                        type="button"
+                        onClick={() => copy(v, `h${i}`)}
+                      >
+                        {copied === `h${i}` ? <CopyCheck className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+                      </button>
+                      <button
+                        className="w-full rounded-lg py-1.5 pr-2 pl-8 text-right hover:bg-default/50"
+                        title="Pakai lagi ekspresi ini"
+                        type="button"
+                        onClick={() => {
+                          setToks(h.toks);
+                          setCursor(h.toks.length);
+                          setResult(null);
+                          patch({mode: h.mode});
+                        }}
+                      >
+                        <span className="block truncate font-mono text-xs text-muted">
+                          {shownExpr(h.toks)} <span>({ANGLE_LABEL[h.mode]})</span>
+                        </span>
+                        <span className="block font-mono font-semibold tabular-nums">= {v.replace(/^-/, "−")}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+          <Panel title="Petunjuk">
+            <ul className="grid list-disc gap-1.5 pl-4 text-xs text-muted">
+              <li>
+                <b className="text-amber-600">SHIFT</b> memakai fungsi berwarna kuning di atas tombol,{" "}
+                <b className="text-rose-600">ALPHA</b> mengetik variabel merah (A–F, X, Y, M).
+              </li>
+              <li>
+                <b>° ′ ″</b>: ketik 23 ° ′ ″ 26 ° ′ ″ untuk 23°26′. Setelah <b>=</b>, tombol ini mengubah hasil desimal ⇔
+                derajat-menit-detik. <b>S⇔D</b> mengubah ke pecahan, <b>ENG</b> ke notasi teknik.
+              </li>
+              <li>
+                <b>nCr</b>/<b>nPr</b> (SHIFT × / SHIFT ÷): 5 nCr 2 tampil <code>5C2</code> = 10.
+              </li>
+              <li>
+                <b>STO</b> (SHIFT RCL) lalu tombol variabel menyimpan hasil; <b>RCL</b> lalu variabel memanggilnya.{" "}
+                <b>M+</b>/<b>M−</b> menambah/mengurangi memori M.
+              </li>
+              <li>
+                Argumen dipisah <b>;</b> (SHIFT <b>)</b>): <code>Pol(3;4)</code>, <code>Rec(5;53)</code>,{" "}
+                <code>∫(X²;0;3)</code>, <code>d/dx(sin(X);30)</code>, <code>Σ(X;1;100)</code>, <code>ˣ√(3;8)</code>.
+              </li>
+              <li>
+                Keyboard: angka &amp; operator langsung, Enter = hitung, Backspace = DEL, Esc = AC, ←/→ geser kursor, ↑/↓
+                riwayat, Ctrl+V tempel. MODE: satuan sudut DEG/RAD/GRA dan format Norm/Fix/Sci.
+              </li>
+            </ul>
+          </Panel>
+        </div>
       </div>
+    </div>
+  );
+}
+
+/* ───────────── Bagian kecil ───────────── */
+
+function IconBtn({label, onClick, disabled, children}: {label: string; onClick: () => void; disabled?: boolean; children: ReactNode}) {
+  return (
+    <button
+      aria-label={label}
+      className="rounded-md p-1 hover:bg-white/10 disabled:opacity-30"
+      disabled={disabled}
+      title={label}
+      type="button"
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+const KIND_CLASS: Record<NonNullable<KeyDef["kind"]>, string> = {
+  fn: "text-white text-sm",
+  op: "text-white text-xl",
+  num: "bg-gradient-to-b from-[#c9ced6] to-[#9aa1ab] text-[#2b2f36] text-xl font-medium",
+  del: "bg-gradient-to-b from-[#f08a3c] to-[#d9601a] text-white text-base font-semibold",
+  shift: "bg-gradient-to-b from-[#f3c44d] to-[#d9a21c] text-[#3a2a00] text-sm font-semibold",
+  alpha: "bg-gradient-to-b from-[#ec7b95] to-[#cf4f6c] text-white text-sm font-semibold",
+};
+
+function CalcKey({k, big, theme, onPress}: {k: KeyDef; big?: boolean; theme: ThemeKey; onPress: (k: KeyDef) => void}) {
+  const kind = k.kind ?? "fn";
+  const dark = kind === "fn" || kind === "op";
+  const title = [k.main.title ?? (typeof k.main.label === "string" ? k.main.label : ""), k.shift && `SHIFT: ${typeof k.shift.label === "string" ? k.shift.label : ""}`, k.alpha && `ALPHA: ${k.alpha}`]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <div className="grid min-w-0">
+      <span className="flex h-3.5 items-end justify-center gap-1 text-[9px] leading-none font-semibold whitespace-nowrap">
+        {k.shift && <span className="text-amber-400">{k.shift.label}</span>}
+        {k.alpha && <span className="text-rose-400">{k.alpha}</span>}
+      </span>
+      <button
+        aria-label={title}
+        className={
+          "rounded-lg shadow-[0_2px_0_rgba(0,0,0,.45)] transition active:translate-y-px active:shadow-none " +
+          (big ? "h-11 " : "h-9 ") +
+          KIND_CLASS[kind]
+        }
+        style={dark ? {background: THEMES[theme].key} : undefined}
+        title={title}
+        type="button"
+        onClick={() => onPress(k)}
+      >
+        {k.main.label}
+      </button>
+    </div>
+  );
+}
+
+function DPad({onPress}: {onPress: (d: "l" | "r" | "u" | "d" | "ok") => void}) {
+  const arrow = "absolute grid size-8 place-items-center text-[#5b6170] hover:text-black";
+  return (
+    <div className="col-span-2 flex items-center justify-center">
+      <div className="relative size-[5.5rem] rounded-full bg-gradient-to-b from-[#e4e7ec] to-[#a9afb9] shadow-[0_2px_0_rgba(0,0,0,.45)]">
+        <button aria-label="Riwayat sebelumnya" className={arrow + " top-0 left-1/2 -translate-x-1/2"} type="button" onClick={() => onPress("u")}>
+          ▲
+        </button>
+        <button aria-label="Riwayat berikutnya" className={arrow + " bottom-0 left-1/2 -translate-x-1/2"} type="button" onClick={() => onPress("d")}>
+          ▼
+        </button>
+        <button aria-label="Kursor kiri" className={arrow + " top-1/2 left-0 -translate-y-1/2"} type="button" onClick={() => onPress("l")}>
+          ◀
+        </button>
+        <button aria-label="Kursor kanan" className={arrow + " top-1/2 right-0 -translate-y-1/2"} type="button" onClick={() => onPress("r")}>
+          ▶
+        </button>
+        <button
+          aria-label="Hitung"
+          className="absolute top-1/2 left-1/2 size-8 -translate-1/2 rounded-full bg-[#2f343d] shadow-inner"
+          type="button"
+          onClick={() => onPress("ok")}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Sheet({onClose, children}: {onClose: () => void; children: ReactNode}) {
+  return (
+    <div className="absolute inset-0 z-10 flex items-end bg-black/50" onClick={onClose}>
+      <div
+        className="max-h-[75%] w-full overflow-y-auto rounded-t-2xl bg-[#2b323c] p-4 text-white shadow-2xl"
+        role="dialog"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {children}
+        <button className="mt-4 w-full rounded-lg bg-white/10 py-2 text-sm hover:bg-white/20" type="button" onClick={onClose}>
+          Tutup
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SheetList({title, items, onPick}: {title: string; items: [string, string, string][]; onPick: (v: string, i: number) => void}) {
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold text-amber-300">{title}</p>
+      <ul className="grid gap-0.5">
+        {items.map(([v, name, note], i) => (
+          <li key={v + i}>
+            <button className="w-full rounded-lg px-2 py-1.5 text-left hover:bg-white/10" type="button" onClick={() => onPick(v, i)}>
+              <span className="text-sm">
+                <b className="font-mono">{v}</b> — {name}
+              </span>
+              {note && <span className="block font-mono text-xs text-white/60">{note}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Chip({on, onClick, children}: {on: boolean; onClick: () => void; children: ReactNode}) {
+  return (
+    <button
+      aria-pressed={on}
+      className={"rounded-lg px-3 py-1.5 text-sm ring-1 " + (on ? "bg-amber-400 font-semibold text-black ring-amber-400" : "ring-white/30 hover:bg-white/10")}
+      type="button"
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ModeSheet({
+  mode,
+  fmt,
+  onMode,
+  onFmt,
+}: {
+  mode: AngleMode;
+  fmt: DisplayFormat;
+  onMode: (m: AngleMode) => void;
+  onFmt: (f: DisplayFormat) => void;
+}) {
+  return (
+    <div className="grid gap-4">
+      <div>
+        <p className="mb-2 text-xs font-semibold text-amber-300">Satuan sudut</p>
+        <div className="flex flex-wrap gap-2">
+          {(["deg", "rad", "gra"] as const).map((m) => (
+            <Chip key={m} on={mode === m} onClick={() => onMode(m)}>
+              {{deg: "Degree", rad: "Radian", gra: "Gradian"}[m]}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-2 text-xs font-semibold text-amber-300">Format tampilan</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip on={fmt.kind === "norm1"} onClick={() => onFmt({kind: "norm1", digits: 0})}>
+            Norm 1
+          </Chip>
+          <Chip on={fmt.kind === "norm2"} onClick={() => onFmt({kind: "norm2", digits: 0})}>
+            Norm 2
+          </Chip>
+          <Chip on={fmt.kind === "fix"} onClick={() => onFmt({kind: "fix", digits: fmt.kind === "fix" ? fmt.digits : 4})}>
+            Fix
+          </Chip>
+          <Chip on={fmt.kind === "sci"} onClick={() => onFmt({kind: "sci", digits: fmt.kind === "sci" ? fmt.digits : 5})}>
+            Sci
+          </Chip>
+        </div>
+        <p className="mt-2 text-xs text-white/60">
+          Norm 1: notasi ilmiah bila |x| &lt; 0,01 · Norm 2: bila |x| &lt; 10⁻⁹ · Fix: jumlah desimal tetap · Sci: jumlah digit
+          signifikan.
+        </p>
+      </div>
+      {(fmt.kind === "fix" || fmt.kind === "sci") && (
+        <div>
+          <p className="mb-2 text-xs font-semibold text-amber-300">{fmt.kind === "fix" ? "Jumlah desimal" : "Digit signifikan"}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {(fmt.kind === "fix" ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map((d) => (
+              <Chip key={d} on={fmt.digits === d} onClick={() => onFmt({kind: fmt.kind, digits: d})}>
+                {d}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
