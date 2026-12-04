@@ -132,6 +132,12 @@ function readStorage<K extends SettingKey>(key: K): Settings[K] {
       if (key === "adzan") {
         return {...DEFAULT_ADZAN, ...stored, voices: {...DEFAULT_ADZAN.voices, ...stored.voices}} as Settings[K];
       }
+      if (key === "location") {
+        const loc = {...DEFAULT_SETTINGS.location, ...stored} as LocationSetting;
+        // Koordinat di luar rentang (mis. lat 95 dari versi tanpa validasi) → kembali ke lokasi bawaan.
+        const valid = Math.abs(loc.lat) <= 90 && Math.abs(loc.lon) <= 180 && Number.isFinite(loc.height);
+        return (valid ? loc : structuredClone(DEFAULT_SETTINGS.location)) as Settings[K];
+      }
       return {...(DEFAULT_SETTINGS[key] as object), ...stored} as Settings[K];
     }
   } catch {

@@ -1,7 +1,7 @@
 "use client";
 
 import {ArrowDownToLine, ChevronDown} from "@gravity-ui/icons";
-import {Button, Card, Checkbox, Input, Label, ListBox, Select, TextField} from "@heroui/react";
+import {Button, Card, Checkbox, FieldError, Input, Label, ListBox, Select, TextField} from "@heroui/react";
 import type {Key} from "@heroui/react";
 import Link from "next/link";
 import {useState} from "react";
@@ -211,12 +211,15 @@ export function NumberField({
   onChange,
   step = "any",
   className,
+  error,
 }: {
   label: string;
   value: number;
   onChange: (value: number) => void;
   step?: string;
   className?: string;
+  /** Pesan galat; field ditandai tidak valid bila diisi. */
+  error?: string;
 }) {
   // Simpan teks lokal supaya input sementara seperti "-" atau "1." tidak hilang.
   const [text, setText] = useState(String(value));
@@ -232,6 +235,7 @@ export function NumberField({
     <TextField
       className={className}
       fullWidth
+      isInvalid={Boolean(error)}
       type="number"
       value={text}
       onChange={(t) => {
@@ -245,6 +249,7 @@ export function NumberField({
     >
       <Label>{label}</Label>
       <Input step={step} />
+      {error && <FieldError>{error}</FieldError>}
     </TextField>
   );
 }

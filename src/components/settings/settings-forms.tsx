@@ -179,8 +179,27 @@ export function PlaceSearch({
   );
 }
 
+/** Nama lokasi saat koordinat diubah manual (bukan lagi kota hasil pencarian). */
+const CUSTOM_PLACE = {id: 0, name: "Koordinat kustom"};
+
+/** Galat rentang Latitude/Longitude/Ketinggian; objek kosong bila valid. */
+export function locationErrors(loc: LocationSetting): Partial<Record<"lat" | "lon" | "height", string>> {
+  const errors: Partial<Record<"lat" | "lon" | "height", string>> = {};
+  if (!Number.isFinite(loc.lat) || loc.lat < -90 || loc.lat > 90) {
+    errors.lat = "Latitude harus antara -90 dan 90.";
+  }
+  if (!Number.isFinite(loc.lon) || loc.lon < -180 || loc.lon > 180) {
+    errors.lon = "Longitude harus antara -180 dan 180.";
+  }
+  if (!Number.isFinite(loc.height) || loc.height < -500 || loc.height > 9000) {
+    errors.height = "Ketinggian harus antara -500 dan 9000 m.";
+  }
+  return errors;
+}
+
 export function LocationForm({value, onChange}: FormProps<"location">) {
   const set = (patch: Partial<LocationSetting>) => onChange({...value, ...patch});
+  const errors = locationErrors(value);
   const selectedKey = LOCATIONS.some((l) => l.id === value.id) ? value.id : null;
   const bias = useMemo(() => ({lat: value.lat, lon: value.lon}), [value.lat, value.lon]);
 
@@ -226,9 +245,19 @@ export function LocationForm({value, onChange}: FormProps<"location">) {
         selectedKey={TIMEZONES.some((t) => t.id === value.timezone) ? value.timezone : null}
         onSelect={(t) => set({timezone: t.id, offset: t.offset})}
       />
-      <NumberField label="Latitude" value={value.lat} onChange={(lat) => set({lat})} />
-      <NumberField label="Longitude" value={value.lon} onChange={(lon) => set({lon})} />
-      <NumberField label="Ketinggian (m)" value={value.height} onChange={(height) => set({height})} />
+      <NumberField
+        error={errors.lat}
+        label="Latitude"
+        value={value.lat}
+        onChange={(lat) => set({lat, ...CUSTOM_PLACE})}
+      />
+      <NumberField
+        error={errors.lon}
+        label="Longitude"
+        value={value.lon}
+        onChange={(lon) => set({lon, ...CUSTOM_PLACE})}
+      />
+      <NumberField error={errors.height} label="Ketinggian (m)" value={value.height} onChange={(height) => set({height})} />
       <p className="self-end text-sm text-muted sm:pb-2">
         Lokasi terpilih: <span className="font-medium text-foreground">{value.name || "Koordinat kustom"}</span>
       </p>
@@ -443,6 +472,7 @@ function SectionForm<K extends SettingKey>({k}: {k: K}) {
     setDraft(saved);
   }
   const modified = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved), [draft, saved]);
+  const invalid = k === "location" && Object.keys(locationErrors(draft as LocationSetting)).length > 0;
 
   let form: ReactNode;
   switch (k) {
@@ -463,7 +493,7 @@ function SectionForm<K extends SettingKey>({k}: {k: K}) {
     <div className="grid gap-4">
       {form}
       <div className="flex gap-2">
-        <Button isDisabled={!modified} size="sm" onPress={() => settings.save(k, draft)}>
+        <Button isDisabled={!modified || invalid} size="sm" onPress={() => settings.save(k, draft)}>
           Simpan
         </Button>
         <Button isDisabled={!modified} size="sm" variant="ghost" onPress={() => setDraft(saved)}>
