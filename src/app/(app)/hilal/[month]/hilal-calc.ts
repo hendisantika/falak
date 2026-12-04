@@ -64,7 +64,16 @@ export function hisabSections(r: HisabAwalBulanResult, offset: number, view: {su
       {label: "Ijtimak Toposentris", value: `${localTime(r.topojdIjtimak, offset, date + " HH:mm:ss")} ${z}`},
       {label: "Ghurub Matahari", value: `${localTime(r.sunsetJD, offset)} ${z}`},
       {label: "Ghurub Bulan", value: r.moonsetJD ? `${localTime(r.moonsetJD, offset)} ${z}` : "Tidak terbenam"},
-      {label: "Best Time", value: r.hilal.bestTime === null ? "-" : `${hoursToTime(r.hilal.bestTime)} ${z}`},
+      // Best Time (Yallop: ghurub + 4/9 lag) tidak berlaku bila Bulan terbenam lebih dulu (lag ≤ 0).
+      {
+        label: "Best Time",
+        value:
+          r.moonsetJD !== null && r.moonsetJD !== undefined && r.moonsetJD <= r.sunsetJD
+            ? "- (Bulan terbenam lebih dulu)"
+            : r.hilal.bestTime === null
+              ? "-"
+              : `${hoursToTime(r.hilal.bestTime)} ${z}`,
+      },
       {label: "Umur Bulan", value: moonAge((r.sunsetJD - r.geojdIjtimak) * 24)},
     ],
   };
