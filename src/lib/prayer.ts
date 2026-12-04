@@ -9,7 +9,7 @@
 import {MathFunction, PrayerMethod, SalatStatus, SalatValue, WaktuSalat} from "@persislabs/persis-times";
 
 import {hijriFromJdn, jdnFromGregorian} from "@/lib/hijri";
-import {CUSTOM_METHOD, HIGH_LATITUDE_OPTIONS, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
+import {CUSTOM_METHOD, HIGH_LATITUDE_OPTIONS, PRAYER_KEYS, PRAYER_LABELS, PREDEFINED_METHODS} from "@/lib/prayer-options";
 import type {PrayerKey} from "@/lib/prayer-options";
 import type {LocationSetting, PrayerSetting} from "@/lib/settings";
 import {noonUtc, tzHours} from "@/lib/tz";
@@ -53,7 +53,7 @@ export function methodFromSetting(setting: PrayerSetting): PrayerMethod {
   if (setting.method === CUSTOM_METHOD) {
     return PrayerMethod.custom("Kustom", setting.subuhAngle, setting.isyaAngle);
   }
-  return PrayerMethod.fromName(setting.method) ?? PrayerMethod.persatuanIslam;
+  return PREDEFINED_METHODS.find((m) => m.name === setting.method) ?? PrayerMethod.persatuanIslam;
 }
 
 const ws = new WaktuSalat();
