@@ -12,7 +12,7 @@ import {useSettings} from "@/lib/settings";
 import {enablePreciseHijri} from "@/lib/hijri-precise";
 import {tzMinutes} from "@/lib/tz";
 
-// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
+// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1–1799 H pakai CalendarService.
 enablePreciseHijri();
 
 /** Urutan kolom seperti tab Perbandingan PERSIS Times. */

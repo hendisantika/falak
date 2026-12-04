@@ -1,6 +1,6 @@
 /**
  * Mengaktifkan CalendarService (@persislabs/persis-times) untuk awal bulan Hijriah di luar tabel
- * 1280–1799 H. Ikut memuat tabel Bulan ELPMPP02, jadi hanya dipanggil oleh halaman yang memang bisa
+ * 1–1799 H. Ikut memuat tabel Bulan ELPMPP02, jadi hanya dipanggil oleh halaman yang memang bisa
  * menjangkau tahun mana pun (konversi, almanak, perbandingan kriteria, catatan hilal).
  */
 import {CalendarService} from "@persislabs/persis-times";

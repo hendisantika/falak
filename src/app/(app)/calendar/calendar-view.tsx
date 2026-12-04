@@ -9,13 +9,13 @@ import {CriteriaSelect} from "@/components/criteria-select";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import {CheckboxField, PageHeader} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
-import {criteriaLabel, hijriFromJdn, todayJdn} from "@/lib/hijri";
+import {criteriaLabel, hijriFromJdn, outsideValidatedNote, todayJdn} from "@/lib/hijri";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 import {enablePreciseHijri} from "@/lib/hijri-precise";
 import {tzMinutes} from "@/lib/tz";
 
-// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
+// Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1–1799 H pakai CalendarService.
 enablePreciseHijri();
 
 const MONTHS = Array.from({length: 12}, (_, i) => i + 1);
@@ -44,6 +44,7 @@ export function CalendarView() {
         <CheckboxField isSelected={showNote} label="Keterangan" onChange={setShowNote} />
         <YearNav path="/calendar" value={y} />
       </PageHeader>
+      {outsideValidatedNote(y) && <p className="mb-4 rounded-xl bg-warning-soft px-4 py-3 text-sm">{outsideValidatedNote(y)}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         {MONTHS.map((m) => (
           <Card key={`${y}-${m}`}>

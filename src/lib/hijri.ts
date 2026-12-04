@@ -2,10 +2,10 @@
  * Kalender Hijriah sama dengan Almanak di https://times.persis.or.id (kriteria MABIMS, Wujudul Hilal,
  * Turki/KHGT, Ummul Qura), memakai `CalendarService` dari `@persislabs/persis-times`.
  *
- * Agar tidak memuat tabel Bulan ELPMPP02 (±1,2 MB) di setiap halaman, awal bulan 1280–1799 H diambil
- * dari tabel hasil CalendarService (src/lib/hijri-table.ts, dibuat scripts/gen-hijri-table.ts). Di luar
- * rentang itu dipakai CalendarService bila sudah diaktifkan (`enablePreciseHijri` di hijri-precise.ts),
- * selain itu kalender Hijriah aritmetika (taksiran).
+ * Agar tidak memuat tabel Bulan ELPMPP02 (±1,2 MB) di setiap halaman, awal bulan 1–1799 H diambil
+ * dari tabel hasil CalendarService (src/lib/hijri-table.ts, dibuat scripts/gen-hijri-table.ts; panjang
+ * bulan dijamin 29–30 hari). Di luar rentang itu dipakai CalendarService bila sudah diaktifkan
+ * (`enablePreciseHijri` di hijri-precise.ts), selain itu kalender Hijriah aritmetika (taksiran).
  *
  * Semua tanggal sipil dinyatakan sebagai JDN (Julian Day Number, hari yang berawal tengah malam
  * dan bernilai bulat pada pukul 12:00) agar mudah dibandingkan.
@@ -94,6 +94,16 @@ export function monthInfo(criteria: HijriCriteria, year: number, month: number):
 }
 
 export type HijriDate = {year: number; month: number; day: number};
+
+/** Tahun Hijriah terakhir di tabel tervalidasi; sesudahnya dihitung langsung (kurang pasti). */
+export const HIJRI_VALIDATED_LAST_YEAR = HIJRI_TABLE_FIRST_YEAR + HIJRI_TABLE_YEARS - 1;
+
+/** Keterangan untuk tahun Hijriah di luar rentang tervalidasi; null bila di dalam rentang. */
+export function outsideValidatedNote(year: number): string | null {
+  return year > HIJRI_VALIDATED_LAST_YEAR
+    ? `Tahun ${year} H di luar rentang tervalidasi (1–${HIJRI_VALIDATED_LAST_YEAR} H): awal bulan dihitung langsung dan makin jauh makin kurang pasti (ΔT tidak diketahui).`
+    : null;
+}
 
 /** JDN 1 Muharram 1 H (Jumat 16 Juli 622 M); tanggal sebelumnya tidak punya tanggal Hijriah. */
 export const HIJRI_EPOCH_JDN = 1948440;

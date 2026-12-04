@@ -10,9 +10,11 @@ import {writeFileSync} from "node:fs";
 
 import {CalendarService} from "@persislabs/persis-times";
 
-// Mulai 1280 H: library 0.1.1 memberi panjang bulan tidak wajar di 1246–1276 H (sekitar 1830–1860 M).
-const FIRST_YEAR = 1280;
-const YEARS = 520;
+// Mulai 1 H. Library 0.1.1 memberi panjang bulan tidak wajar di 1246–1276 H (sekitar 1830–1860 M),
+// mis. Syaban 1273 H dimulai sebelum Rajab dan bulan 31 hari pada Turki/KHGT; di sini panjang bulan
+// dipaksa 29–30 hari (awal bulan berikutnya digeser seminimal mungkin) dan setiap perbaikan dicatat.
+const FIRST_YEAR = 1;
+const YEARS = 1799;
 const c = new CalendarService();
 const ABQ = {
   MABIMS: (b: number, t: number) => c.abqMabims(b, t),
@@ -26,10 +28,21 @@ for (const [name, abq] of Object.entries(ABQ)) {
   const t0 = performance.now();
   // Awal bulan ke-0..N (N = bulan sesudah bulan terakhir, untuk panjang bulan terakhir).
   const starts: number[] = [];
+  const fixes: string[] = [];
   for (let i = 0; i <= YEARS * 12; i++) {
     const y = FIRST_YEAR + Math.floor(i / 12);
     const m = (i % 12) + 1;
-    starts.push(Math.floor(abq(m, y) + 0.5));
+    let s = Math.floor(abq(m, y) + 0.5);
+    const prev = starts[i - 1];
+    if (prev !== undefined && (s - prev < 29 || s - prev > 30)) {
+      const fixed = prev + (s - prev < 29 ? 29 : 30);
+      fixes.push(`${y}/${m}: ${s - prev} → ${fixed - prev} hari`);
+      s = fixed;
+    }
+    starts.push(s);
+  }
+  if (fixes.length) {
+    console.log(name, `${fixes.length} awal bulan diperbaiki:`, fixes.join("; "));
   }
   const bytes = new Uint8Array(Math.ceil((YEARS * 12) / 8));
   for (let i = 0; i < YEARS * 12; i++) {
@@ -47,7 +60,8 @@ for (const [name, abq] of Object.entries(ABQ)) {
 
 const body = `/**
  * DIBUAT OTOMATIS oleh scripts/gen-hijri-table.ts — jangan diedit manual.
- * Awal bulan Hijriah ${FIRST_YEAR}–${FIRST_YEAR + YEARS - 1} H dari CalendarService @persislabs/persis-times:
+ * Awal bulan Hijriah ${FIRST_YEAR}–${FIRST_YEAR + YEARS - 1} H dari CalendarService @persislabs/persis-times
+ * (panjang bulan dipaksa 29–30 hari; anomali library di 1246–1276 H diperbaiki):
  * \`start\` = JDN 1 Muharram ${FIRST_YEAR} H, \`bits\` = base64 panjang bulan berurutan (bit 1 = 30 hari).
  */
 export const HIJRI_TABLE_FIRST_YEAR = ${FIRST_YEAR};

@@ -17,7 +17,7 @@ import {
 } from "@/lib/convert";
 import type {GregorianDate, HijriSystem} from "@/lib/convert";
 import {fileName} from "@/lib/export";
-import {HIJRI_EPOCH_JDN, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
+import {HIJRI_EPOCH_JDN, HIJRI_MONTHS, outsideValidatedNote, todayJdn} from "@/lib/hijri";
 import type {HijriDate} from "@/lib/hijri";
 import {useSettings} from "@/lib/settings";
 import {tzMinutes} from "@/lib/tz";
@@ -107,6 +107,9 @@ export function ConvertView() {
       </div>
 
       {error && <p className="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm">{error}</p>}
+      {!error && system !== "URFI" && outsideValidatedNote(h.year) && (
+        <p className="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm">{outsideValidatedNote(h.year)}</p>
+      )}
 
       {jdn !== null && !beforeEpoch && (
         <Panel
