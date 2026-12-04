@@ -25,7 +25,10 @@ export type AdzanVoice = {
  * Contoh entri:
  * {id: "dhr-1", label: "Muadzin Masjid PP PERSIS", src: "/adzan/dhr-1.mp3", subuhSrc: "/adzan/dhr-1-subuh.mp3"}
  */
-export const ADZAN_VOICES: AdzanVoice[] = [];
+export const ADZAN_VOICES: AdzanVoice[] = [
+  // Dari aplikasi PERSIS (persis-super-app, assets/music.mp3). Belum ada versi Subuh.
+  {id: "masjidil-haram", label: "Masjidil Haram", src: "/adzan/masjidil-haram.mp3"},
+];
 
 /** id pilihan "Tanpa suara". */
 export const SILENT = "off";
@@ -42,7 +45,7 @@ export type AdzanSetting = {
 export const DEFAULT_ADZAN: AdzanSetting = {
   enabled: false,
   volume: 80,
-  voices: {subuh: SILENT, zuhur: SILENT, asar: SILENT, magrib: SILENT, isya: SILENT},
+  voices: {subuh: SILENT, zuhur: "masjidil-haram", asar: "masjidil-haram", magrib: "masjidil-haram", isya: "masjidil-haram"},
 };
 
 /** Pilihan muadzin yang tersedia untuk satu waktu shalat. */

@@ -405,7 +405,11 @@ export function AdzanForm({value, onChange}: FormProps<"adzan">) {
         ))}
       </div>
       {blocked && <p className="text-sm text-danger">Audio gagal diputar. Periksa file rekamannya atau izin suara browser.</p>}
-      <p className="text-xs text-muted">Adzan Subuh memakai rekaman khusus berlafaz &ldquo;ash-shalatu khairun minan naum&rdquo;.</p>
+      <p className="text-xs text-muted">
+        Adzan Subuh memakai rekaman khusus berlafaz &ldquo;ash-shalatu khairun minan naum&rdquo;
+        {voicesFor("subuh").length === 0 && "; rekamannya belum tersedia, jadi Subuh sementara tanpa suara"}. Rekaman
+        Masjidil Haram diambil dari aplikasi PERSIS.
+      </p>
     </div>
   );
 }
