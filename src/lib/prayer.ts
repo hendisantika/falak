@@ -3,7 +3,7 @@
  * sehingga hasilnya sama dengan https://times.persis.or.id.
  *
  * Memakai `WaktuSalat` (inti perhitungan) dan meniru `SalatService.waktuSalatHarian`;
- * deteksi Ramadan (metode Ummul Qura) memakai kalender MABIMS bersama di `@/lib/hijri`
+ * deteksi Ramadan (metode Ummul Qura) memakai kalender Ummul Qura bersama di `@/lib/hijri`
  * yang hasilnya di-cache per bulan.
  */
 import {MathFunction, PrayerMethod, SalatStatus, SalatValue, WaktuSalat} from "@persislabs/persis-times";
@@ -61,9 +61,12 @@ const mf = new MathFunction();
 
 type Ymd = {year: number; month: number; day: number};
 
-/** Malam Ramadan = tanggal Hijriah BESOK (CalendarService MABIMS) jatuh di bulan Ramadan, seperti SalatService. */
+/**
+ * Malam Ramadan = tanggal Hijriah BESOK jatuh di bulan Ramadan. Hanya dipakai metode berbasis interval
+ * (Ummul Qura: Isya 120 menit di bulan Ramadan), jadi kalendernya ikut Ummul Qura, bukan MABIMS.
+ */
 function isRamadanNight(date: Ymd): boolean {
-  return hijriFromJdn("MABIMS", jdnFromGregorian(date.year, date.month, date.day) + 1).month === 9;
+  return hijriFromJdn("UQ", jdnFromGregorian(date.year, date.month, date.day) + 1).month === 9;
 }
 
 /**
