@@ -6,7 +6,7 @@ import {LunarEclipseService} from "@persislabs/persis-times";
 import type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalResult} from "@persislabs/persis-times";
 
 import moment from "@/lib/moment";
-import {tzHours} from "@/lib/tz";
+import {hijriDayMs, tzHours} from "@/lib/tz";
 
 export type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalResult};
 
@@ -85,7 +85,7 @@ export function globalLunars(fromYear: number, toYear: number): LunarItem[] {
   return out;
 }
 
-export type Observer = {lat: number; lon: number; height: number; offset: number};
+export type Observer = {lat: number; lon: number; height: number; offset: number; timezone?: string};
 
 /** Gerhana Bulan di lokasi pengamat (kontak + azimut/altitude Bulan toposentrik); null bila tidak ada gerhana. */
 export function localLunar(year: number, month: number, o: Observer): LunarEclipseLocalResult | null {
@@ -101,7 +101,7 @@ export function localLunar(year: number, month: number, o: Observer): LunarEclip
       elev: o.height || 0,
       pres: PRES,
       temp: TEMP,
-      tmZn: tzHours(o),
+      tmZn: tzHours(o, hijriDayMs(year, month, 14)),
     });
     return r?.isValid ? r : null;
   } catch {

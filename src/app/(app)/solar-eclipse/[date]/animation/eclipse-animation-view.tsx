@@ -14,7 +14,7 @@ import {useSettings} from "@/lib/settings";
 import {formatJd} from "../../eclipse-shared";
 import {EclipseShell} from "../eclipse-shell";
 import type {EclipseContext} from "../eclipse-shell";
-import {tzMinutes} from "@/lib/tz";
+import {hijriDayMs, tzMinutes} from "@/lib/tz";
 
 const STEPS = 600;
 const SPEEDS = [{label: "Lambat", seconds: 60}, {label: "Sedang", seconds: 25}, {label: "Cepat", seconds: 10}];
@@ -68,7 +68,8 @@ function sceneAt(jdUT: number, o: EphObserver) {
 
 function EclipseAnimation({year, month, id}: EclipseContext) {
   const {location} = useSettings();
-  const offset = tzMinutes(location);
+  // Offset pada tanggal peristiwa (zona ber-DST bisa berbeda dengan hari ini).
+  const offset = tzMinutes(location, hijriDayMs(year, month, 1));
   const obs = useMemo(() => ({lat: location.lat, lon: location.lon, height: location.height}), [location]);
   const r = useMemo(() => localEclipse(year, month, {...obs, offset}), [year, month, obs, offset]);
 

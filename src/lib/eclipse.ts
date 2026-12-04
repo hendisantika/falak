@@ -10,7 +10,7 @@ import type {
   SolarEclipseGlobalResult,
   SolarEclipseLocalResult,
 } from "@persislabs/persis-times";
-import {tzHours} from "@/lib/tz";
+import {hijriDayMs, tzHours} from "@/lib/tz";
 
 export type {SolarBesselianResult, SolarEclipseGlobalResult, SolarEclipseLocalResult};
 
@@ -77,7 +77,7 @@ export function globalEclipses(fromYear: number, toYear: number): GlobalEclipseI
   return out;
 }
 
-export type Observer = {lat: number; lon: number; height: number; offset: number};
+export type Observer = {lat: number; lon: number; height: number; offset: number; timezone?: string};
 
 /** Keadaan gerhana di lokasi pengamat; null bila tidak ada gerhana bulan itu atau tidak terlihat di lokasi. */
 export function localEclipse(year: number, month: number, o: Observer): SolarEclipseLocalResult | null {
@@ -93,7 +93,7 @@ export function localEclipse(year: number, month: number, o: Observer): SolarEcl
       elev: o.height || 0,
       pres: PRES,
       temp: TEMP,
-      tmZn: tzHours(o),
+      tmZn: tzHours(o, hijriDayMs(year, month, 1)),
     });
     return r?.ada ? r : null;
   } catch {

@@ -11,7 +11,7 @@ import type {TimeScale} from "../../eclipse-shared";
 import {BesselianTable, PeakEphemeris, Rows, ScaleSwitch} from "../eclipse-info-view";
 import {EclipseShell} from "../eclipse-shell";
 import type {EclipseContext} from "../eclipse-shell";
-import {tzMinutes} from "@/lib/tz";
+import {hijriDayMs, tzMinutes} from "@/lib/tz";
 
 type Contact = "u1" | "u2" | "mx" | "u3" | "u4";
 
@@ -46,7 +46,8 @@ function LocalInfo({year, month}: EclipseContext) {
   const rec = r as unknown as AnyRecord;
   const contacts = CONTACTS.filter((c) => rec[`${c.key}TD`] != null);
   const visible = isLocalVisible(r);
-  const offset = tzMinutes(location);
+  // Offset pada tanggal peristiwa (zona ber-DST bisa berbeda dengan hari ini).
+  const offset = tzMinutes(location, hijriDayMs(year, month, 1));
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">

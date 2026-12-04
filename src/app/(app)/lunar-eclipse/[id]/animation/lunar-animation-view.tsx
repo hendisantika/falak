@@ -52,8 +52,9 @@ function phaseLabel(d: number, sd: number, ru: number, rp: number) {
 
 function LunarAnimation({global: r}: LunarContext) {
   const {location} = useSettings();
-  const offset = tzMinutes(location);
   const p1 = contactJd(r, "p1")!;
+  // Offset pada saat gerhana (zona ber-DST bisa berbeda dengan hari ini).
+  const offset = tzMinutes(location, (p1 - 2440587.5) * 86400e3);
   const p4 = contactJd(r, "p4")!;
   const start = p1 - MARGIN_JD;
   const end = p4 + MARGIN_JD;

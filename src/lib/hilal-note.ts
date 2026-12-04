@@ -6,7 +6,7 @@ import {HisabAwalBulanService} from "@persislabs/persis-times";
 
 import {normalizeHijri} from "@/lib/hijri";
 import {enablePreciseHijri} from "@/lib/hijri-precise";
-import {tzHours} from "@/lib/tz";
+import {hijriDayMs, tzHours} from "@/lib/tz";
 
 enablePreciseHijri();
 
@@ -25,7 +25,7 @@ export type HilalNote = {
 export function hilalNote(
   year: number,
   month: number,
-  loc: {lat: number; lon: number; height: number; offset: number},
+  loc: {lat: number; lon: number; height: number; offset: number; timezone?: string},
 ): HilalNote {
   const [y, m] = normalizeHijri(year, month);
   const r = new HisabAwalBulanService().hitung({
@@ -33,7 +33,7 @@ export function hilalNote(
     thnH: y,
     gLon: loc.lon,
     gLat: loc.lat,
-    tmZn: tzHours(loc),
+    tmZn: tzHours(loc, hijriDayMs(y, m, 0)),
     elev: loc.height || 0,
     pres: 1010,
     temp: 10,

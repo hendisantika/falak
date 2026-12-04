@@ -9,7 +9,7 @@ import {
   PetaVisibilitasService,
 } from "@persislabs/persis-times";
 import type {HisabAwalBulanResult, PetaVisibilitasHilalResult} from "@persislabs/persis-times";
-import {tzHours} from "@/lib/tz";
+import {hijriDayMs, tzHours} from "@/lib/tz";
 
 export type {HisabAwalBulanResult, PetaVisibilitasHilalResult};
 
@@ -36,7 +36,7 @@ export function lunationPhases(year: number, month: number): number[] {
   });
 }
 
-export type Observer = {lat: number; lon: number; height: number; offset: number};
+export type Observer = {lat: number; lon: number; height: number; offset: number; timezone?: string};
 
 /** Hisab awal bulan di satu lokasi (Almanak > Hisab sesuai Lokasi). `tbhHari` = tambah hari. */
 export function hisab(year: number, month: number, o: Observer, tbhHari = 0, elev = o.height || 0): HisabAwalBulanResult {
@@ -45,7 +45,7 @@ export function hisab(year: number, month: number, o: Observer, tbhHari = 0, ele
     thnH: year,
     gLon: o.lon,
     gLat: o.lat,
-    tmZn: tzHours(o),
+    tmZn: tzHours(o, hijriDayMs(year, month, 0)),
     elev,
     pres: PRES,
     temp: TEMP,
