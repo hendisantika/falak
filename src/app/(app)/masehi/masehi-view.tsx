@@ -11,6 +11,7 @@ import {HOLIDAY_YEARS, HOLIDAYS, holidaysOf} from "@/lib/holidays";
 import type {Holiday} from "@/lib/holidays";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const DAYS: [string, string][] = [
@@ -60,7 +61,7 @@ const CELL_STYLE = {
 export function MasehiView() {
   const params = useSearchParams();
   const {location, criteria} = useSettings();
-  const [today] = useState(() => todayJdn(location.offset || 420));
+  const [today] = useState(() => todayJdn(tzMinutes(location)));
   const [currentYear] = useState(() => new Date().getFullYear());
   const y = Math.max(1, Math.floor(queryNumber(params, "y") ?? currentYear));
 

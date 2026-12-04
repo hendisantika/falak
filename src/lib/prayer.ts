@@ -12,6 +12,7 @@ import {hijriFromJdn, jdnFromGregorian} from "@/lib/hijri";
 import {CUSTOM_METHOD, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import type {PrayerKey} from "@/lib/prayer-options";
 import type {LocationSetting, PrayerSetting} from "@/lib/settings";
+import {tzHours} from "@/lib/tz";
 
 export type PrayerTimeRow = {
   key: PrayerKey;
@@ -48,7 +49,7 @@ function isRamadanNight(date: Ymd): boolean {
 export function prayerSchedule(date: Ymd, location: LocationSetting, setting: PrayerSetting): PrayerTimeRow[] {
   const {year: thn, month: bln, day: tgl} = date;
   const {lon, lat} = location;
-  const tz = (location.offset || 420) / 60;
+  const tz = tzHours(location);
   const elev = setting.elevationCorrection ? location.height || 0 : 0;
   const method = methodFromSetting(setting);
   const ih = setting.ihtiyath;

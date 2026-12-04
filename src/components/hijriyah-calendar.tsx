@@ -12,6 +12,7 @@ import {importantDates, importantDayMap} from "@/lib/important-dates";
 import type {ImportantKind} from "@/lib/important-dates";
 import moment from "@/lib/moment";
 import type {LocationSetting} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 const DAYS: [string, string][] = [
   ["A", "AHAD"],
@@ -51,7 +52,7 @@ export function useHijriMonth(
   month?: number,
   withNote = false,
 ) {
-  const offset = loc.offset || 420;
+  const offset = tzMinutes(loc);
   // Bulan ini dihitung sekali per render pertama (nilai "hari ini" tidak perlu reaktif).
   const [todayValue] = useState(() => todayJdn(offset));
 

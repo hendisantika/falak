@@ -20,6 +20,7 @@ import {fileName} from "@/lib/export";
 import {HIJRI_EPOCH_JDN, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
 import type {HijriDate} from "@/lib/hijri";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 const G_MONTHS = GREGORIAN_MONTHS.map((label, i) => ({id: i + 1, label}));
 const H_MONTHS = HIJRI_MONTHS.map((label, i) => ({id: i + 1, label}));
@@ -42,7 +43,7 @@ export function ConvertView() {
   const {location, criteria} = useSettings();
   const [system, setSystem] = useState<HijriSystem>(criteria);
   const [state, setState] = useState<State>(() => {
-    const jdn = todayJdn(location.offset || 420);
+    const jdn = todayJdn(tzMinutes(location));
     return {source: "g", g: gregorianFromJdn(jdn), h: hijriOf(criteria, jdn)};
   });
 

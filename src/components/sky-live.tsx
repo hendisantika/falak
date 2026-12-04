@@ -9,6 +9,7 @@ import {ephemeris} from "@/lib/ephemeris";
 import type {Body, EphemerisRow, Observer} from "@/lib/ephemeris";
 import moment from "@/lib/moment";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 const DAY_MS = 86_400_000;
 const SPEEDS = [1, 60, 600, 3600] as const;
@@ -249,7 +250,7 @@ function BodyCard({title, row, body, highlight}: {title: string; row: EphemerisR
 export function SkyLive({focus}: {focus: Body}) {
   const {location} = useSettings();
   const observer = useMemo<Observer>(() => ({lat: location.lat, lon: location.lon, height: location.height}), [location]);
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
   const {clock, toggle, setSpeed, seek, now} = useSimClock();
 
   const sun = position("sun", clock.simMs, observer);

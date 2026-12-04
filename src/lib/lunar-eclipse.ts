@@ -6,6 +6,7 @@ import {LunarEclipseService} from "@persislabs/persis-times";
 import type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalResult} from "@persislabs/persis-times";
 
 import moment from "@/lib/moment";
+import {tzHours} from "@/lib/tz";
 
 export type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalResult};
 
@@ -100,7 +101,7 @@ export function localLunar(year: number, month: number, o: Observer): LunarEclip
       elev: o.height || 0,
       pres: PRES,
       temp: TEMP,
-      tmZn: (o.offset || 420) / 60,
+      tmZn: tzHours(o),
     });
     return r?.isValid ? r : null;
   } catch {

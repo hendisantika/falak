@@ -6,6 +6,7 @@ import {HisabAwalBulanService} from "@persislabs/persis-times";
 
 import {normalizeHijri} from "@/lib/hijri";
 import {enablePreciseHijri} from "@/lib/hijri-precise";
+import {tzHours} from "@/lib/tz";
 
 enablePreciseHijri();
 
@@ -32,7 +33,7 @@ export function hilalNote(
     thnH: y,
     gLon: loc.lon,
     gLat: loc.lat,
-    tmZn: (loc.offset || 420) / 60,
+    tmZn: tzHours(loc),
     elev: loc.height || 0,
     pres: 1010,
     temp: 10,

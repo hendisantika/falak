@@ -14,6 +14,7 @@ import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 
 import {formatDuration, formatJd} from "./eclipse-shared";
+import {tzMinutes} from "@/lib/tz";
 
 const DMIN = 1;
 const DMAX = 2000;
@@ -28,7 +29,7 @@ const KIND_OPTIONS: {id: "all" | EclipseKind; label: string}[] = [
 export function EclipseListView() {
   const params = useSearchParams();
   const {location, criteria} = useSettings();
-  const [cy] = useState(() => hijriFromJdn(criteria, todayJdn(location.offset || 420)).year);
+  const [cy] = useState(() => hijriFromJdn(criteria, todayJdn(tzMinutes(location))).year);
   const y = Math.min(DMAX, Math.max(DMIN, Math.floor(queryNumber(params, "y") ?? cy)));
   const [kind, setKind] = useState<"all" | EclipseKind>("all");
   const [onlyLocal, setOnlyLocal] = useState(false);

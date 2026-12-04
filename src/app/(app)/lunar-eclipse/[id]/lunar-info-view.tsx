@@ -12,6 +12,7 @@ import type {LunarBesselianResult, LunarEclipseGlobalResult, LunarEclipseLocalRe
 
 import {LunarShell} from "./lunar-shell";
 import type {LunarContext} from "./lunar-shell";
+import {zoneLabel} from "@/lib/tz";
 
 type AnyRecord = Record<string, number | null | undefined>;
 
@@ -78,7 +79,7 @@ export function lunarTables(
   withHorizon: boolean,
 ): ExportTable[] {
   const rec = r as unknown as AnyRecord;
-  const zone = offset ? `UTC+${offset / 60}` : "UT";
+  const zone = offset ? zoneLabel(offset) : "UT";
   const contacts = presentContacts(r);
   const list: ExportTable[] = [
     {

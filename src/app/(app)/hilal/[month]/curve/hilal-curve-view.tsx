@@ -27,6 +27,7 @@ import {svgToPng} from "@/lib/svg-png";
 
 import {DaySwitch, HilalMonthShell} from "../hilal-month-shell";
 import type {HilalMonthContext} from "../hilal-month-shell";
+import {tzHours} from "@/lib/tz";
 
 /** Gaya kurva kriteria (mengikuti warna diagram PERSIS Times). */
 const CRIT_STYLE: Record<string, {color: string; dash?: string}> = {
@@ -229,7 +230,7 @@ function CurveContent({year, month, monthName}: HilalMonthContext) {
   const cities = useMemo<KurvaCityInput[]>(
     () => [
       ...(withMine
-        ? [{key: "mine", name: location.name?.split(",")[0] || `${location.lat.toFixed(4)}, ${location.lon.toFixed(4)}`, lat: location.lat, lon: location.lon, tz: (location.offset || 420) / 60}]
+        ? [{key: "mine", name: location.name?.split(",")[0] || `${location.lat.toFixed(4)}, ${location.lon.toFixed(4)}`, lat: location.lat, lon: location.lon, tz: tzHours(location)}]
         : []),
       ...extra,
     ],

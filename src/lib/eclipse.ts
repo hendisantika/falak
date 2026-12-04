@@ -10,6 +10,7 @@ import type {
   SolarEclipseGlobalResult,
   SolarEclipseLocalResult,
 } from "@persislabs/persis-times";
+import {tzHours} from "@/lib/tz";
 
 export type {SolarBesselianResult, SolarEclipseGlobalResult, SolarEclipseLocalResult};
 
@@ -92,7 +93,7 @@ export function localEclipse(year: number, month: number, o: Observer): SolarEcl
       elev: o.height || 0,
       pres: PRES,
       temp: TEMP,
-      tmZn: (o.offset || 420) / 60,
+      tmZn: tzHours(o),
     });
     return r?.ada ? r : null;
   } catch {

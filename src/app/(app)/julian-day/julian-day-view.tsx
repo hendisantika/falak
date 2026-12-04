@@ -9,6 +9,7 @@ import type {GregorianDate, JdCalendar} from "@/lib/convert";
 import {fileName, slug} from "@/lib/export";
 import {todayJdn} from "@/lib/hijri";
 import {useSettings} from "@/lib/settings";
+import {tzHours} from "@/lib/tz";
 
 const G_MONTHS = GREGORIAN_MONTHS.map((label, i) => ({id: i + 1, label}));
 
@@ -34,7 +35,7 @@ function calRows(c: JdCalendar): [string, string][] {
 
 export function JulianDayView() {
   const {location} = useSettings();
-  const localTz = (location.offset || 420) / 60;
+  const localTz = tzHours(location);
   const zones = [...new Set([0, localTz, 7, 8, 9])].map((z) => ({id: z, label: zoneLabel(z)}));
 
   // Masehi → JD

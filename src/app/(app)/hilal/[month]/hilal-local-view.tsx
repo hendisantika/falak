@@ -13,6 +13,7 @@ import {hisabSections, sectionsToTables, sectionsToText, zoneName} from "./hilal
 import type {Section} from "./hilal-calc";
 import {DaySwitch, HilalMonthShell} from "./hilal-month-shell";
 import type {HilalMonthContext} from "./hilal-month-shell";
+import {tzMinutes} from "@/lib/tz";
 
 type View = "geo" | "topo";
 
@@ -57,7 +58,7 @@ function LocalHisab({year, month, monthName}: HilalMonthContext) {
   const [day, setDay] = useState(0);
   const [sunView, setSunView] = useState<View>("geo");
   const [moonView, setMoonView] = useState<View>("geo");
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
 
   const result = useMemo(() => hisab(year, month, location, day), [year, month, location, day]);
   const sections = useMemo(

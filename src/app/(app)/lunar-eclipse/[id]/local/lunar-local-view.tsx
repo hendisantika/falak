@@ -12,6 +12,7 @@ import {useSettings} from "@/lib/settings";
 import {fixed, LunarBesselianTable, lunarTables, presentContacts} from "../lunar-info-view";
 import {LunarShell} from "../lunar-shell";
 import type {LunarContext} from "../lunar-shell";
+import {tzMinutes} from "@/lib/tz";
 
 type AnyRecord = Record<string, number | null | undefined>;
 
@@ -22,7 +23,7 @@ function zoneLabel(offset: number) {
 
 function LocalInfo({year, month, date}: LunarContext) {
   const {location} = useSettings();
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
   const zone = zoneLabel(offset);
   const r = useMemo(() => localLunar(year, month, location), [year, month, location]);
   const place = location.name || `${location.lat}, ${location.lon}`;

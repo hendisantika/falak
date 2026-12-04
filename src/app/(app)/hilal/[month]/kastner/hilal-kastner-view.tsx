@@ -15,6 +15,7 @@ import {svgToPng} from "@/lib/svg-png";
 
 import {DaySwitch, HilalMonthShell} from "../hilal-month-shell";
 import type {HilalMonthContext} from "../hilal-month-shell";
+import {tzHours} from "@/lib/tz";
 
 const OPTIC_FIELDS: {key: keyof Optics; label: string}[] = [
   {key: "n", label: "n (Σ permukaan)"},
@@ -138,7 +139,7 @@ function KastnerContent({year, month, monthName}: HilalMonthContext) {
         mode,
         sky,
         hilal,
-        obs: {name: place, lat: location.lat, lon: location.lon, height: location.height || 0, tz: (location.offset || 420) / 60},
+        obs: {name: place, lat: location.lat, lon: location.lon, height: location.height || 0, tz: tzHours(location)},
       }),
     [year, month, day, minutes, mode, sky, hilal, location, place],
   );

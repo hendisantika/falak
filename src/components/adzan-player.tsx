@@ -8,6 +8,7 @@ import {ADZAN_PRAYERS, adzanSrc, playAdzan, stopAdzan, unlockAdzanAudio} from "@
 import type {AdzanPrayer} from "@/lib/adzan";
 import {PRAYER_LABELS} from "@/lib/prayer-options";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 /** Adzan masih diputar bila halaman baru sempat memeriksa ≤ 60 detik setelah waktunya (mis. tab sempat ditidurkan). */
 const GRACE_MS = 60_000;
@@ -74,7 +75,7 @@ export function AdzanPlayer() {
         return;
       }
       const now = Date.now();
-      const offset = location.offset || 420;
+      const offset = tzMinutes(location);
       let next = Infinity;
 
       // Hari ini dan besok (menurut zona waktu lokasi), agar Subuh besok ikut terjadwal setelah Isya.

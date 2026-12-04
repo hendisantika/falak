@@ -13,6 +13,7 @@ import {globalLunars, isLunarVisible, localLunar, LUNAR_KIND_LABELS, lunarDateRa
 import type {LunarKind} from "@/lib/lunar-eclipse";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 const DMIN = 1;
 const DMAX = 2000;
@@ -27,7 +28,7 @@ const KIND_OPTIONS: {id: "all" | LunarKind; label: string}[] = [
 export function LunarListView() {
   const params = useSearchParams();
   const {location, criteria} = useSettings();
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
   const [cy] = useState(() => hijriFromJdn(criteria, todayJdn(offset)).year);
   const y = Math.min(DMAX, Math.max(DMIN, Math.floor(queryNumber(params, "y") ?? cy)));
   const [kind, setKind] = useState<"all" | LunarKind>("all");

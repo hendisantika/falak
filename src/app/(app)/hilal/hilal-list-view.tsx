@@ -13,20 +13,15 @@ import {lunationPhases} from "@/lib/hilal";
 import moment from "@/lib/moment";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes, zoneLabel} from "@/lib/tz";
 
 const DMIN = 1;
 const DMAX = 2000;
 
-/** Label zona waktu, mis. 420 → "UTC+7". */
-export function zoneLabel(offset: number): string {
-  const h = offset / 60;
-  return `UTC${h >= 0 ? "+" : ""}${h}`;
-}
-
 export function HilalListView() {
   const params = useSearchParams();
   const {location, criteria} = useSettings();
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
   const [cy] = useState(() => hijriFromJdn(criteria, todayJdn(offset)).year);
   const y = Math.min(DMAX, Math.max(DMIN, Math.floor(queryNumber(params, "y") ?? cy)));
 

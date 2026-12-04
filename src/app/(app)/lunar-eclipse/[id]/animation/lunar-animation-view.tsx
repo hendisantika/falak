@@ -12,6 +12,7 @@ import {useSettings} from "@/lib/settings";
 
 import {LunarShell} from "../lunar-shell";
 import type {LunarContext} from "../lunar-shell";
+import {tzMinutes} from "@/lib/tz";
 
 const STEPS = 600;
 /** Durasi putar penuh P1 → P4 per kecepatan (detik layar). */
@@ -51,7 +52,7 @@ function phaseLabel(d: number, sd: number, ru: number, rp: number) {
 
 function LunarAnimation({global: r}: LunarContext) {
   const {location} = useSettings();
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
   const p1 = contactJd(r, "p1")!;
   const p4 = contactJd(r, "p4")!;
   const start = p1 - MARGIN_JD;

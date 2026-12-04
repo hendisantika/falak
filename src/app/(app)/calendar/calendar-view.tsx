@@ -13,6 +13,7 @@ import {criteriaLabel, hijriFromJdn, todayJdn} from "@/lib/hijri";
 import {queryNumber} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 import {enablePreciseHijri} from "@/lib/hijri-precise";
+import {tzMinutes} from "@/lib/tz";
 
 // Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
 enablePreciseHijri();
@@ -33,7 +34,7 @@ export function CalendarView() {
   const {location, criteria} = useSettings();
   const [showNote, setShowNote] = useState(false);
 
-  const [currentYear] = useState(() => hijriFromJdn(criteria, todayJdn(location.offset || 420)).year);
+  const [currentYear] = useState(() => hijriFromJdn(criteria, todayJdn(tzMinutes(location))).year);
   const y = Math.max(1, Math.floor(queryNumber(params, "y") ?? currentYear));
 
   return (

@@ -10,6 +10,7 @@ import {criteriaLabel, HIJRI_MONTHS, hijriFromJdn, monthStart, todayJdn} from "@
 import type {HijriCriteria} from "@/lib/hijri";
 import {useSettings} from "@/lib/settings";
 import {enablePreciseHijri} from "@/lib/hijri-precise";
+import {tzMinutes} from "@/lib/tz";
 
 // Halaman ini bisa menjangkau tahun mana pun: di luar tabel 1280–1799 H pakai CalendarService.
 enablePreciseHijri();
@@ -57,7 +58,7 @@ function compute({from, to, months}: Params): Row[] {
 
 export function CompareView() {
   const {location} = useSettings();
-  const [cy] = useState(() => hijriFromJdn("MABIMS", todayJdn(location.offset || 420)).year);
+  const [cy] = useState(() => hijriFromJdn("MABIMS", todayJdn(tzMinutes(location))).year);
   const [from, setFrom] = useState(cy);
   const [to, setTo] = useState(cy + 2);
   const [months, setMonths] = useState<number[]>(DEFAULT_MONTHS);

@@ -9,6 +9,7 @@ import {
   PetaVisibilitasService,
 } from "@persislabs/persis-times";
 import type {HisabAwalBulanResult, PetaVisibilitasHilalResult} from "@persislabs/persis-times";
+import {tzHours} from "@/lib/tz";
 
 export type {HisabAwalBulanResult, PetaVisibilitasHilalResult};
 
@@ -44,7 +45,7 @@ export function hisab(year: number, month: number, o: Observer, tbhHari = 0, ele
     thnH: year,
     gLon: o.lon,
     gLat: o.lat,
-    tmZn: (o.offset || 420) / 60,
+    tmZn: tzHours(o),
     elev,
     pres: PRES,
     temp: TEMP,

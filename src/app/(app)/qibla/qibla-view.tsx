@@ -17,6 +17,7 @@ import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
 
 import {QiblaMap} from "./qibla-map";
+import {tzHours} from "@/lib/tz";
 
 /** Rentang tahun tabel rashdul & antipoda. */
 const SPAN = 5;
@@ -150,7 +151,7 @@ export function QiblaView() {
   const {location} = useSettings();
   const [method, setMethod] = useState<QiblaMethod>("spherical");
 
-  const tz = (location.offset || 420) / 60;
+  const tz = tzHours(location);
   const [nowMs] = useState(() => Date.now());
   const local = new Date(nowMs + tz * 3_600_000);
   const today = {y: local.getUTCFullYear(), m: local.getUTCMonth() + 1, d: local.getUTCDate()};

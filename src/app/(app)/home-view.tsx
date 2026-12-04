@@ -16,6 +16,7 @@ import moment from "@/lib/moment";
 import {prayerSchedule} from "@/lib/prayer";
 import type {PrayerKey} from "@/lib/prayer-options";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 /** Waktu yang ditampilkan di beranda (jadwal lengkap ada di halaman Waktu Shalat). */
 const HOME_KEYS: PrayerKey[] = ["subuh", "syuruk", "zuhur", "asar", "magrib", "isya"];
@@ -23,7 +24,7 @@ const HOME_KEYS: PrayerKey[] = ["subuh", "syuruk", "zuhur", "asar", "magrib", "i
 /** Tanggal Hijriah hari ini (tanggal sipil lokasi) menurut kriteria kalender pengguna. */
 function useHijriToday(nowMs: number) {
   const {location, criteria} = useSettings();
-  const offset = location.offset || 420;
+  const offset = tzMinutes(location);
   const jdn = todayJdn(offset, nowMs);
   return useMemo(() => {
     const {year, month, day} = hijriFromJdn(criteria, jdn);
@@ -37,7 +38,7 @@ function useHijriToday(nowMs: number) {
 /** Awal Ramadan, Idul Fitri, dan Idul Adha berikutnya + hitung mundur (hari). */
 function NextHolidays({nowMs}: {nowMs: number}) {
   const {location, criteria} = useSettings();
-  const today = todayJdn(location.offset || 420, nowMs);
+  const today = todayJdn(tzMinutes(location), nowMs);
   const list = useMemo(() => nextHolidays(criteria, today), [criteria, today]);
 
   return (
@@ -83,7 +84,7 @@ export function HomeView() {
 
   const times = useMemo(() => {
     // Tanggal hari ini menurut zona waktu lokasi (bukan zona waktu browser).
-    const local = new Date(nowMs + (location.offset || 420) * 60_000);
+    const local = new Date(nowMs + tzMinutes(location) * 60_000);
     const date = {year: local.getUTCFullYear(), month: local.getUTCMonth() + 1, day: local.getUTCDate()};
     const list = prayerSchedule(date, location, prayer).filter((v) => HOME_KEYS.includes(v.key));
     const next = list.find((v) => v.time !== null && v.time > nowMs)?.key;
@@ -120,8 +121,8 @@ export function HomeView() {
             {hijri.arabic}
           </p>
           <p className="mt-1 text-lg text-white/85">{hijri.latin}</p>
-          <p className="text-sm text-white/65">{moment().format("dddd, D MMMM YYYY")}</p>
-          <LiveClock className="mt-3 block text-4xl font-semibold sm:text-5xl" offset={location.offset || 420} timezone={location.timezone} />
+          <p className="text-sm text-white/65">{moment.utc(nowMs + tzMinutes(location) * 60_000).format("dddd, D MMMM YYYY")}</p>
+          <LiveClock className="mt-3 block text-4xl font-semibold sm:text-5xl" offset={tzMinutes(location)} timezone={location.timezone} />
           <p className="mt-3 text-sm text-white/65">
             {location.name || "Lokasi kustom"} <span className="text-white/40">({latLon})</span>
           </p>

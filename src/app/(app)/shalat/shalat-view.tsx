@@ -17,6 +17,7 @@ import {prayerSchedule} from "@/lib/prayer";
 import {methodName, PRAYER_KEYS, PRAYER_LABELS} from "@/lib/prayer-options";
 import {queryNumber, withQuery} from "@/lib/query";
 import {useSettings} from "@/lib/settings";
+import {tzMinutes} from "@/lib/tz";
 
 type Ymd = {year: number; month: number; day: number};
 
@@ -41,7 +42,7 @@ export function ShalatView() {
 
   // "Hari ini" menurut zona waktu lokasi.
   const [nowMs] = useState(() => Date.now());
-  const local = new Date(nowMs + (location.offset || 420) * 60_000);
+  const local = new Date(nowMs + tzMinutes(location) * 60_000);
   const today = {y: local.getUTCFullYear(), m: local.getUTCMonth() + 1, d: local.getUTCDate()};
   const todayJdn = jdnFromGregorian(today.y, today.m, today.d);
 
