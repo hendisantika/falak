@@ -5,6 +5,9 @@ import {ensureSchema, sql, STATS_TZ} from "@/lib/server/db";
 
 export type StatsDay = {day: string; active: number; newUsers: number};
 export type RecentUser = {name: string; email: string; created: string; lastSeen: string; days: number};
+/** Kunjungan satu fitur: 7 & 30 hari terakhir, plus rangkaian harian 30 hari (lama → baru). */
+export type FeatureStat = {feature: string; visits7: number; users7: number; visits30: number; users30: number; series: number[]};
+
 export type UserStats = {
   today: string;
   total: number;
@@ -14,6 +17,7 @@ export type UserStats = {
   mau: number;
   series: StatsDay[];
   recent: RecentUser[];
+  features: FeatureStat[];
 };
 
 export async function userStats(): Promise<UserStats> {
@@ -44,6 +48,29 @@ export async function userStats(): Promise<UserStats> {
       to_char(u.last_seen_at AT TIME ZONE ${tz}, 'YYYY-MM-DD HH24:MI') AS last_seen,
       (SELECT count(*)::int FROM user_activity a WHERE a.user_id = u.id) AS days
     FROM users u ORDER BY u.last_seen_at DESC LIMIT 50`;
+  const featureRows = await db<{feature: string; v7: number; u7: number; v30: number; u30: number}[]>`
+    WITH t AS (SELECT (now() AT TIME ZONE ${tz})::date AS d)
+    SELECT feature,
+      coalesce(sum(hits) FILTER (WHERE day > t.d - 7), 0)::int AS v7,
+      count(DISTINCT user_id) FILTER (WHERE day > t.d - 7)::int AS u7,
+      sum(hits)::int AS v30,
+      count(DISTINCT user_id)::int AS u30
+    FROM feature_visits, t
+    WHERE day > t.d - 30
+    GROUP BY feature
+    ORDER BY v30 DESC`;
+  const featureDays = await db<{feature: string; idx: number; visits: number}[]>`
+    WITH t AS (SELECT (now() AT TIME ZONE ${tz})::date AS d)
+    SELECT feature, (29 - (t.d - day))::int AS idx, sum(hits)::int AS visits
+    FROM feature_visits, t
+    WHERE day > t.d - 30
+    GROUP BY feature, t.d, day`;
+  const seriesOf = new Map<string, number[]>();
+  for (const r of featureDays) {
+    const arr = seriesOf.get(r.feature) ?? Array.from({length: 30}, () => 0);
+    arr[r.idx] = r.visits;
+    seriesOf.set(r.feature, arr);
+  }
   return {
     today: sum!.today,
     total: sum!.total,
@@ -53,5 +80,13 @@ export async function userStats(): Promise<UserStats> {
     mau: sum!.mau,
     series: series.map((r) => ({day: r.day, active: r.active, newUsers: r.new_users})),
     recent: recent.map((r) => ({name: r.name ?? "", email: r.email, created: r.created, lastSeen: r.last_seen, days: r.days})),
+    features: featureRows.map((r) => ({
+      feature: r.feature,
+      visits7: r.v7,
+      users7: r.u7,
+      visits30: r.v30,
+      users30: r.u30,
+      series: seriesOf.get(r.feature) ?? Array.from({length: 30}, () => 0),
+    })),
   };
 }

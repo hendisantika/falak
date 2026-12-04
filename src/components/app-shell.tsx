@@ -4,7 +4,7 @@ import {Bars, Gear, Xmark} from "@gravity-ui/icons";
 import {Button, Modal} from "@heroui/react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Suspense, useState} from "react";
+import {Suspense, useEffect, useRef, useState} from "react";
 import type {ReactNode} from "react";
 
 import {AdzanPlayer} from "@/components/adzan-player";
@@ -14,6 +14,7 @@ import {AppVersion} from "@/components/app-version";
 import {CopyrightYear} from "@/components/copyright-year";
 import {KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {SettingsPanel} from "@/components/settings/settings-forms";
+import {featureOf} from "@/lib/features";
 import {MENU} from "@/lib/menu";
 import {useMe} from "@/lib/use-me";
 
@@ -69,6 +70,25 @@ function SidebarLinks({pathname, onNavigate}: {pathname: string; onNavigate?: ()
   );
 }
 
+/** Kirim kunjungan fitur ke /api/track tiap pindah halaman (server mengabaikan bila belum login). */
+function FeatureTracker() {
+  const pathname = usePathname();
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    if (last.current === pathname || !featureOf(pathname)) {
+      return;
+    }
+    last.current = pathname;
+    fetch("/api/track", {
+      method: "POST",
+      headers: {"content-type": "application/json"},
+      body: JSON.stringify({path: pathname}),
+      keepalive: true,
+    }).catch(() => {});
+  }, [pathname]);
+  return null;
+}
+
 function Brand() {
   return (
     <Link className="flex items-center gap-3 px-5 py-5 text-white" href="/">
@@ -122,6 +142,9 @@ export function AppShell({children}: {children: ReactNode}) {
   return (
     <div className="flex min-h-full">
       <AdzanPlayer />
+      <Suspense fallback={null}>
+        <FeatureTracker />
+      </Suspense>
       {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-malam lg:flex">
         <SidebarBody />

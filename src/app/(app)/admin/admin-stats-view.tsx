@@ -1,8 +1,11 @@
 "use client";
 
+import {useState} from "react";
+
 import {DownloadButtons, Panel} from "@/components/ui";
 import {fileName} from "@/lib/export";
-import type {UserStats} from "@/lib/server/stats";
+import {featureLabel} from "@/lib/features";
+import type {FeatureStat, UserStats} from "@/lib/server/stats";
 
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const shortDay = (iso: string) => {
@@ -59,6 +62,105 @@ function Chart({series}: {series: UserStats["series"]}) {
   );
 }
 
+/** Tren 30 hari satu fitur. */
+function Sparkline({series}: {series: number[]}) {
+  const W = 120, H = 28;
+  const max = Math.max(1, ...series);
+  const pts = series.map((v, i) => `${(i / (series.length - 1)) * W},${H - 2 - (v / max) * (H - 4)}`).join(" ");
+  return (
+    <svg aria-hidden className="h-7 w-[120px]" viewBox={`0 0 ${W} ${H}`}>
+      <polyline className="stroke-zamrud" fill="none" points={pts} strokeLinejoin="round" strokeWidth={1.5} />
+    </svg>
+  );
+}
+
+function FeaturesPanel({features, today}: {features: FeatureStat[]; today: string}) {
+  const [range, setRange] = useState<7 | 30>(30);
+  const rows = [...features]
+    .map((f) => ({...f, visits: range === 7 ? f.visits7 : f.visits30, users: range === 7 ? f.users7 : f.users30}))
+    .filter((f) => f.visits > 0)
+    .sort((a, b) => b.visits - a.visits || b.users - a.users);
+  const max = Math.max(1, ...rows.map((r) => r.visits));
+  const total = rows.reduce((a, r) => a + r.visits, 0);
+  return (
+    <Panel
+      title="Fitur terpopuler"
+      tools={
+        <>
+          <div aria-label="Rentang waktu" className="inline-flex rounded-full bg-default/60 p-0.5 text-xs" role="radiogroup">
+            {([7, 30] as const).map((d) => (
+              <button
+                key={d}
+                aria-checked={range === d}
+                className={"rounded-full px-3 py-1 " + (range === d ? "bg-zamrud text-white" : "hover:bg-default")}
+                role="radio"
+                type="button"
+                onClick={() => setRange(d)}
+              >
+                {d} hari
+              </button>
+            ))}
+          </div>
+          <DownloadButtons
+            filename={fileName("fitur-terpopuler", today)}
+            tables={() => [
+              {
+                name: "Fitur",
+                meta: [["Zona waktu", "Asia/Jakarta"]],
+                header: ["Fitur", "Path", "Kunjungan 7 hari", "Pengguna 7 hari", "Kunjungan 30 hari", "Pengguna 30 hari"],
+                rows: features.map((f) => [featureLabel(f.feature), f.feature, f.visits7, f.users7, f.visits30, f.users30]),
+              },
+            ]}
+          />
+        </>
+      }
+    >
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted">Belum ada data kunjungan fitur untuk {range} hari terakhir.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead>
+              <tr className="text-left text-muted">
+                <th className="w-8 py-2 pr-2 font-medium">#</th>
+                <th className="py-2 pr-3 font-medium">Fitur</th>
+                <th className="py-2 pr-3 text-right font-medium">Kunjungan</th>
+                <th className="py-2 pr-3 text-right font-medium">Pengguna</th>
+                <th className="py-2 font-medium">Tren 30 hari</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r.feature} className="border-t border-separator">
+                  <td className="py-1.5 pr-2 text-muted tabular-nums">{i + 1}</td>
+                  <td className="py-1.5 pr-3">
+                    <div className="font-medium">{featureLabel(r.feature)}</div>
+                    <div className="mt-1 h-1.5 rounded-full bg-default/60">
+                      <div className="h-1.5 rounded-full bg-zamrud/80" style={{width: `${(r.visits / max) * 100}%`}} />
+                    </div>
+                  </td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">
+                    {r.visits.toLocaleString("id-ID")}
+                    <span className="ml-1 text-xs text-muted">({Math.round((r.visits / total) * 100)}%)</span>
+                  </td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">{r.users.toLocaleString("id-ID")}</td>
+                  <td className="py-1.5">
+                    <Sparkline series={r.series} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-muted">
+        Kunjungan = berapa kali halaman fitur dibuka oleh pengguna yang login; pengguna = jumlah akun berbeda. Data mulai
+        tercatat sejak fitur statistik ini dipasang.
+      </p>
+    </Panel>
+  );
+}
+
 export function AdminStatsView({stats}: {stats: UserStats}) {
   return (
     <div className="grid gap-4">
@@ -105,6 +207,8 @@ export function AdminStatsView({stats}: {stats: UserStats}) {
           </span>
         </div>
       </Panel>
+
+      <FeaturesPanel features={stats.features} today={stats.today} />
 
       <Panel title={`Pengguna terakhir aktif (${stats.recent.length})`}>
         <div className="overflow-x-auto">

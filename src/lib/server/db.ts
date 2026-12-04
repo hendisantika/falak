@@ -43,6 +43,16 @@ export function ensureSchema(): Promise<void> {
           hits integer NOT NULL DEFAULT 1,
           PRIMARY KEY (user_id, day)
         )`;
+      // Kunjungan per fitur (halaman menu) per user per hari — untuk "Fitur terpopuler" di /admin.
+      await db`
+        CREATE TABLE IF NOT EXISTS feature_visits (
+          user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          day date NOT NULL,
+          feature text NOT NULL,
+          hits integer NOT NULL DEFAULT 1,
+          PRIMARY KEY (user_id, day, feature)
+        )`;
+      await db`CREATE INDEX IF NOT EXISTS feature_visits_day ON feature_visits (day)`;
     })().catch((e) => {
       g.falakSchema = undefined;
       throw e;

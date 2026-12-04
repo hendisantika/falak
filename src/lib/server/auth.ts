@@ -74,6 +74,16 @@ export async function recordActivity(userId: number): Promise<boolean> {
   return true;
 }
 
+/** Catat satu kunjungan user ke sebuah fitur hari ini (zona Asia/Jakarta). */
+export async function recordFeatureVisit(userId: number, feature: string): Promise<void> {
+  await ensureSchema();
+  const db = sql();
+  await db`
+    INSERT INTO feature_visits (user_id, day, feature)
+    VALUES (${userId}, (now() AT TIME ZONE ${STATS_TZ})::date, ${feature})
+    ON CONFLICT (user_id, day, feature) DO UPDATE SET hits = feature_visits.hits + 1`;
+}
+
 /** Path tujuan setelah login: hanya path internal. */
 export function safeNext(next: string | null | undefined): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/api/") ? next : "/";

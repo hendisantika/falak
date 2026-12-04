@@ -40,6 +40,10 @@ export default function PrivasiPage() {
           <li>ID akun Google (kode unik dari Google), alamat email, nama, dan URL foto profil.</li>
           <li>Waktu pertama kali masuk dan terakhir kali aktif.</li>
           <li>Tanggal-tanggal Anda membuka Falak saat sedang masuk, beserta jumlah kunjungan per hari.</li>
+          <li>
+            Fitur (menu) yang Anda buka per hari beserta jumlahnya, mis. &ldquo;Waktu Shalat&rdquo; atau &ldquo;Almanak&rdquo;.
+            Hanya nama fiturnya, bukan isian, lokasi, atau parameter halaman.
+          </li>
         </ul>
         <p>
           Kami hanya meminta izin <em>openid</em>, <em>email</em>, dan <em>profile</em>. Kami tidak mengakses Gmail, Drive,
@@ -50,7 +54,10 @@ export default function PrivasiPage() {
       <Section title="Untuk apa data dipakai">
         <ul>
           <li>Menampilkan nama dan foto Anda di menu akun.</li>
-          <li>Statistik internal pengelola: jumlah pengguna, pengguna baru, serta pengguna aktif harian, mingguan, dan bulanan.</li>
+          <li>
+            Statistik internal pengelola: jumlah pengguna, pengguna baru, pengguna aktif harian, mingguan, dan bulanan, serta
+            fitur yang paling banyak dipakai.
+          </li>
         </ul>
         <p>
           Data tidak dijual, tidak dipakai untuk iklan, dan tidak dibagikan ke pihak ketiga, kecuali penyedia infrastruktur
