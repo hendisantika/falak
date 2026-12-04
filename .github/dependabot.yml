@@ -1,0 +1,19 @@
+# Dependabot: cek update dependency setiap hari pukul 05.00 WIB.
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "05:00"
+      timezone: "Asia/Jakarta"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Minor & patch digabung satu PR; major tetap PR sendiri karena bisa mematahkan.
+      minor-patch:
+        update-types:
+          - "minor"
+          - "patch"

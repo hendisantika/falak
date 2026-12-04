@@ -147,6 +147,10 @@ Semua konten halaman dirender di browser (`<ClientView>` / `<BrowserOnly>`), kar
 
 Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-deploy ke production (https://falak.persis.or.id); push ke branch lain menghasilkan Preview Deployment. DNS domain dikelola di Cloudflare (CNAME `falak` ke Vercel, mode DNS only).
 
+## Dependabot
+
+`.github/dependabot.yml` memeriksa update dependency (`bun.lock`) setiap hari pukul 05.00 WIB. Update minor & patch digabung dalam satu PR, update major dibuat PR terpisah. Tiap PR mendapat preview deploy Vercel untuk dicek sebelum di-merge.
+
 ## Versi
 
 Versi web app mengikuti [Semantic Versioning](https://semver.org/lang/id/) dan diambil dari `version` di `package.json`. Saat build, `next.config.ts` menyuntikkan versi dan hash commit pendek (`VERCEL_GIT_COMMIT_SHA` atau `git rev-parse`), lalu ditampilkan di footer sebagai `v1.0.0 · abc1234` (hash menaut ke commit di GitHub).
