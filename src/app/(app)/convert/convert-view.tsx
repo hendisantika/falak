@@ -17,7 +17,7 @@ import {
 } from "@/lib/convert";
 import type {GregorianDate, HijriSystem} from "@/lib/convert";
 import {fileName} from "@/lib/export";
-import {HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
+import {HIJRI_EPOCH_JDN, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
 import type {HijriDate} from "@/lib/hijri";
 import {useSettings} from "@/lib/settings";
 
@@ -47,21 +47,24 @@ export function ConvertView() {
   });
 
   const jdn = state.source === "g" ? jdnFromGregorianChecked(state.g) : safe(() => jdnFromHijri(system, state.h));
+  // Tanggal Hijriah baru ada sejak 1 Muharram 1 H (16 Juli 622 M); sebelum itu tidak dihitung.
+  const beforeEpoch = jdn !== null && jdn < HIJRI_EPOCH_JDN;
   // Formulir yang tidak sedang diedit mengikuti hasil konversi.
   const g = state.source === "g" || jdn === null ? state.g : gregorianFromJdn(jdn);
-  const h = state.source === "h" || jdn === null ? state.h : (safe(() => hijriOf(system, jdn)) ?? state.h);
+  const h = state.source === "h" || jdn === null || beforeEpoch ? state.h : (safe(() => hijriOf(system, jdn)) ?? state.h);
 
   const editG = (patch: Partial<GregorianDate>) => setState({source: "g", g: {...g, ...patch}, h});
   const editH = (patch: Partial<HijriDate>) => setState({source: "h", g, h: {...h, ...patch}});
 
   const compare =
-    jdn === null
+    jdn === null || beforeEpoch
       ? []
       : HIJRI_SYSTEMS.map((s) => ({id: s.id, label: s.label, date: safe(() => hijriOf(s.id, jdn))}));
 
   const monthLen = state.source === "h" ? safe(() => hijriMonthLength(system, h.year, h.month)) : null;
-  const error =
-    jdn !== null
+  const error = beforeEpoch
+    ? "Kalender Hijriah dimulai 1 Muharram 1 H (Jumat, 16 Juli 622 M). Isi tahun Masehi 622 atau sesudahnya."
+    : jdn !== null
       ? ""
       : state.source === "g"
         ? "Tanggal Masehi tidak valid."
@@ -91,7 +94,9 @@ export function ConvertView() {
             <SelectField label="Bulan" options={H_MONTHS} value={h.month} onChange={(month) => editH({month})} />
             <NumberField label="Tahun" step="1" value={h.year} onChange={(year) => editH({year})} />
           </div>
-          <p className="mt-3 text-lg font-semibold text-malam">{jdn !== null ? `${weekday(jdn)}, ${formatHijri(h)}` : "—"}</p>
+          <p className="mt-3 text-lg font-semibold text-malam">
+            {jdn !== null && !beforeEpoch ? `${weekday(jdn)}, ${formatHijri(h)}` : "—"}
+          </p>
           <p className="text-xs text-muted">
             {system === "URFI"
               ? "Urfi tidak berdasarkan visibilitas hilal; beda satu hari bisa terjadi dibanding hisab hakiki."
@@ -102,7 +107,7 @@ export function ConvertView() {
 
       {error && <p className="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm">{error}</p>}
 
-      {jdn !== null && (
+      {jdn !== null && !beforeEpoch && (
         <Panel
           className="mt-4"
           title={`Perbandingan · ${formatGregorian(jdn)} M`}
