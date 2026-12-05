@@ -1,6 +1,6 @@
 /**
  * Hisab awal bulan & visibilitas hilal memakai `@persislabs/persis-times`, sama dengan
- * Almanak > Hisab / Peta dan Phase Bulan di https://times.persis.or.id.
+ * Almanak > Hisab / Peta dan Phase Bulan di https://times2.persis.or.id.
  */
 import {
   DynamicalTime,

@@ -282,8 +282,8 @@ export function PrayerForm({value, onChange}: FormProps<"prayer">) {
     <div className="grid gap-6">
       <p className="text-sm text-muted">
         Dihitung dengan library PERSIS TIMES; dengan pengaturan bawaan hasilnya sama dengan{" "}
-        <a className="text-link underline" href="https://times.persis.or.id" rel="noreferrer" target="_blank">
-          times.persis.or.id
+        <a className="text-link underline" href="https://times2.persis.or.id" rel="noreferrer" target="_blank">
+          times2.persis.or.id
         </a>
         .
       </p>
@@ -354,7 +354,7 @@ export function CriteriaForm({value, onChange}: FormProps<"criteria">) {
     <div className="grid gap-3">
       <p className="text-sm text-muted">
         Kriteria awal bulan untuk kalender Hijriah, sama dengan pilihan di Almanak{" "}
-        <a className="underline" href="https://times.persis.or.id" rel="noreferrer" target="_blank">
+        <a className="underline" href="https://times2.persis.or.id" rel="noreferrer" target="_blank">
           PERSIS Times
         </a>
         . Hisab memakai titik acuan baku tiap kriteria, bukan lokasi Anda.

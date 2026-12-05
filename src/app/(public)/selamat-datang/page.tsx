@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const HIGHLIGHTS = [
   {
     title: "Selaras dengan PERSIS Times",
-    body: "Hitungan memakai library @persislabs/persis-times, sehingga angkanya sama dengan times.persis.or.id.",
+    body: "Hitungan memakai library @persislabs/persis-times, sehingga angkanya sama dengan times2.persis.or.id.",
   },
   {
     title: "Banyak kriteria awal bulan",

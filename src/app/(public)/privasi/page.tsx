@@ -25,7 +25,7 @@ export default function PrivasiPage() {
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       <PageHeader title="Kebijakan Privasi & Syarat Layanan" />
-      <p className="text-sm text-muted">Berlaku untuk falak.persis.or.id. Terakhir diperbarui {UPDATED}.</p>
+      <p className="text-sm text-muted">Berlaku untuk times.persis.or.id. Terakhir diperbarui {UPDATED}.</p>
 
       <Section id="privasi" title="Ringkasan">
         <p>

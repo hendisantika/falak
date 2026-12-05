@@ -2,7 +2,7 @@
 
 Aplikasi web hisab & rukyat: waktu shalat, kalender Hijriah, posisi matahari & bulan, hilal, dan gerhana matahari. Semua perhitungan dilakukan langsung di browser berdasarkan lokasi dan kriteria yang dipilih pengguna.
 
-**Live:** https://falak.persis.or.id
+**Live:** https://times.persis.or.id
 
 Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hendisantika/hijriah) karya [MDMunir](https://github.com/mdmunir) dari Nuxt 2 + AdminLTE ke Next.js + HeroUI. Library perhitungan astronominya dipertahankan dan diporting apa adanya.
 
@@ -53,9 +53,9 @@ Falak adalah penulisan ulang (rewrite) [Horison/Hijriah](https://github.com/hend
 | `/calc` | Kalkulator scientific gaya Casio fx (PERSIS Calc): tombol SHIFT/ALPHA, MODE DEG/RAD/GRA & Norm/Fix/Sci, input ° ′ ″ dan hasil desimal ⇔ DMS, S⇔D pecahan, ENG, nCr/nPr, Pol/Rec, ∫dx, d/dx, Σ, variabel A–F/X/Y/M dengan STO/RCL/M+, CONST fisika & astronomi, rumus tersimpan ala CALC (Y=A×B+C, nilai variabel ditanyakan satu per satu), kursor & riwayat, tema warna, salin/tempel, keyboard |
 | `/setting` | Lokasi, metode & ihtiyath waktu shalat, kriteria hilal, dan adzan otomatis (muadzin per waktu shalat) |
 
-Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times.persis.or.id](https://times.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).
+Waktu shalat dihitung dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times), port library PERSIS TIMES (Dewan Hisab dan Rukyat PP Persatuan Islam). Dengan pengaturan bawaan (metode Persatuan Islam, ihtiyath Subuh +2, Syuruq −2, Zuhur/Asar/Magrib/Isya +2, tanpa koreksi elevasi) hasilnya identik dengan [times2.persis.or.id](https://times2.persis.or.id); diuji terhadap jadwal bulanan Desember 2026 untuk Jakarta, Banda Aceh, Makassar, dan Jayapura (992/992 waktu sama).
 
-Fitur lain juga memakai persis-times dan dicocokkan dengan times.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), kurva visibilitas (`computeKurvaVisib`), kurva Kastner (`hitungKastner`), gerhana matahari global & lokal (`SolarEclipseService`), gerhana bulan global & lokal (`LunarEclipseService`), arah kiblat, bayangan kiblat, rashdul kiblat, dan antipoda (`QiblaService`), konversi kalender Hakiki/Urfi dan Julian Day (`CalendarService`, `JulianDay` — Urfi dengan epoch 16 Juli 622 M seperti PERSIS Times), Jarak Safar (`vincentyDistance`, `parseKoordinat`), serta Bola Langit (posisi apparent geosentris `SunFunction`/`MoonFunction`, LST dari `greenwichApparentSiderialTime`, ε dari `NutationAndObliquity`). Rashdul kiblat Bulan memakai `rashdulQiblatBulan` dengan opsi `koreksi` (persis-times ≥ 0.3.0), yaitu kulminasi atas Bulan di Makkah. Tanpa opsi itu, perilaku bawaan yang identik dengan Dart memberi kulminasi bawah (bergeser ±12 jam).
+Fitur lain juga memakai persis-times dan dicocokkan dengan times2.persis.or.id: ephemeris matahari & bulan (`SunFunction`/`MoonFunction`), kalender Hijriah (`CalendarService`), hisab awal bulan dan tabel se-Indonesia (`HisabAwalBulanService`), peta visibilitas hilal (`PetaVisibilitasService`), kurva visibilitas (`computeKurvaVisib`), kurva Kastner (`hitungKastner`), gerhana matahari global & lokal (`SolarEclipseService`), gerhana bulan global & lokal (`LunarEclipseService`), arah kiblat, bayangan kiblat, rashdul kiblat, dan antipoda (`QiblaService`), konversi kalender Hakiki/Urfi dan Julian Day (`CalendarService`, `JulianDay` — Urfi dengan epoch 16 Juli 622 M seperti PERSIS Times), Jarak Safar (`vincentyDistance`, `parseKoordinat`), serta Bola Langit (posisi apparent geosentris `SunFunction`/`MoonFunction`, LST dari `greenwichApparentSiderialTime`, ε dari `NutationAndObliquity`). Rashdul kiblat Bulan memakai `rashdulQiblatBulan` dengan opsi `koreksi` (persis-times ≥ 0.3.0), yaitu kulminasi atas Bulan di Makkah. Tanpa opsi itu, perilaku bawaan yang identik dengan Dart memberi kulminasi bawah (bergeser ±12 jam).
 
 Setiap tabel hasil bisa diunduh sebagai **CSV** atau **Excel (.xlsx)**, ditambah TXT untuk laporan berformat teks seperti di PERSIS Times. Kriteria kalender bawaan adalah **MABIMS (PERSIS)** — IR MABIMS baru (tinggi ≥ 3°, elongasi ≥ 6,4°) yang dipakai Dewan Hisab dan Rukyat PP PERSIS dan menjadi default PERSIS Times; kriteria lain (Wujud Hilal, Turki/KHGT, Ummul Qura) bisa dipilih di Pengaturan, halaman Kalender, atau kartu Hari Raya di beranda.
 
@@ -92,7 +92,7 @@ Bila environment variable berikut diset, tamu yang membuka `/` melihat **landing
 | Variabel | Isi |
 |---|---|
 | `DATABASE_URL` | Connection string Postgres (otomatis dari integrasi Neon di Vercel Marketplace) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client tipe *Web application* di Google Cloud Console → APIs & Services → Credentials. Authorized redirect URI: `https://falak.persis.or.id/api/auth/callback` (dan `http://localhost:3000/api/auth/callback` untuk lokal) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client tipe *Web application* di Google Cloud Console → APIs & Services → Credentials. Authorized redirect URI: `https://times.persis.or.id/api/auth/callback` (dan `http://localhost:3000/api/auth/callback` untuk lokal) |
 | `SESSION_PASSWORD` | String acak ≥ 32 karakter untuk enkripsi cookie sesi, mis. `openssl rand -hex 32` |
 | `ADMIN_EMAILS` | Daftar email admin dipisah koma, yang boleh membuka `/admin` |
 
@@ -108,7 +108,7 @@ Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_
 
 Pengaturan → **Tampilan** menyediakan empat pilihan:
 
-- **PERSIS Times** (bawaan): seperti times.persis.or.id, yaitu hijau PERSIS bergradasi dengan aksen emas, sidebar terang dan huruf Poppins.
+- **PERSIS Times** (bawaan): seperti times2.persis.or.id, yaitu hijau PERSIS bergradasi dengan aksen emas, sidebar terang dan huruf Poppins.
 - **Otomatis**: mengikuti mode perangkat (`prefers-color-scheme`): PERSIS Times saat mode terang, Gelap saat mode gelap. Ikut berganti langsung bila mode perangkat berubah.
 - **Falak**: sidebar langit malam, aksen zamrud dan kuningan.
 - **Gelap**: latar gelap untuk malam hari atau saat rukyat. `data-theme="dark"` juga mengaktifkan mode gelap bawaan HeroUI (field, overlay, kartu).
@@ -180,7 +180,7 @@ Semua konten halaman dirender di browser (`<ClientView>` / `<BrowserOnly>`), kar
 
 ## Deploy
 
-Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-deploy ke production (https://falak.persis.or.id); push ke branch lain menghasilkan Preview Deployment. DNS domain dikelola di Cloudflare (CNAME `falak` ke Vercel, mode DNS only).
+Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-deploy ke production (https://times.persis.or.id); push ke branch lain menghasilkan Preview Deployment. DNS domain dikelola di Cloudflare (CNAME `falak` ke Vercel, mode DNS only).
 
 ## Dependabot
 

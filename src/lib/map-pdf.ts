@@ -107,6 +107,6 @@ export async function downloadMapPdf(doc: MapPdf) {
 
   pdf.setFontSize(7);
   pdf.setTextColor(130);
-  pdf.text("Falak - Dewan Hisab & Rukyat (DHR) PP PERSIS - falak.persis.or.id", M, H - 6);
+  pdf.text("Falak - Dewan Hisab & Rukyat (DHR) PP PERSIS - times.persis.or.id", M, H - 6);
   pdf.save(doc.filename);
 }

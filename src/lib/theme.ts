@@ -16,7 +16,7 @@ export const THEMES: {id: ThemeId; label: string; description: string; swatches:
   {
     id: "persis",
     label: "PERSIS Times",
-    description: "Bawaan, seperti times.persis.or.id: hijau PERSIS & emas, sidebar terang, huruf Poppins.",
+    description: "Bawaan, seperti times2.persis.or.id: hijau PERSIS & emas, sidebar terang, huruf Poppins.",
     swatches: ["#0f3d22", "#1e6b3a", "#d9a83a", "#eef2ef"],
   },
   {

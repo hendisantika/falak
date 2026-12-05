@@ -1,6 +1,6 @@
 /**
  * Gerhana Matahari memakai `SolarEclipseService` dari `@persislabs/persis-times`, sama dengan
- * menu Gerhana › Gerhana Matahari di https://times.persis.or.id.
+ * menu Gerhana › Gerhana Matahari di https://times2.persis.or.id.
  *
  * Gerhana diidentifikasi dengan bulan/tahun Hijriah seperti di PERSIS Times (mis. 2/1448 H).
  */

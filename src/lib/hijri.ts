@@ -1,5 +1,5 @@
 /**
- * Kalender Hijriah sama dengan Almanak di https://times.persis.or.id (kriteria MABIMS, Wujudul Hilal,
+ * Kalender Hijriah sama dengan Almanak di https://times2.persis.or.id (kriteria MABIMS, Wujudul Hilal,
  * Turki/KHGT, Ummul Qura), memakai `CalendarService` dari `@persislabs/persis-times`.
  *
  * Agar tidak memuat tabel Bulan ELPMPP02 (±1,2 MB) di setiap halaman, awal bulan 1–1799 H diambil

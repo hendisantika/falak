@@ -1,6 +1,6 @@
 /**
  * Waktu shalat memakai `@persislabs/persis-times` (port library PERSIS TIMES),
- * sehingga hasilnya sama dengan https://times.persis.or.id.
+ * sehingga hasilnya sama dengan https://times2.persis.or.id.
  *
  * Memakai `WaktuSalat` (inti perhitungan) dan meniru `SalatService.waktuSalatHarian`;
  * deteksi Ramadan (metode Ummul Qura) memakai kalender Ummul Qura bersama di `@/lib/hijri`

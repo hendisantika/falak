@@ -1,6 +1,6 @@
 /**
  * Ephemeris Matahari & Bulan memakai `@persislabs/persis-times` (sama dengan "Data Ephemeris"
- * di https://times.persis.or.id).
+ * di https://times2.persis.or.id).
  *
  * PERSIS Times menghitung tabel per jam TD dengan ΔT = 0 (JD masukan langsung dipakai sebagai
  * waktu dinamis). Skala "TD" di sini meniru perilaku itu; skala "UT" memakai ΔT sebenarnya.
