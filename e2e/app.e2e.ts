@@ -98,3 +98,13 @@ test("setting: latitude di luar rentang ditolak dan Simpan nonaktif", async ({pa
   await expect(page.getByText("Latitude harus antara -90 dan 90.")).toBeVisible();
   await expect(page.getByRole("button", {name: "Simpan"}).first()).toBeDisabled();
 });
+
+test("Web Worker: rashdul kiblat & antipoda serta rashdul Bulan terisi", async ({page}) => {
+  const errors = trackErrors(page);
+  await page.goto("/qibla");
+  const years = page.getByLabel("Rashdul kiblat dan antipoda").getByRole("row");
+  await expect(years).toHaveCount(6); // header + 5 tahun
+  await expect(page.getByLabel("Rashdul kiblat dan antipoda")).toContainText("2026");
+  await expect(page.getByLabel("Rashdul kiblat Bulan 2026").getByRole("row").nth(1)).toBeVisible();
+  expect(errors).toEqual([]);
+});

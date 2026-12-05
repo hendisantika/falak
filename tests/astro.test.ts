@@ -14,7 +14,7 @@ const wib = (jd: number) => new Date((jd - 2440587.5) * 864e5 + 7 * 3600e3).toIS
 
 describe("hisab", () => {
   test("arah kiblat & jarak Jakarta Pusat", () => {
-    const q = Object.fromEntries(qiblaDirections(JKT, {y: 2026, m: 12, d: 5}, 7).map((r) => [r.method, r]));
+    const q = Object.fromEntries(qiblaDirections(JKT).map((r) => [r.method, r]));
     expect(q.spherical!.azimuth).toBeCloseTo(295.1435139, 5);
     expect(q.vincenty!.azimuth).toBeCloseTo(295.0165778, 5);
     expect(q.vincenty!.distanceKm).toBeCloseTo(7918.973, 2);

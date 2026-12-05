@@ -5,6 +5,7 @@ import {useEffect, useMemo, useRef, useState} from "react";
 
 import {Panel} from "@/components/ui";
 import {dms, hms} from "@/lib/astro/time";
+import {useCompute} from "@/lib/compute/use-compute";
 import {ephemeris} from "@/lib/ephemeris";
 import type {Body, EphemerisRow, Observer} from "@/lib/ephemeris";
 import moment from "@/lib/moment";
@@ -14,6 +15,8 @@ import {tzMinutes} from "@/lib/tz";
 const DAY_MS = 86_400_000;
 const SPEEDS = [1, 60, 600, 3600] as const;
 const SPEED_LABEL: Record<(typeof SPEEDS)[number], string> = {1: "1×", 60: "1 mnt/dtk", 600: "10 mnt/dtk", 3600: "1 jam/dtk"};
+
+const EMPTY_PATHS: {sunPath: {az: number; alt: number}[]; moonPath: {az: number; alt: number}[]} = {sunPath: [], moonPath: []};
 
 const msToJd = (ms: number) => ms / DAY_MS + 2440587.5;
 
@@ -258,18 +261,9 @@ export function SkyLive({focus}: {focus: Body}) {
 
   // Awal hari lokal (00:00 zona lokasi) untuk lintasan harian & slider.
   const dayStart = Math.floor((clock.simMs + offset * 60_000) / DAY_MS) * DAY_MS - offset * 60_000;
-  const paths = useMemo(() => {
-    const sunPath: {az: number; alt: number}[] = [];
-    const moonPath: {az: number; alt: number}[] = [];
-    for (let m = 0; m <= 1440; m += 10) {
-      const t = dayStart + m * 60_000;
-      const s = position("sun", t, observer);
-      const mo = position("moon", t, observer);
-      sunPath.push({az: s.az, alt: s.alt});
-      moonPath.push({az: mo.az, alt: mo.alt});
-    }
-    return {sunPath, moonPath};
-  }, [dayStart, observer]);
+  // 290 posisi per hari: dihitung di Web Worker; selama dihitung lintasan hari sebelumnya tetap tampil.
+  const computed = useCompute("skyPaths", dayStart, observer);
+  const paths = computed.data ?? computed.previous ?? EMPTY_PATHS;
 
   const minuteOfDay = Math.floor((clock.simMs - dayStart) / 60_000);
   const localLabel = moment(clock.simMs + offset * 60_000).utc().format("dddd, D MMMM YYYY · HH:mm:ss");

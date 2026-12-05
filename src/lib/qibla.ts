@@ -2,7 +2,7 @@
  * Arah kiblat, bayangan kiblat harian, rashdul kiblat (Matahari & Bulan) dan antipoda Ka'bah
  * dari `QiblaService` @persislabs/persis-times — sama dengan menu Arah Kiblat PERSIS Times.
  */
-import {DynamicalTime, JulianDay, MoonFunction, QiblaService, SunFunction} from "@persislabs/persis-times";
+import {ArahKiblat, DynamicalTime, JulianDay, MoonFunction, QiblaService, SunFunction} from "@persislabs/persis-times";
 import "@/lib/delta-t";
 import type {QiblaEventResult} from "@persislabs/persis-times";
 
@@ -20,6 +20,7 @@ export const QIBLA_METHODS: {id: QiblaMethod; label: string; description: string
 export const KAABA = {lat: 21.422505555555556, lon: 39.82618611111111};
 
 const service = new QiblaService();
+const arah = new ArahKiblat();
 const julian = new JulianDay();
 const dynTime = new DynamicalTime();
 const sun = new SunFunction();
@@ -38,13 +39,21 @@ type Ymd = {y: number; m: number; d: number};
 
 export type QiblaDirection = {method: QiblaMethod; azimuth: number; distanceKm: number};
 
-/** Arah (azimut dari utara sejati, searah jarum jam) & jarak ke Ka'bah untuk ketiga metode. */
-export function qiblaDirections(loc: LatLon, date: Ymd, tzHours: number): QiblaDirection[] {
-  const r = service.getQibla({tglM: date.d, blnM: date.m, thnM: date.y, gLon: loc.lon, gLat: loc.lat, tmZn: tzHours});
+/**
+ * Arah (azimut dari utara sejati, searah jarum jam) & jarak ke Ka'bah untuk ketiga metode.
+ * Memakai `ArahKiblat` (sama dengan isi `QiblaService.getQibla`) tanpa ikut menghitung rashdul & antipoda
+ * setahun yang tidak dipakai di sini (±140 ms per panggilan).
+ */
+export function qiblaDirections(loc: LatLon): QiblaDirection[] {
+  const {lon, lat} = loc;
   return [
-    {method: "spherical", azimuth: r.arahSpherical, distanceKm: (r.jarakSphericalKm / LIBRARY_SPHERE_RADIUS_KM) * MEAN_EARTH_RADIUS_KM},
-    {method: "ellipsoid", azimuth: r.arahEllipsoid, distanceKm: r.jarakEllipsoidKm},
-    {method: "vincenty", azimuth: r.arahVincenty, distanceKm: r.jarakVincentyKm},
+    {
+      method: "spherical",
+      azimuth: arah.arahQiblatSpherical(lon, lat),
+      distanceKm: (arah.jarakQiblatSpherical(lon, lat) / LIBRARY_SPHERE_RADIUS_KM) * MEAN_EARTH_RADIUS_KM,
+    },
+    {method: "ellipsoid", azimuth: arah.arahQiblaWithEllipsoidCorrection(lon, lat), distanceKm: arah.jarakQiblatEllipsoid(lon, lat)},
+    {method: "vincenty", azimuth: arah.arahQiblaVincenty(lon, lat, "PtoQ"), distanceKm: arah.arahQiblaVincenty(lon, lat, "Dist") / 1e3},
   ];
 }
 

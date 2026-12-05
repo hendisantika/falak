@@ -7,7 +7,8 @@ import {useMemo, useState} from "react";
 
 import {CheckboxField, PageHeader, Panel, SelectField} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
-import {eclipseKind, globalEclipses, isLocalVisible, KIND_LABELS, localEclipse} from "@/lib/eclipse";
+import {useCompute} from "@/lib/compute/use-compute";
+import {eclipseKind, isLocalVisible, KIND_LABELS} from "@/lib/eclipse";
 import type {EclipseKind} from "@/lib/eclipse";
 import {hijriFromJdn, HIJRI_MONTHS, todayJdn} from "@/lib/hijri";
 import {queryNumber} from "@/lib/query";
@@ -34,10 +35,15 @@ export function EclipseListView() {
   const [kind, setKind] = useState<"all" | EclipseKind>("all");
   const [onlyLocal, setOnlyLocal] = useState(false);
 
+  // Hitungan gerhana beberapa tahun di Web Worker; format tampilan di sini.
+  const observer = useMemo(
+    () => ({lat: location.lat, lon: location.lon, height: location.height, offset: location.offset, timezone: location.timezone}),
+    [location],
+  );
+  const {data: list} = useCompute("solarList", y, y + SPAN - 1, observer);
   const rows = useMemo(
     () =>
-      globalEclipses(y, y + SPAN - 1).map(({year, month, result}) => {
-        const local = localEclipse(year, month, location);
+      (list ?? []).map(({year, month, result, local}) => {
         return {
           id: `${year}-${month}`,
           year,
@@ -51,7 +57,7 @@ export function EclipseListView() {
           local: local && isLocalVisible(local) ? local : null,
         };
       }),
-    [y, location],
+    [list],
   );
 
   const shown = rows.filter((r) => (kind === "all" || r.kind === kind) && (!onlyLocal || r.local));
@@ -62,7 +68,7 @@ export function EclipseListView() {
         <YearNav max={DMAX} min={DMIN} path="/solar-eclipse" step={SPAN} value={y} />
       </PageHeader>
       <Panel
-        title={`${y}–${y + SPAN - 1} H · ${shown.length} gerhana`}
+        title={`${y}–${y + SPAN - 1} H · ${list ? `${shown.length} gerhana` : "menghitung…"}`}
         tools={
           <div className="flex flex-wrap items-end gap-3">
             <SelectField className="w-48" label="Jenis" options={KIND_OPTIONS} value={kind} onChange={setKind} />
@@ -70,6 +76,7 @@ export function EclipseListView() {
           </div>
         }
       >
+        {!list && <p className="mb-2 text-sm text-muted">Menghitung gerhana…</p>}
         <Table>
           <Table.ScrollContainer>
             <Table.Content aria-label="Daftar gerhana matahari" className="min-w-[860px]">

@@ -3,13 +3,14 @@
 import {ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight} from "@gravity-ui/icons";
 import {Table} from "@heroui/react";
 import {useSearchParams} from "next/navigation";
-import {useEffect, useMemo, useState} from "react";
+import {useMemo, useState} from "react";
 
 import {DownloadButtons, NavLinks, PageHeader, Panel, SelectField} from "@/components/ui";
 import {YearNav} from "@/components/year-nav";
 import {dms, jdToDate} from "@/lib/astro/time";
 import moment from "@/lib/moment";
-import {moonRashdul, QIBLA_METHODS, qiblaDirections, shadowMonth, yearEvents} from "@/lib/qibla";
+import {useCompute} from "@/lib/compute/use-compute";
+import {QIBLA_METHODS, qiblaDirections, shadowMonth} from "@/lib/qibla";
 import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
 import type {QiblaEventResult, QiblaMethod, ShadowTime} from "@/lib/qibla";
@@ -105,19 +106,16 @@ function EventCell({e, tz}: {e: QiblaEventResult; tz: number}) {
 }
 
 function MoonRashdul({year, tz}: {year: number; tz: number}) {
-  const key = `${year}:${tz}`;
-  const [result, setResult] = useState<{key: string; events: QiblaEventResult[]} | null>(null);
+  // ±0,4 detik hitungan Bulan: dijalankan di Web Worker agar halaman tetap responsif.
+  const {data: events, error} = useCompute("moonRashdul", year, tz);
 
-  useEffect(() => {
-    // ±1 detik: beri kesempatan halaman tampil dulu.
-    const id = setTimeout(() => setResult({key, events: moonRashdul(year, tz)}), 50);
-    return () => clearTimeout(id);
-  }, [key, year, tz]);
-
-  if (!result || result.key !== key) {
+  if (error) {
+    return <p className="text-sm text-red-600">Gagal menghitung rashdul kiblat Bulan: {error}</p>;
+  }
+  if (!events) {
     return <p className="text-sm text-muted">Menghitung rashdul kiblat Bulan {year}…</p>;
   }
-  if (result.events.length === 0) {
+  if (events.length === 0) {
     return <p className="text-sm text-muted">Tidak ada peristiwa pada {year}.</p>;
   }
   return (
@@ -131,7 +129,7 @@ function MoonRashdul({year, tz}: {year: number; tz: number}) {
             <Table.Column className="text-right">Tinggi di Makkah</Table.Column>
           </Table.Header>
           <Table.Body>
-            {result.events.map((e) => (
+            {events.map((e) => (
               <Table.Row key={e.jd}>
                 <Table.Cell>{eventDate(e, tz).format("dddd, D MMMM YYYY")}</Table.Cell>
                 <Table.Cell className="text-center tabular-nums">{hoursToTime(e.jamDes)}</Table.Cell>
@@ -160,12 +158,14 @@ export function QiblaView() {
   const monthLabel = moment(new Date(y, m - 1, 1)).format("MMMM YYYY");
   const place = location.name || `${location.lat}, ${location.lon}`;
 
-  const directions = useMemo(() => qiblaDirections(location, today, tz), [location, today.y, today.m, today.d, tz]); // eslint-disable-line react-hooks/exhaustive-deps
+  const directions = useMemo(() => qiblaDirections(location), [location]);
   const current = directions.find((d) => d.method === method)!;
   const methodLabel = QIBLA_METHODS.find((x) => x.id === method)!.label;
 
   const shadows = useMemo(() => shadowMonth(y, m, location, tz, method), [y, m, location, tz, method]);
-  const events = useMemo(() => yearEvents(y, y + SPAN - 1, tz), [y, tz]);
+  // Rashdul & antipoda 5 tahun (±0,7 detik di laptop, beberapa detik di HP): di Web Worker.
+  const {data: yearData} = useCompute("yearEvents", y, y + SPAN - 1, tz);
+  const events = yearData ?? [];
 
   const tables = (): ExportTable[] => {
     const cell = (s: ShadowTime | null) => (s ? `${hoursToTime(s.hours)}${s.sunUp ? "" : " (malam)"}` : "-");
@@ -334,6 +334,7 @@ export function QiblaView() {
           Rashdul kiblat: Matahari tepat di atas Ka&apos;bah, sehingga bayangan benda tegak di mana pun (yang sedang siang)
           membelakangi kiblat. Antipoda: Matahari di atas titik kebalikan Ka&apos;bah, bayangan menunjuk ke kiblat.
         </p>
+        {!yearData && <p className="mb-2 text-sm text-muted">Menghitung rashdul kiblat & antipoda…</p>}
         <Table>
           <Table.ScrollContainer>
             <Table.Content aria-label="Rashdul kiblat dan antipoda" className="min-w-[760px]">
