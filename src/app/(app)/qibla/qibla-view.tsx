@@ -9,7 +9,7 @@ import {DownloadButtons, NavLinks, PageHeader, Panel, SelectField} from "@/compo
 import {YearNav} from "@/components/year-nav";
 import {dms, jdToDate} from "@/lib/astro/time";
 import moment from "@/lib/moment";
-import {useCompute} from "@/lib/compute/use-compute";
+import {useCompute, useComputeEach} from "@/lib/compute/use-compute";
 import {QIBLA_METHODS, qiblaDirections, shadowMonth} from "@/lib/qibla";
 import {fileName, placeSlug} from "@/lib/export";
 import type {ExportTable} from "@/lib/export";
@@ -163,9 +163,14 @@ export function QiblaView() {
   const methodLabel = QIBLA_METHODS.find((x) => x.id === method)!.label;
 
   const shadows = useMemo(() => shadowMonth(y, m, location, tz, method), [y, m, location, tz, method]);
-  // Rashdul & antipoda 5 tahun (±0,7 detik di laptop, beberapa detik di HP): di Web Worker.
-  const {data: yearData} = useCompute("yearEvents", y, y + SPAN - 1, tz);
-  const events = yearData ?? [];
+  // Rashdul & antipoda dihitung per tahun di pool Web Worker; tiap baris tampil begitu tahunnya selesai.
+  const years = Array.from({length: SPAN}, (_, i) => y + i);
+  const perYear = useComputeEach(
+    "yearEvents",
+    years.map((yy) => [yy, yy, tz] as [number, number, number]),
+  );
+  const events = perYear.flatMap((r) => r ?? []);
+  const yearsPending = perYear.some((r) => r === null);
 
   const tables = (): ExportTable[] => {
     const cell = (s: ShadowTime | null) => (s ? `${hoursToTime(s.hours)}${s.sunUp ? "" : " (malam)"}` : "-");
@@ -334,7 +339,7 @@ export function QiblaView() {
           Rashdul kiblat: Matahari tepat di atas Ka&apos;bah, sehingga bayangan benda tegak di mana pun (yang sedang siang)
           membelakangi kiblat. Antipoda: Matahari di atas titik kebalikan Ka&apos;bah, bayangan menunjuk ke kiblat.
         </p>
-        {!yearData && <p className="mb-2 text-sm text-muted">Menghitung rashdul kiblat & antipoda…</p>}
+        {yearsPending && <p className="mb-2 text-sm text-muted">Menghitung rashdul kiblat & antipoda…</p>}
         <Table>
           <Table.ScrollContainer>
             <Table.Content aria-label="Rashdul kiblat dan antipoda" className="min-w-[760px]">
@@ -346,16 +351,23 @@ export function QiblaView() {
                 <Table.Column>Antipoda II</Table.Column>
               </Table.Header>
               <Table.Body>
-                {events.map((e) => (
-                  <Table.Row key={e.year}>
-                    <Table.Cell className="font-medium">{e.year}</Table.Cell>
-                    {[...e.rashdul, ...e.antipoda].map((ev, i) => (
-                      <Table.Cell key={i}>
-                        <EventCell e={ev} tz={tz} />
-                      </Table.Cell>
-                    ))}
-                  </Table.Row>
-                ))}
+                {years.map((yy, i) => {
+                  const e = perYear[i]?.[0];
+                  return (
+                    <Table.Row key={yy}>
+                      <Table.Cell className="font-medium">{yy}</Table.Cell>
+                      {[0, 1, 2, 3].map((j) => (
+                        <Table.Cell key={j}>
+                          {e ? (
+                            <EventCell e={[...e.rashdul, ...e.antipoda][j]!} tz={tz} />
+                          ) : (
+                            <span className="text-sm text-muted">{perYear[i] === null ? "Menghitung…" : "-"}</span>
+                          )}
+                        </Table.Cell>
+                      ))}
+                    </Table.Row>
+                  );
+                })}
               </Table.Body>
             </Table.Content>
           </Table.ScrollContainer>

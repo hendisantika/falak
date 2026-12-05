@@ -139,3 +139,38 @@ export function useCompute<K extends TaskName>(
   const previous = state?.data ?? null;
   return state?.key === key ? {data: state.data, previous, error: state.error} : {data: null, previous, error: null};
 }
+
+/**
+ * Banyak panggilan `task` sekaligus (mis. satu per tahun) yang dibagi ke pool worker; tiap hasil tampil
+ * begitu selesai. Elemen: hasil, `null` selama dihitung, atau `undefined` bila gagal.
+ */
+export function useComputeEach<K extends TaskName>(task: K, argsList: TaskArgs<K>[]): (TaskResult<K> | null | undefined)[] {
+  const keys = argsList.map((a) => JSON.stringify([task, a]));
+  const listKey = JSON.stringify(keys);
+  const [done, setDone] = useState<Record<string, TaskResult<K> | undefined>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    for (const key of JSON.parse(listKey) as string[]) {
+      if (cached(key) !== undefined) {
+        continue;
+      }
+      const [t, a] = JSON.parse(key) as [K, TaskArgs<K>];
+      runCompute(t, ...a).then(
+        (r) => !cancelled && setDone((d) => ({...d, [key]: r})),
+        () => !cancelled && setDone((d) => ({...d, [key]: undefined})),
+      );
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [listKey]);
+
+  return keys.map((k) => {
+    const hit = cached(k) as TaskResult<K> | undefined;
+    if (hit !== undefined) {
+      return hit;
+    }
+    return k in done ? done[k] : null;
+  });
+}

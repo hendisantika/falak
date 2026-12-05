@@ -105,6 +105,9 @@ test("Web Worker: rashdul kiblat & antipoda serta rashdul Bulan terisi", async (
   const years = page.getByLabel("Rashdul kiblat dan antipoda").getByRole("row");
   await expect(years).toHaveCount(6); // header + 5 tahun
   await expect(page.getByLabel("Rashdul kiblat dan antipoda")).toContainText("2026");
+  // Semua tahun selesai dihitung di worker (baris tampil satu per satu).
+  await expect(page.getByLabel("Rashdul kiblat dan antipoda")).not.toContainText("Menghitung", {timeout: 15_000});
+  await expect(page.getByLabel("Rashdul kiblat dan antipoda").getByRole("row").nth(1)).toContainText("Mei 2026");
   await expect(page.getByLabel("Rashdul kiblat Bulan 2026").getByRole("row").nth(1)).toBeVisible();
   expect(errors).toEqual([]);
 });
