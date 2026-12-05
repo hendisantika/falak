@@ -11,6 +11,15 @@
   --color-zamrud: var(--falak-zamrud);
   --color-kuningan: var(--falak-kuningan);
   --color-kuningan-muda: var(--falak-kuningan-muda);
+
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-strong: var(--sidebar-strong);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active-bg);
+  --color-sidebar-active-fg: var(--sidebar-active-fg);
+  --color-sidebar-active-ring: var(--sidebar-active-ring);
+  --color-sidebar-icon: var(--sidebar-icon-active);
 }
 
 /*
@@ -43,6 +52,63 @@
   --success-soft-foreground: #0b4f40;
   --link: var(--falak-zamrud);
   --focus: var(--falak-kuningan);
+
+  /* Sidebar (bawaan: langit malam) */
+  --sidebar-bg: var(--falak-malam);
+  --sidebar-fg: rgb(255 255 255 / 0.75);
+  --sidebar-strong: #ffffff;
+  --sidebar-hover: rgb(255 255 255 / 0.05);
+  --sidebar-active-bg: color-mix(in oklab, var(--falak-kuningan) 15%, transparent);
+  --sidebar-active-fg: var(--falak-kuningan-muda);
+  --sidebar-active-ring: color-mix(in oklab, var(--falak-kuningan) 40%, transparent);
+  --sidebar-icon-active: var(--falak-kuningan);
+  --sidebar-pattern-opacity: 0.25;
+}
+
+/*
+ * Tema "PERSIS Times" (seperti times.persis.or.id): hijau PERSIS tua bergradasi dengan aksen emas,
+ * latar abu kehijauan, kartu putih, sidebar terang dengan menu aktif hijau muda, huruf Poppins.
+ */
+:root[data-theme="persis"] {
+  --font-sans: var(--font-poppins), var(--font-geist-sans);
+
+  --falak-malam: #0f3d22;
+  --falak-malam-2: #1e5631;
+  --falak-zamrud: #1e6b3a;
+  --falak-kuningan: #d9a83a;
+  --falak-kuningan-muda: #f0c55b;
+
+  --background: #eef2ef;
+  --foreground: #1a2e20;
+  --surface: #ffffff;
+  --muted: #5f6f64;
+  --separator: #dfe7e1;
+  --default: #e6eee8;
+  --success-soft-foreground: #14532d;
+
+  --sidebar-bg: #ffffff;
+  --sidebar-fg: #4b5563;
+  --sidebar-strong: #14532d;
+  --sidebar-hover: #f1f6f2;
+  --sidebar-active-bg: #e3f1e6;
+  --sidebar-active-fg: #14532d;
+  --sidebar-active-ring: transparent;
+  --sidebar-icon-active: #1e6b3a;
+  --sidebar-pattern-opacity: 0;
+}
+
+/* Panel hero & kartu bergaya PERSIS Times: gradasi hijau, sudut lebih bulat, bayangan lembut. */
+:root[data-theme="persis"] .bg-malam {
+  background-image: linear-gradient(180deg, #1e5631 0%, #0f3d22 100%);
+}
+
+:root[data-theme="persis"] body {
+  font-family: var(--font-sans);
+  background-image: none;
+}
+
+:root[data-theme="persis"] aside.bg-sidebar {
+  border-right: 1px solid var(--separator);
 }
 
 /*
@@ -64,7 +130,22 @@
   font-family: var(--font-amiri), serif;
 }
 
+.sidebar-pattern {
+  opacity: var(--sidebar-pattern-opacity);
+}
+
 /* Fokus keyboard tetap terlihat di atas latar malam */
 :focus-visible {
   outline-color: var(--falak-kuningan);
+}
+
+/* Waktu shalat berikutnya di beranda: kotak emas solid seperti PERSIS Times. */
+:root[data-theme="persis"] section[aria-label="Hari ini"] li[aria-current="time"] {
+  background-color: var(--falak-kuningan);
+  color: #173a22;
+  --tw-ring-color: transparent;
+}
+
+:root[data-theme="persis"] section[aria-label="Hari ini"] li[aria-current="time"] * {
+  color: inherit;
 }

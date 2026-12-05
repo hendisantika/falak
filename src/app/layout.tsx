@@ -1,8 +1,9 @@
 import {Analytics} from "@vercel/analytics/next";
 import type {Metadata} from "next";
-import {Amiri, Geist, Geist_Mono} from "next/font/google";
+import {Amiri, Geist, Geist_Mono, Poppins} from "next/font/google";
 
 import {SettingsProvider} from "@/lib/settings";
+import {THEME_INIT_SCRIPT} from "@/lib/theme";
 
 import "./globals.css";
 
@@ -14,6 +15,14 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+/** Huruf tema "PERSIS Times"; tidak di-preload agar hanya diunduh bila tema itu dipakai. */
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  preload: false,
 });
 
 /** Naskh klasik untuk teks Arab, angka Hijriah, dan judul. */
@@ -35,9 +44,14 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: LayoutProps<"/">) {
   return (
     <html
-      className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} ${poppins.variable} h-full antialiased`}
       lang="id"
     >
+      <head>
+        {/* Pasang tema tersimpan sebelum render (data-theme di <html>) agar tidak berkedip. */}
+        <script dangerouslySetInnerHTML={{__html: THEME_INIT_SCRIPT}} />
+      </head>
       <body className="pattern-khatam-faint min-h-full bg-background text-foreground">
         <SettingsProvider>
           {children}

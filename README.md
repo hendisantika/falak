@@ -104,6 +104,15 @@ Pengaturan → **Adzan**: bila diaktifkan, adzan diputar saat waktu Subuh, Zuhur
 
 Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_VOICES` (`src/lib/adzan.ts`) dengan `src`. Sesuai PERSIS, adzan Subuh sama dengan waktu lain (tanpa *ash-shalatu khairun minan naum*), jadi satu rekaman dipakai untuk kelima waktu. Pastikan rekamannya berizin. Katalog saat ini: **Masjidil Haram** (`public/adzan/masjidil-haram.mp3`, dari aplikasi PERSIS), bawaan untuk kelima waktu.
 
+### Tema tampilan
+
+Pengaturan → **Tampilan** menyediakan dua tema:
+
+- **Falak** (bawaan): sidebar langit malam, aksen zamrud dan kuningan.
+- **PERSIS Times**: seperti times.persis.or.id, yaitu hijau PERSIS bergradasi dengan aksen emas, sidebar terang dan huruf Poppins.
+
+Pilihan langsung berlaku dan disimpan di `localStorage` (`falak/theme`). Skrip kecil di `<head>` memasang `data-theme` sebelum halaman dilukis, sehingga tidak ada kedipan. Warna diatur lewat variabel CSS di `src/app/globals.css` (`:root[data-theme="persis"]`). Poppins tidak di-preload, jadi hanya diunduh oleh pemakai tema itu.
+
 ### Tabel awal bulan Hijriah
 
 Supaya halaman seperti Beranda dan Waktu Shalat tidak memuat tabel teori Bulan ELPMPP02 (±1,2 MB terkompresi), awal bulan Hijriah 1–1799 H untuk keempat kriteria disimpan di `src/lib/hijri-table.ts`. Isinya hasil `CalendarService` dari persis-times dengan panjang bulan dipaksa 29–30 hari (library 0.1.1 memberi bulan tidak wajar di 1246–1276 H; perbaikannya dicatat saat tabel dibuat). Di luar rentang itu, halaman Konversi, Almanak, dan Perbandingan Kriteria memakai `CalendarService` langsung (`src/lib/hijri-precise.ts`). Catatan hilal (`src/lib/hilal-note.ts`) dimuat dinamis setelah kalender tampil. Buat ulang tabel setelah memperbarui persis-times:

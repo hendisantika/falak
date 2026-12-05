@@ -108,3 +108,18 @@ test("Web Worker: rashdul kiblat & antipoda serta rashdul Bulan terisi", async (
   await expect(page.getByLabel("Rashdul kiblat Bulan 2026").getByRole("row").nth(1)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("tema PERSIS Times: dipilih di Pengaturan, tersimpan, dan bisa dikembalikan", async ({page}) => {
+  await page.goto("/setting");
+  const html = page.locator("html");
+  await expect(html).not.toHaveAttribute("data-theme", /.+/);
+  await page.getByRole("radio", {name: /PERSIS Times/}).click();
+  await expect(html).toHaveAttribute("data-theme", "persis");
+  await page.goto("/qibla");
+  // Dipasang skrip <head> sebelum render: sidebar langsung putih.
+  await expect(html).toHaveAttribute("data-theme", "persis");
+  await expect(page.locator("aside").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.goto("/setting");
+  await page.getByRole("radio", {name: /^Falak/}).click();
+  await expect(html).not.toHaveAttribute("data-theme", /.+/);
+});

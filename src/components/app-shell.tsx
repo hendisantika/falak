@@ -55,13 +55,13 @@ function SidebarLinks({pathname, onNavigate}: {pathname: string; onNavigate?: ()
             className={
               "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors " +
               (active
-                ? "bg-kuningan/15 font-medium text-kuningan-muda ring-1 ring-kuningan/40"
-                : "text-white/75 hover:bg-white/5 hover:text-white")
+                ? "bg-sidebar-active font-medium text-sidebar-active-fg ring-1 ring-sidebar-active-ring"
+                : "text-sidebar-fg hover:bg-sidebar-hover hover:text-sidebar-strong")
             }
             href={item.href}
             onClick={onNavigate}
           >
-            <Icon className={"size-4 shrink-0 " + (active ? "text-kuningan" : "")} />
+            <Icon className={"size-4 shrink-0 " + (active ? "text-sidebar-icon" : "")} />
             {item.label}
           </Link>
         );
@@ -91,11 +91,11 @@ function FeatureTracker() {
 
 function Brand() {
   return (
-    <Link className="flex items-center gap-3 px-5 py-5 text-white" href="/">
+    <Link className="flex items-center gap-3 px-5 py-5 text-sidebar-strong" href="/">
       <KhatamStar className="size-9 shrink-0 text-kuningan" />
       <span className="leading-tight">
         <span className="font-arabic block text-2xl font-bold">فلك</span>
-        <span className="block text-xs text-white/60">Hisab &amp; rukyat</span>
+        <span className="block text-xs text-sidebar-fg">Hisab &amp; rukyat</span>
       </span>
     </Link>
   );
@@ -108,7 +108,7 @@ function SidebarBody({onNavigate}: {onNavigate?: () => void}) {
       <Brand />
       <OrnamentRule className="mx-5 mb-2 text-kuningan/70" />
       <Sidebar onNavigate={onNavigate} />
-      <div aria-hidden className="pattern-khatam mt-auto h-40 shrink-0 opacity-25 [mask-image:linear-gradient(to_bottom,transparent,black)]" />
+      <div aria-hidden className="pattern-khatam sidebar-pattern mt-auto h-40 shrink-0 [mask-image:linear-gradient(to_bottom,transparent,black)]" />
     </>
   );
 }
@@ -146,7 +146,7 @@ export function AppShell({children}: {children: ReactNode}) {
         <FeatureTracker />
       </Suspense>
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-malam lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-sidebar lg:flex">
         <SidebarBody />
       </aside>
 
@@ -159,11 +159,11 @@ export function AppShell({children}: {children: ReactNode}) {
             type="button"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto bg-malam shadow-xl">
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-y-auto bg-sidebar shadow-xl">
             <Button
               isIconOnly
               aria-label="Tutup menu"
-              className="absolute right-2 top-4 z-10 text-white"
+              className="absolute right-2 top-4 z-10 text-sidebar-strong"
               variant="ghost"
               onPress={() => setMobileOpen(false)}
             >

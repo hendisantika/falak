@@ -17,6 +17,7 @@ import type {Place} from "@/lib/geocode";
 import {CUSTOM_METHOD, DUHA_OPTIONS, HIGH_LATITUDE_OPTIONS, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
 import type {IhtiyathKey} from "@/lib/prayer-options";
 import {DEFAULT_SETTINGS, useSettings} from "@/lib/settings";
+import {THEMES, useTheme} from "@/lib/theme";
 import type {LocationSetting, PrayerSetting, SettingKey, Settings} from "@/lib/settings";
 
 type FormProps<K extends SettingKey> = {
@@ -506,12 +507,45 @@ function SectionForm<K extends SettingKey>({k}: {k: K}) {
   );
 }
 
+/** Pilihan tema tampilan; langsung berlaku & tersimpan di perangkat ini (tanpa tombol Simpan). */
+function ThemePicker() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <div aria-label="Tema tampilan" className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+      {THEMES.map((t) => {
+        const selected = theme === t.id;
+        return (
+          <button
+            key={t.id}
+            aria-checked={selected}
+            className={
+              "grid gap-2 rounded-2xl border p-3 text-left transition-colors " +
+              (selected ? "border-zamrud bg-zamrud/5 ring-1 ring-zamrud" : "border-separator hover:bg-default/60")
+            }
+            role="radio"
+            type="button"
+            onClick={() => setTheme(t.id)}
+          >
+            <span aria-hidden className="flex h-8 overflow-hidden rounded-lg ring-1 ring-separator">
+              {t.swatches.map((c) => (
+                <span key={c} className="flex-1" style={{background: c}} />
+              ))}
+            </span>
+            <span className="text-sm font-semibold">{t.label}</span>
+            <span className="text-xs text-muted">{t.description}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function SettingsPanel({expandAll = false}: {expandAll?: boolean}) {
   return (
     <Accordion
       allowsMultipleExpanded
       className="w-full"
-      defaultExpandedKeys={expandAll ? SECTIONS.map((s) => s.key) : []}
+      defaultExpandedKeys={expandAll ? [...SECTIONS.map((s) => s.key), "theme"] : []}
       variant="surface"
     >
       {SECTIONS.map((s) => (
@@ -531,6 +565,21 @@ export function SettingsPanel({expandAll = false}: {expandAll?: boolean}) {
           </Accordion.Panel>
         </Accordion.Item>
       ))}
+      <Accordion.Item id="theme">
+        <Accordion.Heading>
+          <Accordion.Trigger>
+            Tampilan
+            <Accordion.Indicator>
+              <ChevronDown />
+            </Accordion.Indicator>
+          </Accordion.Trigger>
+        </Accordion.Heading>
+        <Accordion.Panel>
+          <Accordion.Body>
+            <ThemePicker />
+          </Accordion.Body>
+        </Accordion.Panel>
+      </Accordion.Item>
     </Accordion>
   );
 }
