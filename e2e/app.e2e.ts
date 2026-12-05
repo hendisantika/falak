@@ -1,0 +1,100 @@
+/** Alur utama dengan setting bawaan (Jakarta Pusat) dan jam dipatok 5 Desember 2026 08.00 WIB. */
+import {expect, test} from "@playwright/test";
+import type {Page} from "@playwright/test";
+
+const NOW = new Date("2026-12-05T01:00:00Z");
+
+/** Gagal bila halaman melempar error JavaScript. */
+function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}
+
+test.beforeEach(async ({page}) => {
+  await page.clock.setFixedTime(NOW);
+});
+
+const ROUTES = [
+  "/",
+  "/shalat",
+  "/calendar",
+  "/convert",
+  "/masehi",
+  "/hilal",
+  "/qibla",
+  "/safar",
+  "/sun",
+  "/moon",
+  "/ephemeris",
+  "/celestial-sphere",
+  "/compare",
+  "/julian-day",
+  "/calc",
+  "/lunar-eclipse",
+  "/solar-eclipse",
+  "/setting",
+  "/privasi",
+];
+
+for (const route of ROUTES) {
+  test(`halaman ${route} tampil tanpa error`, async ({page}) => {
+    const errors = trackErrors(page);
+    const res = await page.goto(route);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("main")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(errors).toEqual([]);
+  });
+}
+
+test("beranda: jadwal hari ini sama dengan PERSIS Times", async ({page}) => {
+  await page.goto("/");
+  const list = page.locator("section[aria-label='Hari ini'] ul");
+  for (const [label, time] of [["Subuh", "04:06"], ["Zuhur", "11:45"], ["Asar", "15:11"], ["Magrib", "17:59"], ["Isya", "19:14"]]) {
+    await expect(list.locator("li").filter({hasText: new RegExp(`^${label}`)})).toContainText(time);
+  }
+});
+
+test("waktu shalat: baris 5 Desember 2026", async ({page}) => {
+  await page.goto("/shalat");
+  const row = page.getByLabel(/Jadwal waktu shalat/).getByRole("row", {name: "05", exact: true});
+  await expect(row).toContainText("04:06");
+  await expect(row).toContainText("19:14");
+});
+
+test("kiblat: Vincenty sebagai jarak acuan (FB-05)", async ({page}) => {
+  await page.goto("/qibla");
+  const table = page.getByLabel("Arah dan jarak kiblat per metode");
+  await expect(table.getByRole("row", {name: /Vincenty/})).toContainText("295°00'59");
+  await expect(table.getByRole("row", {name: /Vincenty/})).toContainText("jarak acuan");
+  await expect(table.getByRole("row", {name: /Spherical/})).toContainText("7.916,8");
+});
+
+test("gerhana Bulan: penumbra 0,0012 praktis tidak teramati (FB-12)", async ({page}) => {
+  await page.goto("/lunar-eclipse");
+  const row = page.getByRole("row", {name: /Shafar 1449/});
+  await expect(row).toContainText("0.0012");
+  await expect(row).toContainText("praktis tidak teramati");
+});
+
+test("konversi: tahun Masehi 1 tidak membuat halaman macet (FLK-C01)", async ({page}) => {
+  const errors = trackErrors(page);
+  await page.goto("/convert");
+  const year = page.getByLabel("Tahun").first();
+  await year.fill("1");
+  await year.press("Tab");
+  // Halaman tetap responsif: field lain masih bisa diisi.
+  await page.getByLabel("Tanggal").first().fill("2");
+  await expect(page.getByLabel("Tanggal").first()).toHaveValue("2");
+  expect(errors).toEqual([]);
+});
+
+test("setting: latitude di luar rentang ditolak dan Simpan nonaktif", async ({page}) => {
+  await page.goto("/setting");
+  const lat = page.getByLabel("Latitude");
+  await lat.fill("95");
+  await lat.press("Tab");
+  await expect(page.getByText("Latitude harus antara -90 dan 90.")).toBeVisible();
+  await expect(page.getByRole("button", {name: "Simpan"}).first()).toBeDisabled();
+});

@@ -122,7 +122,19 @@ bun run lint        # ESLint
 bun run typecheck   # next typegen + tsc
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) menjalankan ketiganya di setiap push ke `main` dan pull request, termasuk PR Dependabot.
+Test E2E (Playwright) berjalan pada build produksi di dua server:
+
+- **app:** tanpa env login, jadi seluruh fitur terbuka (perilaku bawaan `proxy.ts`). Jam browser dipatok 5 Des 2026 08.00 WIB untuk golden test jadwal.
+- **gate:** dengan env login palsu (tanpa Google & database), untuk menguji landing page, redirect `?next=` dan penolakan cookie palsu.
+
+Tidak ada jalan pintas login di kode aplikasi.
+
+```bash
+bunx playwright install chromium   # sekali
+bun run build && bun run test:e2e
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan ketiganya plus test E2E di setiap push ke `main` dan pull request, termasuk PR Dependabot.
 
 ## Struktur folder
 

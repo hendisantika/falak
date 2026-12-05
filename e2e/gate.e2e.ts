@@ -1,0 +1,26 @@
+/** Gerbang login (env login diset, tanpa sesi): tamu hanya melihat landing & halaman privasi. */
+import {expect, test} from "@playwright/test";
+
+test("tamu di beranda melihat landing page", async ({page}) => {
+  await page.goto("/");
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", {level: 1})).toContainText("Hisab & rukyat");
+});
+
+test("halaman fitur mengarah ke beranda dengan ?next=", async ({page}) => {
+  await page.goto("/shalat?bulan=1");
+  await expect(page).toHaveURL(`/?next=${encodeURIComponent("/shalat?bulan=1")}`);
+  await expect(page.getByRole("heading", {level: 1})).toContainText("Hisab & rukyat");
+});
+
+test("halaman privasi tetap terbuka", async ({page}) => {
+  const res = await page.goto("/privasi");
+  expect(res?.status()).toBe(200);
+  await expect(page).toHaveURL("/privasi");
+});
+
+test("cookie sesi palsu tidak dianggap login", async ({page, context, baseURL}) => {
+  await context.addCookies([{name: "falak_session", value: "bukan-sesi-sah", url: baseURL!}]);
+  await page.goto("/qibla");
+  await expect(page).toHaveURL(/\/\?next=%2Fqibla$/);
+});
