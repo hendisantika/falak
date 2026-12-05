@@ -106,12 +106,13 @@ Menambah rekaman: taruh file audio di `public/adzan/`, lalu daftarkan di `ADZAN_
 
 ### Tema tampilan
 
-Pengaturan → **Tampilan** menyediakan dua tema:
+Pengaturan → **Tampilan** menyediakan tiga tema:
 
 - **Falak** (bawaan): sidebar langit malam, aksen zamrud dan kuningan.
 - **PERSIS Times**: seperti times.persis.or.id, yaitu hijau PERSIS bergradasi dengan aksen emas, sidebar terang dan huruf Poppins.
+- **Gelap**: latar gelap untuk malam hari atau saat rukyat. `data-theme="dark"` juga mengaktifkan mode gelap bawaan HeroUI (field, overlay, kartu).
 
-Pilihan langsung berlaku dan disimpan di `localStorage` (`falak/theme`). Skrip kecil di `<head>` memasang `data-theme` sebelum halaman dilukis, sehingga tidak ada kedipan. Warna diatur lewat variabel CSS di `src/app/globals.css` (`:root[data-theme="persis"]`). Poppins tidak di-preload, jadi hanya diunduh oleh pemakai tema itu.
+Pilihan langsung berlaku dan disimpan di `localStorage` (`falak/theme`). Skrip kecil di `<head>` memasang `data-theme` sebelum halaman dilukis, sehingga tidak ada kedipan. Warna diatur lewat variabel CSS di `src/app/globals.css` (`:root[data-theme="persis"]`, `:root[data-theme="dark"]`). Poppins tidak di-preload, jadi hanya diunduh oleh pemakai tema itu.
 
 ### Tabel awal bulan Hijriah
 

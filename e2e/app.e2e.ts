@@ -147,3 +147,17 @@ test("Bola Langit tidak me-render terus-menerus saat diam", async ({page}) => {
   const after = await page.evaluate(() => (window as unknown as {__raf: number}).__raf);
   expect(after - before).toBe(0);
 });
+
+test("tema Gelap: latar gelap & komponen HeroUI ikut gelap", async ({page}) => {
+  await page.goto("/setting");
+  await page.getByRole("radio", {name: /^Gelap/}).click();
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.goto("/convert");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(7, 13, 24)");
+  // Judul halaman (text-malam) harus terang di latar gelap.
+  await expect(page.getByRole("heading", {level: 1})).toHaveCSS("color", "rgb(227, 235, 231)");
+  await page.goto("/setting");
+  await page.getByRole("radio", {name: /^Falak/}).click();
+  await expect(html).not.toHaveAttribute("data-theme", /.+/);
+});

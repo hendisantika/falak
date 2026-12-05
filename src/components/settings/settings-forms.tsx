@@ -511,7 +511,7 @@ function SectionForm<K extends SettingKey>({k}: {k: K}) {
 function ThemePicker() {
   const [theme, setTheme] = useTheme();
   return (
-    <div aria-label="Tema tampilan" className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+    <div aria-label="Tema tampilan" className="grid gap-2 sm:grid-cols-3" role="radiogroup">
       {THEMES.map((t) => {
         const selected = theme === t.id;
         return (

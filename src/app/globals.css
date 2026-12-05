@@ -97,6 +97,55 @@
   --sidebar-pattern-opacity: 0;
 }
 
+/*
+ * Tema "Gelap": palet Falak versi malam. `data-theme="dark"` juga mengaktifkan variabel gelap HeroUI
+ * (field, overlay, surface sekunder); variabel di bawah menimpa sebagian agar senada dengan Falak.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --falak-malam: #0b1526;
+  --falak-malam-2: #13223a;
+  --falak-zamrud: #2bb594;
+  --falak-kuningan: #d4ae5c;
+  --falak-kuningan-muda: #ecd9a6;
+
+  --background: #070d18;
+  --foreground: #e3ebe7;
+  --surface: #111b2a;
+  --muted: #94a5a0;
+  --separator: #22304a;
+  --default: #1a2638;
+  --accent: var(--falak-zamrud);
+  --accent-foreground: #04231b;
+  --success: #34c79f;
+  --success-soft: color-mix(in oklab, var(--falak-zamrud) 18%, transparent);
+  --success-soft-foreground: #9fe9d3;
+  --link: #5fd6b8;
+  --focus: var(--falak-kuningan);
+
+  --sidebar-bg: #0b1526;
+  --sidebar-pattern-opacity: 0.18;
+}
+
+/* Judul & angka berwarna "malam" menjadi teks terang (kecuali teks gelap di atas tombol emas). */
+:root[data-theme="dark"] .text-malam:not(.bg-kuningan) {
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] body {
+  background-image: none;
+}
+
+/* Teks peringatan merah/amber dipercerah agar kontrasnya cukup di latar gelap. */
+:root[data-theme="dark"] .text-amber-800 {
+  color: #f3cf86;
+}
+
+:root[data-theme="dark"] :is(.text-red-700, .text-red-600) {
+  color: #f59a9a;
+}
+
 /* Panel hero & kartu bergaya PERSIS Times: gradasi hijau, sudut lebih bulat, bayangan lembut. */
 :root[data-theme="persis"] .bg-malam {
   background-image: linear-gradient(180deg, #1e5631 0%, #0f3d22 100%);

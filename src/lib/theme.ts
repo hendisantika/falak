@@ -6,7 +6,7 @@
  */
 import {useCallback, useEffect, useState} from "react";
 
-export type ThemeId = "falak" | "persis";
+export type ThemeId = "falak" | "persis" | "dark";
 
 export const THEMES: {id: ThemeId; label: string; description: string; swatches: string[]}[] = [
   {id: "falak", label: "Falak", description: "Bawaan: sidebar langit malam, aksen zamrud & kuningan.", swatches: ["#13223a", "#0e6b57", "#c29a45", "#f2f5f2"]},
@@ -15,6 +15,12 @@ export const THEMES: {id: ThemeId; label: string; description: string; swatches:
     label: "PERSIS Times",
     description: "Seperti times.persis.or.id: hijau PERSIS & emas, sidebar terang, huruf Poppins.",
     swatches: ["#0f3d22", "#1e6b3a", "#d9a83a", "#eef2ef"],
+  },
+  {
+    id: "dark",
+    label: "Gelap",
+    description: "Latar gelap untuk malam hari atau ruang redup; nyaman saat rukyat dan hemat baterai layar OLED.",
+    swatches: ["#070d18", "#121c2b", "#2bb594", "#d4ae5c"],
   },
 ];
 
