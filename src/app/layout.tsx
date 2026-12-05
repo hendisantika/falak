@@ -3,7 +3,7 @@ import type {Metadata} from "next";
 import {Amiri, Geist, Geist_Mono, Poppins} from "next/font/google";
 
 import {SettingsProvider} from "@/lib/settings";
-import {THEME_INIT_SCRIPT} from "@/lib/theme";
+import {SERVER_THEME, THEME_INIT_SCRIPT} from "@/lib/theme";
 
 import "./globals.css";
 
@@ -17,12 +17,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/** Huruf tema "PERSIS Times"; tidak di-preload agar hanya diunduh bila tema itu dipakai. */
+/** Huruf tema "PERSIS Times" (tema bawaan), jadi di-preload. */
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  preload: false,
+  preload: true,
 });
 
 /** Naskh klasik untuk teks Arab, angka Hijriah, dan judul. */
@@ -45,6 +45,7 @@ export default function RootLayout({children}: LayoutProps<"/">) {
   return (
     <html
       suppressHydrationWarning
+      data-theme={SERVER_THEME}
       className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} ${poppins.variable} h-full antialiased`}
       lang="id"
     >

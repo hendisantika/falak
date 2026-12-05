@@ -8,6 +8,7 @@ import type {AdzanSetting} from "@/lib/adzan";
 import {DEFAULT_CRITERIA, isHijriCriteria} from "@/lib/hijri-criteria";
 import type {DuhaRule, HighLatitudeRule} from "@/lib/prayer-options";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
+import {useAutoThemeSync} from "@/lib/theme";
 
 export type LocationSetting = {
   id: number;
@@ -169,6 +170,7 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 export function SettingsProvider({children}: {children: ReactNode}) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
+  useAutoThemeSync();
 
   useEffect(() => {
     // Baca setting tersimpan setelah mount (localStorage hanya ada di browser).

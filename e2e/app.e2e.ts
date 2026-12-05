@@ -112,19 +112,39 @@ test("Web Worker: rashdul kiblat & antipoda serta rashdul Bulan terisi", async (
   expect(errors).toEqual([]);
 });
 
-test("tema PERSIS Times: dipilih di Pengaturan, tersimpan, dan bisa dikembalikan", async ({page}) => {
+test("tema PERSIS Times bawaan; Falak dipilih, tersimpan, dan bisa dikembalikan", async ({page}) => {
   await page.goto("/setting");
   const html = page.locator("html");
-  await expect(html).not.toHaveAttribute("data-theme", /.+/);
-  await page.getByRole("radio", {name: /PERSIS Times/}).click();
-  await expect(html).toHaveAttribute("data-theme", "persis");
-  await page.goto("/qibla");
-  // Dipasang skrip <head> sebelum render: sidebar langsung putih.
+  // Tanpa pilihan tersimpan: PERSIS Times, sidebar langsung putih.
   await expect(html).toHaveAttribute("data-theme", "persis");
   await expect(page.locator("aside").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await page.goto("/setting");
+  await expect(page.getByRole("radio", {name: /^PERSIS Times/})).toHaveAttribute("aria-checked", "true");
   await page.getByRole("radio", {name: /^Falak/}).click();
-  await expect(html).not.toHaveAttribute("data-theme", /.+/);
+  await expect(html).toHaveAttribute("data-theme", "falak");
+  await page.goto("/qibla");
+  // Dipasang skrip <head> sebelum render.
+  await expect(html).toHaveAttribute("data-theme", "falak");
+  await expect(page.locator("aside").first()).not.toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.goto("/setting");
+  await page.getByRole("radio", {name: /^PERSIS Times/}).click();
+  await expect(html).toHaveAttribute("data-theme", "persis");
+});
+
+test("tema Otomatis mengikuti mode terang/gelap perangkat", async ({page}) => {
+  await page.emulateMedia({colorScheme: "light"});
+  await page.goto("/setting");
+  const html = page.locator("html");
+  await page.getByRole("radio", {name: /^Otomatis/}).click();
+  await expect(html).toHaveAttribute("data-theme", "persis");
+  // Mode perangkat berganti saat halaman terbuka.
+  await page.emulateMedia({colorScheme: "dark"});
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  // Dimuat ulang dalam mode gelap: skrip <head> langsung memasang Gelap.
+  await page.goto("/convert");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(7, 13, 24)");
+  await page.emulateMedia({colorScheme: "light"});
+  await expect(html).toHaveAttribute("data-theme", "persis");
 });
 
 test("Bola Langit tidak me-render terus-menerus saat diam", async ({page}) => {
@@ -158,6 +178,6 @@ test("tema Gelap: latar gelap & komponen HeroUI ikut gelap", async ({page}) => {
   // Judul halaman (text-malam) harus terang di latar gelap.
   await expect(page.getByRole("heading", {level: 1})).toHaveCSS("color", "rgb(227, 235, 231)");
   await page.goto("/setting");
-  await page.getByRole("radio", {name: /^Falak/}).click();
-  await expect(html).not.toHaveAttribute("data-theme", /.+/);
+  await page.getByRole("radio", {name: /^PERSIS Times/}).click();
+  await expect(html).toHaveAttribute("data-theme", "persis");
 });
