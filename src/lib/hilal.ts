@@ -52,6 +52,7 @@ export function hisab(year: number, month: number, o: Observer, tbhHari = 0, ele
     temp: TEMP,
     tbhHari,
     optKriteria: 1,
+    koreksiTrue: true, // longitudeTrue Bulan geometris (tanpa nutasi), bukan apparent
   });
 }
 

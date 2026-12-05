@@ -1,4 +1,3 @@
-import {NutationCalculator} from "@persislabs/persis-times";
 import "@/lib/delta-t";
 
 import {dms, jdToDate} from "@/lib/astro/time";
@@ -15,19 +14,6 @@ export function deg(v: number | null | undefined, fixed = 2): string {
     return "-";
   }
   return (v >= 0 ? "+" : "") + dms(v, fixed);
-}
-
-const nutation = new NutationCalculator();
-
-/**
- * Bujur ekliptika sejati Bulan. persis-times 0.1.x mengisi `longitudeTrue` dengan nilai apparent
- * (sudah termasuk nutasi Δψ), jadi bila keduanya sama, True = Apparent − Δψ (Meeus bab 22 & 47).
- */
-export function moonTrueLongitude(trueLon: number, apparentLon: number, jd: number): number {
-  if (trueLon !== apparentLon) {
-    return trueLon;
-  }
-  return (((apparentLon - nutation.nutationInLongitude(jd)) % 360) + 360) % 360;
 }
 
 /** JD (UT) → waktu lokal (offset menit). */
@@ -138,7 +124,7 @@ export function hisabSections(r: HisabAwalBulanResult, offset: number, view: {su
     fields:
       view.moon === "geo"
         ? [
-            {label: "True Longitude", value: deg(moonTrueLongitude(mg.longitudeTrue, mg.longitudeApparent, r.sunsetJD))},
+            {label: "True Longitude", value: deg(mg.longitudeTrue)},
             {label: "True Latitude", value: deg(mg.latitudeTrue)},
             {label: "Apparent Longitude", value: deg(mg.longitudeApparent)},
             {label: "Apparent Latitude", value: deg(mg.latitudeApparent)},

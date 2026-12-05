@@ -8,7 +8,7 @@
         "@gravity-ui/icons": "^2.24.0",
         "@heroui/react": "^3.2.8",
         "@heroui/styles": "^3.2.8",
-        "@persislabs/persis-times": "^0.1.1",
+        "@persislabs/persis-times": "^0.2.0",
         "@vercel/analytics": "^2.0.1",
         "iron-session": "^9.1.1",
         "jspdf": "^4.2.1",
@@ -224,7 +224,7 @@
 
     "@nolyfill/is-core-module": ["@nolyfill/is-core-module@1.0.39", "", {}, "sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA=="],
 
-    "@persislabs/persis-times": ["@persislabs/persis-times@0.1.1", "", {}, "sha512-77x3PLYU+cYfEjjSNfS3qkdOXBd5ETj5U53kAxqtXPnOm4vnifdGnTunamBXbrYwp2y6PFkvw+IuXmOwmUff9A=="],
+    "@persislabs/persis-times": ["@persislabs/persis-times@0.2.0", "", {}, "sha512-QENwFLHSWWKHxYYgNe7selLyPzLdn8JMPx2tD1Z2xI96bEpRHVF++MPaDs7ReLB9R8qMlzWZR/+SIVSCFonS/w=="],
 
     "@playwright/test": ["@playwright/test@1.65.2", "", { "dependencies": { "playwright": "1.65.2" }, "bin": { "playwright": "cli.js" } }, "sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg=="],
 

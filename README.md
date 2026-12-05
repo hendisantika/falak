@@ -117,7 +117,7 @@ Pilihan langsung berlaku dan disimpan di `localStorage` (`falak/theme`). Skrip k
 
 ### Tabel awal bulan Hijriah
 
-Supaya halaman seperti Beranda dan Waktu Shalat tidak memuat tabel teori Bulan ELPMPP02 (±1,2 MB terkompresi), awal bulan Hijriah 1–1799 H untuk keempat kriteria disimpan di `src/lib/hijri-table.ts`. Isinya hasil `CalendarService` dari persis-times dengan panjang bulan dipaksa 29–30 hari (library 0.1.1 memberi bulan tidak wajar di 1246–1276 H; perbaikannya dicatat saat tabel dibuat). Di luar rentang itu, halaman Konversi, Almanak, dan Perbandingan Kriteria memakai `CalendarService` langsung (`src/lib/hijri-precise.ts`). Catatan hilal (`src/lib/hilal-note.ts`) dimuat dinamis setelah kalender tampil. Buat ulang tabel setelah memperbarui persis-times:
+Supaya halaman seperti Beranda dan Waktu Shalat tidak memuat tabel teori Bulan ELPMPP02 (±1,2 MB terkompresi), awal bulan Hijriah 1–1799 H untuk keempat kriteria disimpan di `src/lib/hijri-table.ts`. Isinya hasil `CalendarService` dari persis-times dengan ΔT model "koreksi" (≥ 0.2.0). Model ΔT bawaan library, yang identik dengan Dart, salah ketik koefisien di 1800–1860 sehingga panjang bulan 1246–1276 H tidak wajar ([falak-libs#21](https://github.com/PersisLabs/falak-libs/issues/21)). Panjang bulan tetap dijaga 29–30 hari, dan setiap perbaikan dicatat saat tabel dibuat. Di luar rentang itu, halaman Konversi, Almanak, dan Perbandingan Kriteria memakai `CalendarService` langsung (`src/lib/hijri-precise.ts`). Catatan hilal (`src/lib/hilal-note.ts`) dimuat dinamis setelah kalender tampil. Buat ulang tabel setelah memperbarui persis-times:
 
 ```bash
 bun run gen:hijri   # ±5 menit

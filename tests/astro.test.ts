@@ -1,7 +1,6 @@
 /** Golden test hisab (sheet QA "Verifikasi Akurasi"): kiblat, safar, hilal, ΔT, kalkulator, login. */
 import {describe, expect, test} from "bun:test";
 
-import {moonTrueLongitude} from "@/app/(app)/hilal/[month]/hilal-calc";
 import {hisab} from "@/lib/hilal";
 import {qiblaDirections} from "@/lib/qibla";
 import {safarDistance} from "@/lib/safar";
@@ -33,10 +32,11 @@ describe("hisab", () => {
     expect(wib(r.geojdIjtimak)).toBe("2027-02-06 22:56:07");
   });
 
-  test("True Longitude Bulan = Apparent − Δψ (FLK-m09)", () => {
+  test("True Longitude Bulan geometris: Apparent − True = Δψ + aberasi (FLK-m09)", () => {
     const r = hisab(1448, 9, {...JKT}, 1);
-    const diff = (r.moonGeo.longitudeApparent - moonTrueLongitude(r.moonGeo.longitudeTrue, r.moonGeo.longitudeApparent, r.sunsetJD)) * 3600;
-    expect(diff).toBeCloseTo(12.24, 1);
+    const diff = (r.moonGeo.longitudeApparent - r.moonGeo.longitudeTrue) * 3600;
+    // Δψ = 12,24″ dikurangi aberasi Bulan ±0,7″ (opsi koreksiTrue persis-times 0.2.0).
+    expect(diff).toBeCloseTo(11.57, 1);
   });
 
   test("kalkulator", () => {

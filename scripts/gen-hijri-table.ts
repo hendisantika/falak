@@ -10,8 +10,10 @@ import {writeFileSync} from "node:fs";
 
 import {CalendarService} from "@persislabs/persis-times";
 
-// Mulai 1 H. Library 0.1.1 memberi panjang bulan tidak wajar di 1246–1276 H (sekitar 1830–1860 M),
-// mis. Syaban 1273 H dimulai sebelum Rajab dan bulan 31 hari pada Turki/KHGT; di sini panjang bulan
+import "../src/lib/delta-t"; // ΔT model "koreksi" (persis-times ≥ 0.2.0)
+
+// Mulai 1 H. Dengan ΔT model Dart, library memberi panjang bulan tidak wajar di 1246–1276 H (salah ketik
+// koefisien ΔT 1800–1860, falak-libs#21); model "koreksi" memperbaikinya. Pengaman tetap ada: panjang bulan
 // dipaksa 29–30 hari (awal bulan berikutnya digeser seminimal mungkin) dan setiap perbaikan dicatat.
 const FIRST_YEAR = 1;
 const YEARS = 1799;
@@ -61,7 +63,7 @@ for (const [name, abq] of Object.entries(ABQ)) {
 const body = `/**
  * DIBUAT OTOMATIS oleh scripts/gen-hijri-table.ts — jangan diedit manual.
  * Awal bulan Hijriah ${FIRST_YEAR}–${FIRST_YEAR + YEARS - 1} H dari CalendarService @persislabs/persis-times
- * (panjang bulan dipaksa 29–30 hari; anomali library di 1246–1276 H diperbaiki):
+ * dengan ΔT model "koreksi" (panjang bulan dijaga 29–30 hari):
  * \`start\` = JDN 1 Muharram ${FIRST_YEAR} H, \`bits\` = base64 panjang bulan berurutan (bit 1 = 30 hari).
  */
 export const HIJRI_TABLE_FIRST_YEAR = ${FIRST_YEAR};

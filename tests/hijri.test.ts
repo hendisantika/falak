@@ -30,9 +30,10 @@ describe("kalender Hijriah", () => {
     expect(Date.now() - t).toBeLessThan(5000);
   });
 
-  test("Rajab & Syaban 1273 H (FLK-M03)", () => {
-    expect(formatGregorian(monthInfo("MABIMS", 1273, 7).start)).toBe("Jumat, 27 Februari 1857");
-    expect(formatGregorian(monthInfo("MABIMS", 1273, 8).start)).toBe("Sabtu, 28 Maret 1857");
+  test("Rajab & Syaban 1273 H dengan ΔT koreksi (FLK-M03, falak-libs#21)", () => {
+    // Ijtimak Rajab 24/2/1857 19.00 WIB, Syaban 26/3/1857 05.28 WIB.
+    expect(formatGregorian(monthInfo("MABIMS", 1273, 7).start)).toBe("Kamis, 26 Februari 1857");
+    expect(formatGregorian(monthInfo("MABIMS", 1273, 8).start)).toBe("Jumat, 27 Maret 1857");
   });
 
   test("Turki/KHGT tanpa tanggal 31 (FLK-M04)", () => {

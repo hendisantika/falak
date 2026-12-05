@@ -26,8 +26,6 @@ const dynTime = new DynamicalTime();
 const sun = new SunFunction();
 const moon = new MoonFunction();
 
-/** Jari-jari ekuator WGS84 yang dipakai QiblaService untuk jarak spherical (km). */
-const LIBRARY_SPHERE_RADIUS_KM = 6378.137;
 /**
  * Jari-jari rata-rata Bumi (km). Bola dengan jari-jari ekuator memberi jarak ±0,1% terlalu panjang
  * (Jakarta: 7.925,7 vs Vincenty 7.919,0 km); jari-jari rata-rata lebih dekat ke geodesik (7.916,8 km).
@@ -50,7 +48,7 @@ export function qiblaDirections(loc: LatLon): QiblaDirection[] {
     {
       method: "spherical",
       azimuth: arah.arahQiblatSpherical(lon, lat),
-      distanceKm: (arah.jarakQiblatSpherical(lon, lat) / LIBRARY_SPHERE_RADIUS_KM) * MEAN_EARTH_RADIUS_KM,
+      distanceKm: arah.jarakQiblatSphericalRataRata(lon, lat, MEAN_EARTH_RADIUS_KM),
     },
     {method: "ellipsoid", azimuth: arah.arahQiblaWithEllipsoidCorrection(lon, lat), distanceKm: arah.jarakQiblatEllipsoid(lon, lat)},
     {method: "vincenty", azimuth: arah.arahQiblaVincenty(lon, lat, "PtoQ"), distanceKm: arah.arahQiblaVincenty(lon, lat, "Dist") / 1e3},

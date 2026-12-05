@@ -40,6 +40,7 @@ export function hilalNote(
     temp: 10,
     tbhHari: 0,
     optKriteria: 1,
+    koreksiTrue: true, // longitudeTrue Bulan geometris (tanpa nutasi), bukan apparent
   });
   return {
     conjunction: r.geojdIjtimak,

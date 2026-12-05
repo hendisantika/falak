@@ -73,17 +73,15 @@ export const HIGH_LATITUDE_OPTIONS: {id: HighLatitudeRule; label: string; descri
 ];
 
 /**
- * Koreksi sudut metode bawaan persis-times 0.1.x. ISNA (Fiqh Council of North America) memakai
- * Subuh 15° dan Isya 15°, seperti praytimes.org dan library adhan; library menulis 18°/18°.
+ * Metode bawaan PERSIS Times. Entri ISNA bawaan library tertulis 18°/18° (sama dengan Dart); dipakai sudut
+ * ketetapannya, 15°/15° (`PrayerMethod.islamicSocietyNorthAmerica15`), dengan nama lama agar setelan tersimpan tetap cocok.
  */
-export const METHOD_ANGLE_FIXES: Record<string, {hmSubuh: number; hmIsya: number}> = {
-  "Islamic Society of North America": {hmSubuh: -15, hmIsya: -15},
-};
-
-/** Metode bawaan PERSIS Times dengan koreksi sudut di atas. */
 export const PREDEFINED_METHODS: PrayerMethod[] = PrayerMethod.predefined.map((m) => {
-  const fix = METHOD_ANGLE_FIXES[m.name];
-  return fix ? PrayerMethod.custom(m.name, fix.hmSubuh, fix.hmIsya) : m;
+  if (m === PrayerMethod.islamicSocietyNorthAmerica) {
+    const isna = PrayerMethod.islamicSocietyNorthAmerica15;
+    return PrayerMethod.custom(m.name, isna.hmSubuh, isna.hmIsya);
+  }
+  return m;
 });
 
 /** Pilihan metode: 9 metode bawaan PERSIS Times + kustom. */
