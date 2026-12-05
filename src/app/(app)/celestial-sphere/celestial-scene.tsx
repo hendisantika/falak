@@ -448,6 +448,8 @@ type Scene3 = {
   earthEquator: THREE.Line;
   observer: THREE.Group;
   labels: Map<string, THREE.Texture>;
+  /** Minta satu frame (render sesuai permintaan, bukan loop 60 fps terus-menerus). */
+  request: () => void;
 };
 
 export function CelestialScene({state, options, ref}: {state: SphereState; options: SceneOptions; ref?: Ref<CelestialSceneHandle>}) {
@@ -456,7 +458,8 @@ export function CelestialScene({state, options, ref}: {state: SphereState; optio
 
   useEffect(() => {
     const el = box.current!;
-    const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+    // Tanpa preserveDrawingBuffer: unduh PNG me-render ulang tepat sebelum toDataURL.
+    const renderer = new THREE.WebGLRenderer({antialias: true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x0b1120);
     el.appendChild(renderer.domElement);
@@ -483,7 +486,7 @@ export function CelestialScene({state, options, ref}: {state: SphereState; optio
 
     // Bola bumi bertekstur + ekuator bumi.
     const earth = new THREE.Group();
-    const tex = new THREE.TextureLoader().load("/images/earth_1600.jpg");
+    const tex = new THREE.TextureLoader().load("/images/earth_1600.jpg", () => request());
     tex.colorSpace = THREE.SRGBColorSpace;
     earth.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({map: tex})));
     const earthEquator = new THREE.Line(
@@ -494,7 +497,24 @@ export function CelestialScene({state, options, ref}: {state: SphereState; optio
     const observer = observerFigure();
     const group = new THREE.Group();
     scene.add(sphere, ground, earth, observer, group);
-    s.current = {renderer, scene, camera, controls, group, ground, earth, earthEquator, observer, labels: new Map()};
+    // Render sesuai permintaan: frame baru hanya saat kamera bergerak (termasuk sisa damping), scene
+    // dibangun ulang, tekstur selesai dimuat, atau ukuran berubah. Hemat CPU/GPU & baterai saat diam.
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      const moving = controls.update();
+      renderer.render(scene, camera);
+      if (moving) {
+        request();
+      }
+    };
+    function request() {
+      if (!raf) {
+        raf = requestAnimationFrame(frame);
+      }
+    }
+    controls.addEventListener("change", request);
+    s.current = {renderer, scene, camera, controls, group, ground, earth, earthEquator, observer, labels: new Map(), request};
 
     const resize = () => {
       const w = el.clientWidth;
@@ -502,19 +522,14 @@ export function CelestialScene({state, options, ref}: {state: SphereState; optio
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      request();
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(el);
-    let raf = 0;
-    const loop = () => {
-      controls.update();
-      renderer.render(scene, camera);
-      raf = requestAnimationFrame(loop);
-    };
-    loop();
     return () => {
       cancelAnimationFrame(raf);
+      controls.removeEventListener("change", request);
       ro.disconnect();
       disposeGroup(group);
       disposeGroup(earth);
@@ -546,6 +561,7 @@ export function CelestialScene({state, options, ref}: {state: SphereState; optio
     st.earthEquator.visible = !!options.lines.earthEquator;
     st.observer.visible = options.observer;
     st.observer.position.y = options.earth ? options.earthSize : 0;
+    st.request();
   }, [state, options]);
 
   useImperativeHandle(ref, () => ({
@@ -555,6 +571,7 @@ export function CelestialScene({state, options, ref}: {state: SphereState; optio
         st.camera.position.copy(VIEWS[view]);
         st.controls.target.set(0, 0, 0);
         st.controls.update();
+        st.request();
       }
     },
     downloadPNG(filename) {

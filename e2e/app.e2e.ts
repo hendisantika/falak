@@ -126,3 +126,24 @@ test("tema PERSIS Times: dipilih di Pengaturan, tersimpan, dan bisa dikembalikan
   await page.getByRole("radio", {name: /^Falak/}).click();
   await expect(html).not.toHaveAttribute("data-theme", /.+/);
 });
+
+test("Bola Langit tidak me-render terus-menerus saat diam", async ({page}) => {
+  await page.clock.install({time: NOW});
+  await page.addInitScript(() => {
+    const w = window as unknown as {__raf: number};
+    w.__raf = 0;
+    const orig = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => {
+      w.__raf++;
+      return orig(cb);
+    };
+  });
+  await page.goto("/celestial-sphere");
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.clock.runFor(3000);
+  const before = await page.evaluate(() => (window as unknown as {__raf: number}).__raf);
+  await page.clock.runFor(2000);
+  const after = await page.evaluate(() => (window as unknown as {__raf: number}).__raf);
+  expect(after - before).toBe(0);
+});
