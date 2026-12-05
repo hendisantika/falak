@@ -2,7 +2,7 @@
  * Arah kiblat, bayangan kiblat harian, rashdul kiblat (Matahari & Bulan) dan antipoda Ka'bah
  * dari `QiblaService` @persislabs/persis-times — sama dengan menu Arah Kiblat PERSIS Times.
  */
-import {ArahKiblat, DynamicalTime, JulianDay, MoonFunction, QiblaService, SunFunction} from "@persislabs/persis-times";
+import {ArahKiblat, DynamicalTime, JulianDay, QiblaService, SunFunction} from "@persislabs/persis-times";
 import "@/lib/delta-t";
 import type {QiblaEventResult} from "@persislabs/persis-times";
 
@@ -24,7 +24,6 @@ const arah = new ArahKiblat();
 const julian = new JulianDay();
 const dynTime = new DynamicalTime();
 const sun = new SunFunction();
-const moon = new MoonFunction();
 
 /**
  * Jari-jari rata-rata Bumi (km). Bola dengan jari-jari ekuator memberi jarak ±0,1% terlalu panjang
@@ -107,45 +106,10 @@ export function yearEvents(from: number, to: number, tzHours: number): YearEvent
   }));
 }
 
-/** Batas selisih deklinasi Bulan − lintang Ka'bah (sama dengan `rashdulQiblatBulan` persis-times). */
-const MOON_DEC_LIMIT = 0.5;
-/** Laju rata-rata sudut waktu Bulan (derajat/hari). */
-const MOON_LHA_RATE = 347.81;
-
-function wrap180(v: number) {
-  return ((((v + 180) % 360) + 360) % 360) - 180;
-}
-
-function moonLhaKaaba(jd: number) {
-  return wrap180(moon.moonGeocentricGreenwichHourAngle(jd, dynTime.deltaT(jd)) + KAABA.lon);
-}
-
 /**
  * Rashdul kiblat Bulan: Bulan berkulminasi atas di Makkah dengan deklinasi ≤ 0,5° dari lintang Ka'bah.
- *
- * Tidak memakai `getRashdulBulanRange` persis-times 0.1.1: waktu hasilnya bergeser ±12 jam (sudut waktu Bulan
- * di Makkah ±173°, yaitu kulminasi bawah). Di sini kulminasi atas dicari langsung dari sudut waktu Bulan
- * (`MoonFunction`, persis-times) dengan iterasi Newton.
+ * Memakai opsi `koreksi` persis-times ≥ 0.3.0; tanpa opsi itu (perilaku Dart) hasilnya kulminasi bawah, ±12 jam.
  */
 export function moonRashdul(year: number, tzHours: number): QiblaEventResult[] {
-  const start = julian.kmjd(1, 1, year, 0, 0);
-  const end = julian.kmjd(1, 1, year + 1, 0, 0);
-  const events: QiblaEventResult[] = [];
-  // Langkah < 1 hari Bulan (24j 50m) agar tidak ada kulminasi yang terlewat; duplikat dibuang.
-  for (let jd0 = start; jd0 < end; jd0 += 1) {
-    let jd = jd0 - moonLhaKaaba(jd0) / MOON_LHA_RATE;
-    for (let i = 0; i < 4; i++) {
-      jd -= moonLhaKaaba(jd) / MOON_LHA_RATE;
-    }
-    if (jd < start || jd >= end || events.some((e) => Math.abs(e.jd - jd) < 0.5)) {
-      continue;
-    }
-    const dec = moon.moonGeocentricDeclination(jd, dynTime.deltaT(jd));
-    const diff = Math.abs(dec - KAABA.lat);
-    if (diff <= MOON_DEC_LIMIT) {
-      const local = jd + 0.5 + tzHours / 24;
-      events.push({jd, jamDes: (local - Math.floor(local)) * 24, tinggi: 90 - diff, deklinasi: dec});
-    }
-  }
-  return events.sort((a, b) => a.jd - b.jd);
+  return arah.rashdulQiblatBulan(year, tzHours, {koreksi: true});
 }
