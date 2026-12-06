@@ -12,6 +12,7 @@ import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
 import {CheckboxField, NumberField, SelectField} from "@/components/ui";
 import {HIJRI_CRITERIA} from "@/lib/hijri-criteria";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
+import {DeviceLocationError, locateDevice} from "@/lib/device-location";
 import {fetchElevation, nearestTimezone, searchPlaces} from "@/lib/geocode";
 import type {Place} from "@/lib/geocode";
 import {CUSTOM_METHOD, DUHA_OPTIONS, HIGH_LATITUDE_OPTIONS, IHTIYATH_KEYS, METHOD_OPTIONS, PRAYER_LABELS} from "@/lib/prayer-options";
@@ -198,11 +199,32 @@ export function locationErrors(loc: LocationSetting): Partial<Record<"lat" | "lo
   return errors;
 }
 
+const LOCATION_MODES = [
+  {auto: true, label: "Otomatis", description: "Ikuti lokasi perangkat (GPS); diperbarui setiap aplikasi dibuka."},
+  {auto: false, label: "Manual", description: "Cari tempat, pilih kota, atau isi koordinat sendiri."},
+] as const;
+
 export function LocationForm({value, onChange}: FormProps<"location">) {
-  const set = (patch: Partial<LocationSetting>) => onChange({...value, ...patch});
+  // Setiap perubahan manual mematikan mode otomatis.
+  const set = (patch: Partial<LocationSetting>) => onChange({...value, ...patch, auto: false});
   const errors = locationErrors(value);
   const selectedKey = LOCATIONS.some((l) => l.id === value.id) ? value.id : null;
   const bias = useMemo(() => ({lat: value.lat, lon: value.lon}), [value.lat, value.lon]);
+  const auto = value.auto === true;
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+
+  async function fromDevice() {
+    setLocating(true);
+    setGeoError(null);
+    try {
+      onChange({...(await locateDevice()), auto: true});
+    } catch (e) {
+      setGeoError(e instanceof DeviceLocationError ? e.message : "Lokasi perangkat tidak dapat diambil.");
+    } finally {
+      setLocating(false);
+    }
+  }
 
   async function pickPlace(place: Place) {
     const height = await fetchElevation(place.lat, place.lon);
@@ -217,8 +239,83 @@ export function LocationForm({value, onChange}: FormProps<"location">) {
     });
   }
 
+  const modePicker = (
+    <div aria-label="Cara menentukan lokasi" className="grid gap-2 sm:col-span-2 sm:grid-cols-2" role="radiogroup">
+      {LOCATION_MODES.map((m) => {
+        const selected = auto === m.auto;
+        return (
+          <button
+            key={m.label}
+            aria-checked={selected}
+            className={
+              "grid gap-1 rounded-2xl border p-3 text-left transition-colors " +
+              (selected ? "border-zamrud bg-zamrud/5 ring-1 ring-zamrud" : "border-separator hover:bg-default/60")
+            }
+            disabled={locating}
+            role="radio"
+            type="button"
+            onClick={() => {
+              if (m.auto && !auto) {
+                void fromDevice();
+              } else if (!m.auto && auto) {
+                setGeoError(null);
+                onChange({...value, auto: false});
+              }
+            }}
+          >
+            <span className="text-sm font-semibold">{m.label}</span>
+            <span className="text-xs text-muted">{m.description}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const status = (
+    <>
+      {locating && (
+        <p className="flex items-center gap-2 text-sm text-muted sm:col-span-2">
+          <Spinner size="sm" /> Mengambil lokasi perangkat...
+        </p>
+      )}
+      {geoError && <p className="text-sm text-danger sm:col-span-2">{geoError}</p>}
+    </>
+  );
+
+  if (auto) {
+    const tz = TIMEZONES.find((t) => t.id === value.timezone);
+    return (
+      <div className="grid gap-4 sm:grid-cols-2">
+        {modePicker}
+        {status}
+        <dl className="grid gap-x-4 gap-y-1 rounded-xl bg-default/40 px-4 py-3 text-sm sm:col-span-2 sm:grid-cols-[auto_1fr]">
+          <dt className="text-muted">Lokasi</dt>
+          <dd className="font-medium">{value.name || "Lokasi perangkat"}</dd>
+          <dt className="text-muted">Koordinat</dt>
+          <dd className="font-mono tabular-nums">
+            {value.lat.toFixed(6)}, {value.lon.toFixed(6)}
+          </dd>
+          <dt className="text-muted">Ketinggian</dt>
+          <dd className="tabular-nums">{value.height} m</dd>
+          <dt className="text-muted">Timezone</dt>
+          <dd>
+            {value.timezone}
+            {tz ? ` (UTC${tz.offset >= 0 ? "+" : ""}${tz.offset / 60})` : ""}
+          </dd>
+        </dl>
+        <div className="sm:col-span-2">
+          <Button isDisabled={locating} size="sm" variant="secondary" onPress={() => void fromDevice()}>
+            Perbarui dari perangkat
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      {modePicker}
+      {status}
       <div className="sm:col-span-2">
         <PlaceSearch bias={bias} onPick={pickPlace} />
       </div>

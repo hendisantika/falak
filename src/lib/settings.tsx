@@ -5,6 +5,7 @@ import type {ReactNode} from "react";
 
 import {DEFAULT_ADZAN} from "@/lib/adzan";
 import type {AdzanSetting} from "@/lib/adzan";
+import {distanceKm, locateDevice} from "@/lib/device-location";
 import {DEFAULT_CRITERIA, isHijriCriteria} from "@/lib/hijri-criteria";
 import type {DuhaRule, HighLatitudeRule} from "@/lib/prayer-options";
 import type {HijriCriteria} from "@/lib/hijri-criteria";
@@ -20,6 +21,8 @@ export type LocationSetting = {
   offset: number;
   /** Ketinggian tempat (meter). */
   height: number;
+  /** true = lokasi diambil otomatis dari perangkat (diperbarui tiap aplikasi dibuka); false/kosong = manual. */
+  auto?: boolean;
 };
 
 export type PrayerIhtiyath = {
@@ -196,6 +199,31 @@ export function SettingsProvider({children}: {children: ReactNode}) {
       // storage tidak tersedia
     }
   }, []);
+
+  // Mode lokasi otomatis: perbarui dari perangkat sekali setiap aplikasi dibuka, bila sudah pindah > 1 km.
+  const autoLocation = ready && settings.location.auto === true;
+  useEffect(() => {
+    if (!autoLocation) {
+      return;
+    }
+    let cancelled = false;
+    locateDevice()
+      .then((loc) => {
+        if (cancelled) {
+          return;
+        }
+        const current = readStorage("location");
+        if (current.auto && distanceKm(current, loc) > 1) {
+          save("location", {...loc, auto: true});
+        }
+      })
+      .catch(() => {
+        // izin ditolak / GPS mati: tetap pakai lokasi terakhir
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [autoLocation, save]);
 
   const value = useMemo(() => ({...settings, ready, save}), [settings, ready, save]);
 
