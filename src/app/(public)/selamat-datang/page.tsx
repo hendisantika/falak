@@ -45,8 +45,9 @@ export default function LandingPage() {
         />
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:px-6 md:py-24">
           <div className="grid gap-6">
-            <p className="font-arabic justify-self-start text-2xl text-kuningan-muda" dir="rtl" lang="ar">
-              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            <p className="justify-self-start leading-tight text-kuningan-muda">
+              <span className="block text-2xl font-bold tracking-wide">PERSIS Times</span>
+              <span className="block text-sm font-semibold uppercase tracking-[0.25em] text-kuningan-muda/80">DHR PERSIS</span>
             </p>
             <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               Hisab &amp; rukyat <span className="text-kuningan-muda">dalam satu aplikasi</span>

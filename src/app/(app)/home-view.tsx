@@ -111,8 +111,9 @@ export function HomeView() {
         />
         <Crescent className="absolute -right-5 -top-5 -z-10 size-24 text-kuningan-muda/35 sm:right-6 sm:top-4 sm:size-40 sm:text-kuningan-muda/90" />
 
-        <p className="font-arabic text-center text-2xl leading-loose text-kuningan-muda sm:text-3xl" dir="rtl" lang="ar">
-          بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        <p className="text-center leading-tight text-kuningan-muda">
+          <span className="block text-2xl font-bold tracking-wide sm:text-3xl">PERSIS Times</span>
+          <span className="block text-sm font-semibold uppercase tracking-[0.25em] text-kuningan-muda/80">DHR PERSIS</span>
         </p>
         <OrnamentRule className="mx-auto mb-6 mt-1 max-w-xs" />
 
