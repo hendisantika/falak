@@ -134,7 +134,7 @@ test("tema Otomatis mengikuti mode terang/gelap perangkat", async ({page}) => {
   await page.emulateMedia({colorScheme: "light"});
   await page.goto("/setting");
   const html = page.locator("html");
-  await page.getByRole("radio", {name: /^Otomatis/}).click();
+  await page.getByRole("radiogroup", {name: "Tema tampilan"}).getByRole("radio", {name: /^Otomatis/}).click();
   await expect(html).toHaveAttribute("data-theme", "persis");
   // Mode perangkat berganti saat halaman terbuka.
   await page.emulateMedia({colorScheme: "dark"});
@@ -145,6 +145,22 @@ test("tema Otomatis mengikuti mode terang/gelap perangkat", async ({page}) => {
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(7, 13, 24)");
   await page.emulateMedia({colorScheme: "light"});
   await expect(html).toHaveAttribute("data-theme", "persis");
+});
+
+test("lokasi Otomatis mengambil koordinat perangkat, Manual kembali ke form", async ({page, context}) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({latitude: -6.9175, longitude: 107.6191});
+  // Layanan luar (nama tempat & elevasi) dimatikan: tes tetap jalan tanpa internet.
+  await page.route(/photon\.komoot\.io|open-meteo\.com/, (route) => route.abort());
+  await page.goto("/setting");
+  const modes = page.getByRole("radiogroup", {name: "Cara menentukan lokasi"});
+  await expect(modes.getByRole("radio", {name: /^Manual/})).toHaveAttribute("aria-checked", "true");
+  await modes.getByRole("radio", {name: /^Otomatis/}).click();
+  await expect(modes.getByRole("radio", {name: /^Otomatis/})).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("-6.917500, 107.619100")).toBeVisible();
+  await expect(page.getByLabel("Cari tempat")).toHaveCount(0);
+  await modes.getByRole("radio", {name: /^Manual/}).click();
+  await expect(page.getByLabel("Cari tempat")).toBeVisible();
 });
 
 test("Bola Langit tidak me-render terus-menerus saat diam", async ({page}) => {
