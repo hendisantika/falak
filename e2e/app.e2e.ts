@@ -158,9 +158,9 @@ test("lokasi Otomatis mengambil koordinat perangkat, Manual kembali ke form", as
   await modes.getByRole("radio", {name: /^Otomatis/}).click();
   await expect(modes.getByRole("radio", {name: /^Otomatis/})).toHaveAttribute("aria-checked", "true");
   await expect(page.getByText("-6.917500, 107.619100")).toBeVisible();
-  await expect(page.getByLabel("Cari tempat")).toHaveCount(0);
+  await expect(page.getByRole("combobox", {name: "Cari tempat"})).toHaveCount(0);
   await modes.getByRole("radio", {name: /^Manual/}).click();
-  await expect(page.getByLabel("Cari tempat")).toBeVisible();
+  await expect(page.getByRole("combobox", {name: "Cari tempat"})).toBeVisible();
 });
 
 test("Bola Langit tidak me-render terus-menerus saat diam", async ({page}) => {
