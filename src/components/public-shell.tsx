@@ -94,8 +94,8 @@ export function PublicShell({children}: {children: ReactNode}) {
           <Link className="flex items-center gap-2.5" href="/">
             <KhatamStar className="size-7 text-kuningan" />
             <span className="leading-tight">
-              <span className="font-arabic block text-xl font-bold text-malam">فلك · Falak</span>
-              <span className="block text-[11px] text-muted">Hisab &amp; rukyat</span>
+              <span className="block text-lg font-bold text-malam">PERSIS Times</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">DHR PERSIS</span>
             </span>
           </Link>
           <div className="ml-auto">

@@ -94,8 +94,8 @@ function Brand() {
     <Link className="flex items-center gap-3 px-5 py-5 text-sidebar-strong" href="/">
       <KhatamStar className="size-9 shrink-0 text-kuningan" />
       <span className="leading-tight">
-        <span className="font-arabic block text-2xl font-bold">فلك</span>
-        <span className="block text-xs text-sidebar-fg">Hisab &amp; rukyat</span>
+        <span className="block text-lg font-bold">PERSIS Times</span>
+        <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-sidebar-fg">DHR PERSIS</span>
       </span>
     </Link>
   );
