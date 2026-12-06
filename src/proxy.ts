@@ -1,6 +1,6 @@
 /**
  * Gerbang login: tamu yang membuka "/" melihat landing page (rewrite ke /selamat-datang, URL tetap "/"),
- * halaman fitur lain diarahkan ke "/?next=…". /privasi dan /api/auth/* selalu terbuka.
+ * halaman fitur lain diarahkan ke "/?next=…". /privasi, /tentang, dan /api/auth/* selalu terbuka.
  * Bila login belum dikonfigurasi (env kosong, mis. dev lokal), seluruh situs tetap terbuka.
  */
 import {unsealData} from "iron-session";
@@ -10,7 +10,7 @@ import type {NextRequest} from "next/server";
 import {authEnabled, SESSION_COOKIE, SESSION_TTL} from "@/lib/server/auth-env";
 
 const LANDING = "/selamat-datang";
-const ALWAYS_OPEN = new Set(["/privasi"]);
+const ALWAYS_OPEN = new Set(["/privasi", "/tentang"]);
 
 async function isLoggedIn(req: NextRequest): Promise<boolean> {
   const sealed = req.cookies.get(SESSION_COOKIE)?.value;

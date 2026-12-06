@@ -41,6 +41,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [{source: "/about", destination: "/tentang", permanent: true}];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

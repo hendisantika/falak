@@ -35,6 +35,7 @@ const ROUTES = [
   "/solar-eclipse",
   "/setting",
   "/privasi",
+  "/tentang",
 ];
 
 for (const route of ROUTES) {

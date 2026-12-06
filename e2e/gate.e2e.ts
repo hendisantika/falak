@@ -1,4 +1,4 @@
-/** Gerbang login (env login diset, tanpa sesi): tamu hanya melihat landing & halaman privasi. */
+/** Gerbang login (env login diset, tanpa sesi): tamu hanya melihat landing, halaman tentang, & halaman privasi. */
 import {expect, test} from "@playwright/test";
 
 test("tamu di beranda melihat landing page", async ({page}) => {
@@ -17,6 +17,14 @@ test("halaman privasi tetap terbuka", async ({page}) => {
   const res = await page.goto("/privasi");
   expect(res?.status()).toBe(200);
   await expect(page).toHaveURL("/privasi");
+});
+
+test("halaman tentang terbuka untuk tamu; /about dialihkan ke /tentang", async ({page}) => {
+  const res = await page.goto("/about");
+  expect(res?.status()).toBe(200);
+  await expect(page).toHaveURL("/tentang");
+  await expect(page.getByRole("heading", {name: "Tentang Aplikasi"})).toBeVisible();
+  await expect(page.getByRole("cell", {name: "@persislabs/persis-times"})).toBeVisible();
 });
 
 test("cookie sesi palsu tidak dianggap login", async ({page, context, baseURL}) => {

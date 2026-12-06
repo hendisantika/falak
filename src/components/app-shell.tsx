@@ -203,6 +203,10 @@ export function AppShell({children}: {children: ReactNode}) {
           <OrnamentRule className="mb-3" />
           <Copyright />{" "}
           ·{" "}
+          <Link className="underline" href="/tentang">
+            Tentang
+          </Link>{" "}
+          ·{" "}
           <Link className="underline" href="/privasi">
             Privasi &amp; Syarat
           </Link>{" "}

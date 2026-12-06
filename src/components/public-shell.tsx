@@ -111,6 +111,9 @@ export function PublicShell({children}: {children: ReactNode}) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Copyright />
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Link className="underline" href="/tentang">
+              Tentang
+            </Link>
             <Link className="underline" href="/privasi">
               Kebijakan Privasi &amp; Syarat Layanan
             </Link>
