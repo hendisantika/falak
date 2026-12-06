@@ -32,7 +32,7 @@ function claim(id: string): boolean {
 }
 
 /**
- * Memutar adzan otomatis saat waktu shalat tiba, selama tab Falak terbuka.
+ * Memutar adzan otomatis saat waktu shalat tiba, selama tab PERSIS Times terbuka.
  * Dipasang sekali di AppShell; tidak merender apa pun kecuali banner saat adzan berbunyi.
  */
 export function AdzanPlayer() {

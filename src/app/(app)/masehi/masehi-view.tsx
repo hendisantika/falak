@@ -125,7 +125,7 @@ export function MasehiView() {
             </>
           ) : (
             <p>
-              SKB 3 Menteri tentang libur nasional dan cuti bersama tahun {y} belum tersedia di Falak (tersedia:{" "}
+              SKB 3 Menteri tentang libur nasional dan cuti bersama tahun {y} belum tersedia di PERSIS Times (tersedia:{" "}
               {HOLIDAY_YEARS.join(", ")}). Kalender tetap ditampilkan dengan tanggal Hijriah ({criteriaLabel(criteria)}).
             </p>
           )}

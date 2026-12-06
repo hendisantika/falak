@@ -187,7 +187,7 @@ export function AppShell({children}: {children: ReactNode}) {
           </Button>
           <Link className="flex items-center gap-2 lg:hidden" href="/">
             <KhatamStar className="size-5 text-zamrud" />
-            <span className="font-arabic text-lg font-bold text-malam">Falak</span>
+            <span className="text-base font-bold text-malam">PERSIS Times</span>
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <AuthMenu />

@@ -9,7 +9,7 @@ import {MENU} from "@/lib/menu";
 import {LoginNotice} from "./login-notice";
 
 export const metadata: Metadata = {
-  title: {absolute: "Falak — Hisab & Rukyat: waktu shalat, hilal, gerhana, kalender Hijriah"},
+  title: {absolute: "PERSIS Times DHR PERSIS — Hisab & Rukyat: waktu shalat, hilal, gerhana, kalender Hijriah"},
   description:
     "Aplikasi ilmu falak: waktu shalat, arah kiblat, posisi Matahari & Bulan, hilal, gerhana, kalender Hijriah, dan perbandingan kriteria awal bulan, selaras dengan PERSIS Times.",
 };

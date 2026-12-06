@@ -4,7 +4,7 @@
  *
  * Menambah tahun baru: salin entri dari SKB resmi (biasanya terbit September tahun sebelumnya),
  * satu baris per tanggal (rentang seperti "10–11 Maret" ditulis dua baris). Nama libur ditulis seperti di SKB.
- * Libur keagamaan Islam di SKB mengikuti ketetapan pemerintah, bisa berbeda dengan kriteria yang dipilih di Falak.
+ * Libur keagamaan Islam di SKB mengikuti ketetapan pemerintah, bisa berbeda dengan kriteria yang dipilih di PERSIS Times.
  */
 
 export type HolidayKind = "libur" | "cuti";

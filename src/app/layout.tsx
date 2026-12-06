@@ -34,11 +34,11 @@ const amiri = Amiri({
 
 export const metadata: Metadata = {
   title: {
-    default: "Falak",
-    template: "%s | Falak",
+    default: "PERSIS Times",
+    template: "%s | PERSIS Times",
   },
   description:
-    "Falak — waktu shalat, posisi matahari & bulan, hilal, gerhana matahari, dan kalender Hijriah.",
+    "PERSIS Times DHR PERSIS — waktu shalat, posisi matahari & bulan, hilal, gerhana matahari, dan kalender Hijriah.",
 };
 
 export default function RootLayout({children}: LayoutProps<"/">) {

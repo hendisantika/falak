@@ -496,7 +496,7 @@ export function AdzanForm({value, onChange}: FormProps<"adzan">) {
   return (
     <div className="grid gap-4">
       <p className="text-sm text-muted">
-        Adzan diputar otomatis saat waktu shalat tiba, selama tab Falak terbuka (boleh di latar belakang). Bila
+        Adzan diputar otomatis saat waktu shalat tiba, selama tab PERSIS Times terbuka (boleh di latar belakang). Bila
         browser menahan suara, akan muncul tombol untuk memutarnya.
       </p>
       {ADZAN_VOICES.length === 0 && (

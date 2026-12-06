@@ -32,7 +32,7 @@ export const ADZAN_VOICES: AdzanVoice[] = [
 export const SILENT = "off";
 
 export type AdzanSetting = {
-  /** Putar adzan otomatis saat waktu shalat tiba (selama tab Falak terbuka). */
+  /** Putar adzan otomatis saat waktu shalat tiba (selama tab PERSIS Times terbuka). */
   enabled: boolean;
   /** 0–100. */
   volume: number;

@@ -5,7 +5,7 @@ import {PageHeader, Panel} from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi & Syarat Layanan",
-  description: "Data apa yang disimpan Falak PERSIS saat Anda masuk dengan Google, untuk apa, dan syarat penggunaan layanan.",
+  description: "Data apa yang disimpan PERSIS Times saat Anda masuk dengan Google, untuk apa, dan syarat penggunaan layanan.",
 };
 
 const UPDATED = "3 Desember 2026";
@@ -29,7 +29,7 @@ export default function PrivasiPage() {
 
       <Section id="privasi" title="Ringkasan">
         <p>
-          Fitur hitungan Falak (jadwal shalat, kalender Hijriah, hilal, gerhana, kiblat, dan lainnya) dapat dipakai
+          Fitur hitungan PERSIS Times (jadwal shalat, kalender Hijriah, hilal, gerhana, kiblat, dan lainnya) dapat dipakai
           setelah masuk dengan akun Google. Kami hanya memakai data profil dasar untuk mengenali akun Anda dan
           menghitung jumlah pengguna.
         </p>
@@ -39,7 +39,7 @@ export default function PrivasiPage() {
         <ul>
           <li>ID akun Google (kode unik dari Google), alamat email, nama, dan URL foto profil.</li>
           <li>Waktu pertama kali masuk dan terakhir kali aktif.</li>
-          <li>Tanggal-tanggal Anda membuka Falak saat sedang masuk, beserta jumlah kunjungan per hari.</li>
+          <li>Tanggal-tanggal Anda membuka PERSIS Times saat sedang masuk, beserta jumlah kunjungan per hari.</li>
           <li>
             Fitur (menu) yang Anda buka per hari beserta jumlahnya, mis. &ldquo;Waktu Shalat&rdquo; atau &ldquo;Almanak&rdquo;.
             Hanya nama fiturnya, bukan isian, lokasi, atau parameter halaman.
@@ -92,9 +92,9 @@ export default function PrivasiPage() {
 
       <Section title="Hak Anda & penghapusan data">
         <p>
-          Anda dapat keluar kapan saja lewat menu akun. Untuk menghapus seluruh data akun Anda dari basis data Falak,
+          Anda dapat keluar kapan saja lewat menu akun. Untuk menghapus seluruh data akun Anda dari basis data PERSIS Times,
           kirim email ke <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a> dari alamat yang sama dengan
-          akun Google Anda. Permintaan diproses paling lambat 14 hari. Anda juga dapat mencabut akses Falak di{" "}
+          akun Google Anda. Permintaan diproses paling lambat 14 hari. Anda juga dapat mencabut akses PERSIS Times di{" "}
           <a className="underline" href="https://myaccount.google.com/connections">
             pengaturan akun Google
           </a>
@@ -104,7 +104,7 @@ export default function PrivasiPage() {
 
       <Section id="syarat" title="Syarat Layanan">
         <ul>
-          <li>Falak disediakan gratis apa adanya, sebagai alat bantu perhitungan ilmu falak.</li>
+          <li>PERSIS Times disediakan gratis apa adanya, sebagai alat bantu perhitungan ilmu falak.</li>
           <li>
             Hasil hitungan bersifat perkiraan astronomis. Penetapan awal bulan Hijriah, waktu ibadah, dan keputusan
             keagamaan lain tetap mengikuti otoritas yang berwenang.
