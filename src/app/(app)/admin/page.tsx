@@ -6,6 +6,7 @@ import {Loading} from "@/components/browser-only";
 import {PageHeader, Panel} from "@/components/ui";
 import {authEnabled, currentUser, isAdmin} from "@/lib/server/auth";
 import {userStats} from "@/lib/server/stats";
+import {parseRecentPaging} from "@/lib/stats-paging";
 
 import {AdminStatsView} from "./admin-stats-view";
 
@@ -20,7 +21,7 @@ function Notice({children}: {children: React.ReactNode}) {
 }
 
 /** Membaca cookie sesi, jadi dirender saat request di dalam <Suspense>. */
-async function AdminContent() {
+async function AdminContent({searchParams}: {searchParams: PageProps<"/admin">["searchParams"]}) {
   await connection();
   if (!authEnabled()) {
     return (
@@ -45,15 +46,16 @@ async function AdminContent() {
   if (!isAdmin(user.email)) {
     return <Notice>Akun {user.email} bukan admin.</Notice>;
   }
-  return <AdminStatsView stats={await userStats()} />;
+  const {per, page} = await searchParams;
+  return <AdminStatsView stats={await userStats(parseRecentPaging(per, page))} />;
 }
 
-export default function AdminPage() {
+export default function AdminPage({searchParams}: PageProps<"/admin">) {
   return (
     <>
       <PageHeader title="Statistik Pengguna" />
       <Suspense fallback={<Loading />}>
-        <AdminContent />
+        <AdminContent searchParams={searchParams} />
       </Suspense>
     </>
   );

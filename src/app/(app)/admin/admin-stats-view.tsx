@@ -1,10 +1,14 @@
 "use client";
 
-import {useState} from "react";
+import {Button, Spinner} from "@heroui/react";
+import {usePathname, useRouter} from "next/navigation";
+import {useState, useTransition} from "react";
 
-import {DownloadButtons, Panel} from "@/components/ui";
+import {DownloadButtons, Panel, SelectField} from "@/components/ui";
 import {fileName} from "@/lib/export";
 import {featureLabel} from "@/lib/features";
+import {RECENT_PAGE_SIZES} from "@/lib/stats-paging";
+import type {RecentPageSize} from "@/lib/stats-paging";
 import type {FeatureStat, UserStats} from "@/lib/server/stats";
 
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -210,36 +214,90 @@ export function AdminStatsView({stats}: {stats: UserStats}) {
 
       <FeaturesPanel features={stats.features} today={stats.today} />
 
-      <Panel title={`Pengguna terakhir aktif (${stats.recent.length})`}>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead>
-              <tr className="text-left text-muted">
-                <th className="py-2 pr-3 font-medium">Nama</th>
-                <th className="py-2 pr-3 font-medium">Email</th>
-                <th className="py-2 pr-3 font-medium">Terdaftar</th>
-                <th className="py-2 pr-3 font-medium">Terakhir aktif</th>
-                <th className="py-2 text-right font-medium">Hari aktif</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.recent.map((u) => (
-                <tr key={u.email} className="border-t border-separator">
-                  <td className="py-1.5 pr-3">{u.name || "—"}</td>
-                  <td className="py-1.5 pr-3">{u.email}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">{u.created}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">{u.lastSeen}</td>
-                  <td className="py-1.5 text-right tabular-nums">{u.days}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-xs text-muted">
-          DAU dihitung dari pengguna yang login dan membuka aplikasi pada hari tersebut (zona Asia/Jakarta). Pengunjung tanpa login
-          tercatat di Vercel Web Analytics.
-        </p>
-      </Panel>
+      <RecentUsersPanel stats={stats} />
     </div>
+  );
+}
+
+/** Tabel pengguna terakhir aktif dengan pagination di sisi server (?per=&page=). */
+function RecentUsersPanel({stats}: {stats: UserStats}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
+  const {recent, recentPage: page, recentPerPage: perPage, total} = stats;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const from = total === 0 ? 0 : (page - 1) * perPage + 1;
+  const to = (page - 1) * perPage + recent.length;
+
+  function go(nextPage: number, nextPer: RecentPageSize = perPage) {
+    const params = new URLSearchParams({per: String(nextPer), page: String(nextPage)});
+    startTransition(() => router.push(`${pathname}?${params}`, {scroll: false}));
+  }
+
+  const fmt = (n: number) => n.toLocaleString("id-ID");
+
+  return (
+    <Panel title={`Pengguna terakhir aktif (${fmt(total)})`}>
+      <div className="mb-3 flex flex-wrap items-end gap-3">
+        <SelectField
+          className="w-36"
+          label="Tampilkan"
+          options={RECENT_PAGE_SIZES.map((n) => ({id: n, label: `${fmt(n)} baris`}))}
+          value={perPage}
+          onChange={(n) => go(1, n)}
+        />
+        <p aria-live="polite" className="flex items-center gap-2 pb-2 text-sm text-muted">
+          {pending && <Spinner size="sm" />}
+          Menampilkan {fmt(from)}–{fmt(to)} dari {fmt(total)} pengguna
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[680px] text-sm">
+          <thead>
+            <tr className="text-left text-muted">
+              <th className="py-2 pr-3 text-right font-medium">No</th>
+              <th className="py-2 pr-3 font-medium">Nama</th>
+              <th className="py-2 pr-3 font-medium">Email</th>
+              <th className="py-2 pr-3 font-medium">Terdaftar</th>
+              <th className="py-2 pr-3 font-medium">Terakhir aktif</th>
+              <th className="py-2 text-right font-medium">Hari aktif</th>
+            </tr>
+          </thead>
+          <tbody className={pending ? "opacity-60" : undefined}>
+            {recent.map((u, i) => (
+              <tr key={u.email} className="border-t border-separator">
+                <td className="py-1.5 pr-3 text-right tabular-nums text-muted">{fmt(from + i)}</td>
+                <td className="py-1.5 pr-3">{u.name || "—"}</td>
+                <td className="py-1.5 pr-3">{u.email}</td>
+                <td className="py-1.5 pr-3 tabular-nums">{u.created}</td>
+                <td className="py-1.5 pr-3 tabular-nums">{u.lastSeen}</td>
+                <td className="py-1.5 text-right tabular-nums">{u.days}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <nav aria-label="Halaman pengguna" className="mt-3 flex flex-wrap items-center gap-2">
+        <Button isDisabled={pending || page <= 1} size="sm" variant="secondary" onPress={() => go(1)}>
+          « Awal
+        </Button>
+        <Button isDisabled={pending || page <= 1} size="sm" variant="secondary" onPress={() => go(page - 1)}>
+          ‹ Sebelumnya
+        </Button>
+        <span className="px-2 text-sm tabular-nums">
+          Halaman {fmt(page)} dari {fmt(pages)}
+        </span>
+        <Button isDisabled={pending || page >= pages} size="sm" variant="secondary" onPress={() => go(page + 1)}>
+          Berikutnya ›
+        </Button>
+        <Button isDisabled={pending || page >= pages} size="sm" variant="secondary" onPress={() => go(pages)}>
+          Akhir »
+        </Button>
+      </nav>
+      <p className="mt-3 text-xs text-muted">
+        DAU dihitung dari pengguna yang login dan membuka aplikasi pada hari tersebut (zona Asia/Jakarta). Pengunjung tanpa login
+        tercatat di Vercel Web Analytics.
+      </p>
+    </Panel>
   );
 }

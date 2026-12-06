@@ -2,6 +2,8 @@
 import "server-only";
 
 import {ensureSchema, sql, STATS_TZ} from "@/lib/server/db";
+import {parseRecentPaging} from "@/lib/stats-paging";
+import type {RecentPageSize} from "@/lib/stats-paging";
 
 export type StatsDay = {day: string; active: number; newUsers: number};
 export type RecentUser = {name: string; email: string; created: string; lastSeen: string; days: number};
@@ -17,10 +19,13 @@ export type UserStats = {
   mau: number;
   series: StatsDay[];
   recent: RecentUser[];
+  /** Halaman tabel pengguna (mulai 1) dan jumlah baris per halaman. */
+  recentPage: number;
+  recentPerPage: RecentPageSize;
   features: FeatureStat[];
 };
 
-export async function userStats(): Promise<UserStats> {
+export async function userStats(paging: {perPage: RecentPageSize; page: number} = parseRecentPaging(null, null)): Promise<UserStats> {
   await ensureSchema();
   const db = sql();
   const tz = STATS_TZ;
@@ -42,12 +47,16 @@ export async function userStats(): Promise<UserStats> {
       (SELECT count(*)::int FROM user_activity a WHERE a.day = days.day) AS active,
       (SELECT count(*)::int FROM users u WHERE (u.created_at AT TIME ZONE ${tz})::date = days.day) AS new_users
     FROM days ORDER BY days.day`;
+  // Halaman di luar jangkauan (mis. ?page=99) → halaman terakhir.
+  const perPage = paging.perPage;
+  const page = Math.min(paging.page, Math.max(1, Math.ceil(sum!.total / perPage)));
   const recent = await db<{name: string | null; email: string; created: string; last_seen: string; days: number}[]>`
     SELECT u.name, u.email,
       to_char(u.created_at AT TIME ZONE ${tz}, 'YYYY-MM-DD HH24:MI') AS created,
       to_char(u.last_seen_at AT TIME ZONE ${tz}, 'YYYY-MM-DD HH24:MI') AS last_seen,
       (SELECT count(*)::int FROM user_activity a WHERE a.user_id = u.id) AS days
-    FROM users u ORDER BY u.last_seen_at DESC LIMIT 50`;
+    FROM users u ORDER BY u.last_seen_at DESC, u.id
+    LIMIT ${perPage} OFFSET ${(page - 1) * perPage}`;
   const featureRows = await db<{feature: string; v7: number; u7: number; v30: number; u30: number}[]>`
     WITH t AS (SELECT (now() AT TIME ZONE ${tz})::date AS d)
     SELECT feature,
@@ -80,6 +89,8 @@ export async function userStats(): Promise<UserStats> {
     mau: sum!.mau,
     series: series.map((r) => ({day: r.day, active: r.active, newUsers: r.new_users})),
     recent: recent.map((r) => ({name: r.name ?? "", email: r.email, created: r.created, lastSeen: r.last_seen, days: r.days})),
+    recentPage: page,
+    recentPerPage: perPage,
     features: featureRows.map((r) => ({
       feature: r.feature,
       visits7: r.v7,
