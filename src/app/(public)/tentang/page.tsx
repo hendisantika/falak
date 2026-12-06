@@ -164,6 +164,11 @@ export default function TentangPage() {
             TIMES. <A href="https://persis.or.id">persis.or.id</A>
           </li>
           <li>
+            <strong>Abusabda</strong>: Anggota DHR PP PERSIS dan pembuat library PERSIS Times versi Dart (
+            <code>persis_times</code>), sumber semua port library termasuk yang dipakai aplikasi ini.{" "}
+            <A href="https://github.com/abusabda">GitHub</A>
+          </li>
+          <li>
             <strong>PERSIS Labs</strong>: pengembangan library <code>@persislabs/persis-times</code> dan port ke berbagai bahasa.{" "}
             <A href="https://s.id/persislabs">s.id/persislabs</A>
           </li>
