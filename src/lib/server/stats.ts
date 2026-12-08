@@ -3,7 +3,8 @@ import "server-only";
 
 import {ensureSchema, sql, STATS_TZ} from "@/lib/server/db";
 import {parseRecentPaging} from "@/lib/stats-paging";
-import type {RecentPageSize} from "@/lib/stats-paging";
+import {likePattern} from "@/lib/stats-paging";
+import type {RecentPageSize, RecentPaging} from "@/lib/stats-paging";
 
 export type StatsDay = {day: string; active: number; newUsers: number};
 export type RecentUser = {name: string; email: string; created: string; lastSeen: string; days: number};
@@ -22,10 +23,13 @@ export type UserStats = {
   /** Halaman tabel pengguna (mulai 1) dan jumlah baris per halaman. */
   recentPage: number;
   recentPerPage: RecentPageSize;
+  /** Kata kunci pencarian nama/email ("" = semua) dan jumlah pengguna yang cocok. */
+  recentQuery: string;
+  recentTotal: number;
   features: FeatureStat[];
 };
 
-export async function userStats(paging: {perPage: RecentPageSize; page: number} = parseRecentPaging(null, null)): Promise<UserStats> {
+export async function userStats(paging: RecentPaging = parseRecentPaging(null, null)): Promise<UserStats> {
   await ensureSchema();
   const db = sql();
   const tz = STATS_TZ;
@@ -47,15 +51,20 @@ export async function userStats(paging: {perPage: RecentPageSize; page: number} 
       (SELECT count(*)::int FROM user_activity a WHERE a.day = days.day) AS active,
       (SELECT count(*)::int FROM users u WHERE (u.created_at AT TIME ZONE ${tz})::date = days.day) AS new_users
     FROM days ORDER BY days.day`;
+  // Pencarian nama/email (tidak peka huruf besar/kecil); kata kunci kosong = semua pengguna.
+  const q = paging.q;
+  const match = q ? db`WHERE u.name ILIKE ${likePattern(q)} OR u.email ILIKE ${likePattern(q)}` : db``;
+  const [{matched}] = q ? await db<{matched: number}[]>`SELECT count(*)::int AS matched FROM users u ${match}` : [{matched: sum!.total}];
   // Halaman di luar jangkauan (mis. ?page=99) → halaman terakhir.
   const perPage = paging.perPage;
-  const page = Math.min(paging.page, Math.max(1, Math.ceil(sum!.total / perPage)));
+  const page = Math.min(paging.page, Math.max(1, Math.ceil(matched! / perPage)));
   const recent = await db<{name: string | null; email: string; created: string; last_seen: string; days: number}[]>`
     SELECT u.name, u.email,
       to_char(u.created_at AT TIME ZONE ${tz}, 'YYYY-MM-DD HH24:MI') AS created,
       to_char(u.last_seen_at AT TIME ZONE ${tz}, 'YYYY-MM-DD HH24:MI') AS last_seen,
       (SELECT count(*)::int FROM user_activity a WHERE a.user_id = u.id) AS days
-    FROM users u ORDER BY u.last_seen_at DESC, u.id
+    FROM users u ${match}
+    ORDER BY u.last_seen_at DESC, u.id
     LIMIT ${perPage} OFFSET ${(page - 1) * perPage}`;
   const featureRows = await db<{feature: string; v7: number; u7: number; v30: number; u30: number}[]>`
     WITH t AS (SELECT (now() AT TIME ZONE ${tz})::date AS d)
@@ -91,6 +100,8 @@ export async function userStats(paging: {perPage: RecentPageSize; page: number} 
     recent: recent.map((r) => ({name: r.name ?? "", email: r.email, created: r.created, lastSeen: r.last_seen, days: r.days})),
     recentPage: page,
     recentPerPage: perPage,
+    recentQuery: q,
+    recentTotal: matched!,
     features: featureRows.map((r) => ({
       feature: r.feature,
       visits7: r.v7,

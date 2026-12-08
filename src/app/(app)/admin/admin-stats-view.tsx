@@ -2,12 +2,12 @@
 
 import {Button, Spinner} from "@heroui/react";
 import {usePathname, useRouter} from "next/navigation";
-import {useState, useTransition} from "react";
+import {useEffect, useState, useTransition} from "react";
 
-import {DownloadButtons, Panel, SelectField} from "@/components/ui";
+import {DownloadButtons, Panel, SelectField, TextInput} from "@/components/ui";
 import {fileName} from "@/lib/export";
 import {featureLabel} from "@/lib/features";
-import {RECENT_PAGE_SIZES} from "@/lib/stats-paging";
+import {RECENT_PAGE_SIZES, RECENT_QUERY_MAX} from "@/lib/stats-paging";
 import type {RecentPageSize} from "@/lib/stats-paging";
 import type {FeatureStat, UserStats} from "@/lib/server/stats";
 
@@ -224,21 +224,43 @@ function RecentUsersPanel({stats}: {stats: UserStats}) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
-  const {recent, recentPage: page, recentPerPage: perPage, total} = stats;
-  const pages = Math.max(1, Math.ceil(total / perPage));
-  const from = total === 0 ? 0 : (page - 1) * perPage + 1;
+  const {recent, recentPage: page, recentPerPage: perPage, recentQuery: query, recentTotal: matched, total} = stats;
+  const pages = Math.max(1, Math.ceil(matched / perPage));
+  const from = matched === 0 ? 0 : (page - 1) * perPage + 1;
   const to = (page - 1) * perPage + recent.length;
+  const [search, setSearch] = useState(query);
 
-  function go(nextPage: number, nextPer: RecentPageSize = perPage) {
+  function go(nextPage: number, nextPer: RecentPageSize = perPage, nextQuery: string = query) {
     const params = new URLSearchParams({per: String(nextPer), page: String(nextPage)});
+    if (nextQuery) {
+      params.set("q", nextQuery);
+    }
     startTransition(() => router.push(`${pathname}?${params}`, {scroll: false}));
   }
+
+  // Cari setelah admin berhenti mengetik 400 ms; kembali ke halaman 1.
+  useEffect(() => {
+    const q = search.trim();
+    if (q === query) {
+      return;
+    }
+    const timer = setTimeout(() => go(1, perPage, q), 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
 
   const fmt = (n: number) => n.toLocaleString("id-ID");
 
   return (
     <Panel title={`Pengguna terakhir aktif (${fmt(total)})`}>
       <div className="mb-3 flex flex-wrap items-end gap-3">
+        <TextInput
+          className="w-full sm:w-72"
+          label="Cari nama atau email"
+          placeholder="mis. hendi atau @gmail.com"
+          value={search}
+          onChange={(v) => setSearch(v.slice(0, RECENT_QUERY_MAX))}
+        />
         <SelectField
           className="w-36"
           label="Tampilkan"
@@ -248,7 +270,9 @@ function RecentUsersPanel({stats}: {stats: UserStats}) {
         />
         <p aria-live="polite" className="flex items-center gap-2 pb-2 text-sm text-muted">
           {pending && <Spinner size="sm" />}
-          Menampilkan {fmt(from)}–{fmt(to)} dari {fmt(total)} pengguna
+          {query
+            ? `Menampilkan ${fmt(from)}–${fmt(to)} dari ${fmt(matched)} pengguna cocok dengan “${query}”`
+            : `Menampilkan ${fmt(from)}–${fmt(to)} dari ${fmt(total)} pengguna`}
         </p>
       </div>
       <div className="overflow-x-auto">
@@ -264,6 +288,13 @@ function RecentUsersPanel({stats}: {stats: UserStats}) {
             </tr>
           </thead>
           <tbody className={pending ? "opacity-60" : undefined}>
+            {recent.length === 0 && (
+              <tr className="border-t border-separator">
+                <td className="py-4 text-center text-muted" colSpan={6}>
+                  {query ? `Tidak ada pengguna dengan nama atau email “${query}”.` : "Belum ada pengguna."}
+                </td>
+              </tr>
+            )}
             {recent.map((u, i) => (
               <tr key={u.email} className="border-t border-separator">
                 <td className="py-1.5 pr-3 text-right tabular-nums text-muted">{fmt(from + i)}</td>

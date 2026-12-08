@@ -46,8 +46,8 @@ async function AdminContent({searchParams}: {searchParams: PageProps<"/admin">["
   if (!isAdmin(user.email)) {
     return <Notice>Akun {user.email} bukan admin.</Notice>;
   }
-  const {per, page} = await searchParams;
-  return <AdminStatsView stats={await userStats(parseRecentPaging(per, page))} />;
+  const {per, page, q} = await searchParams;
+  return <AdminStatsView stats={await userStats(parseRecentPaging(per, page, q))} />;
 }
 
 export default function AdminPage({searchParams}: PageProps<"/admin">) {
