@@ -2,7 +2,7 @@
 
 import {Button, Spinner} from "@heroui/react";
 import {usePathname, useRouter} from "next/navigation";
-import {useEffect, useState, useTransition} from "react";
+import {useEffect, useRef, useState, useTransition} from "react";
 
 import {DownloadButtons, Panel, SelectField, TextInput} from "@/components/ui";
 import {fileName} from "@/lib/export";
@@ -229,8 +229,11 @@ function RecentUsersPanel({stats}: {stats: UserStats}) {
   const from = matched === 0 ? 0 : (page - 1) * perPage + 1;
   const to = (page - 1) * perPage + recent.length;
   const [search, setSearch] = useState(query);
+  // Kata kunci terakhir yang dikirim ke URL; beda dengan `query` berarti navigasi Back/Forward.
+  const pushed = useRef(query);
 
   function go(nextPage: number, nextPer: RecentPageSize = perPage, nextQuery: string = query) {
+    pushed.current = nextQuery;
     const params = new URLSearchParams({per: String(nextPer), page: String(nextPage)});
     if (nextQuery) {
       params.set("q", nextQuery);
@@ -241,13 +244,26 @@ function RecentUsersPanel({stats}: {stats: UserStats}) {
   // Cari setelah admin berhenti mengetik 400 ms; kembali ke halaman 1.
   useEffect(() => {
     const q = search.trim();
-    if (q === query) {
+    if (q === pushed.current) {
       return;
     }
     const timer = setTimeout(() => go(1, perPage, q), 400);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
+
+  // Back/Forward browser mengubah ?q= tanpa mengetik: samakan isi kotak cari.
+  useEffect(() => {
+    if (query !== pushed.current) {
+      pushed.current = query;
+      setSearch(query);
+    }
+  }, [query]);
+
+  function reset() {
+    setSearch("");
+    go(1, perPage, "");
+  }
 
   const fmt = (n: number) => n.toLocaleString("id-ID");
 
@@ -261,6 +277,11 @@ function RecentUsersPanel({stats}: {stats: UserStats}) {
           value={search}
           onChange={(v) => setSearch(v.slice(0, RECENT_QUERY_MAX))}
         />
+        {(search || query) && (
+          <Button className="mb-0.5" isDisabled={pending} size="sm" variant="secondary" onPress={reset}>
+            Reset
+          </Button>
+        )}
         <SelectField
           className="w-36"
           label="Tampilkan"
