@@ -41,6 +41,7 @@ function SidebarLinks({pathname, onNavigate}: {pathname: string; onNavigate?: ()
     {label: "Beranda", href: "/", icon: "home"},
     ...MENU,
     ...(me?.admin ? [{label: "Statistik Pengguna", href: "/admin", icon: "stats" as const}] : []),
+    {label: "Tentang", href: "/tentang", icon: "about"},
   ];
 
   return (

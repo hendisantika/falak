@@ -5,6 +5,7 @@ import {
   Calendar,
   ChartColumn,
   Circle,
+  CircleInfo,
   Globe,
   Hashtag,
   House,
@@ -53,9 +54,10 @@ function GregorianIcon(props: {className?: string}) {
   );
 }
 
-export const MENU_ICONS: Record<MenuItem["icon"] | "home" | "stats", (p: {className?: string}) => ReactNode> = {
+export const MENU_ICONS: Record<MenuItem["icon"] | "home" | "stats" | "about", (p: {className?: string}) => ReactNode> = {
   home: House,
   stats: ChartColumn,
+  about: CircleInfo,
   mosque: MosqueIcon,
   qibla: KaabaIcon,
   sun: Sun,
