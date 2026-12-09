@@ -21,7 +21,7 @@
         "react-dom": "19.3.1",
         "server-only": "^0.0.1",
         "three": "^0.187.0",
-        "write-excel-file": "4.1.3",
+        "write-excel-file": "4.1.7",
       },
       "devDependencies": {
         "@playwright/test": "1.65.2",
@@ -1108,7 +1108,7 @@
 
     "word-wrap": ["word-wrap@1.2.5", "", {}, "sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA=="],
 
-    "write-excel-file": ["write-excel-file@4.1.3", "", { "dependencies": { "archiver-node": "^8.0.9", "fflate": "^0.8.2" } }, "sha512-7w6aqUnkEYCHAfBX3zFewjvOnalsy4rkSNkyoYNSYn0mY565ZYyxJu/4/t370CUe8CvPuIRmU18FuVjvH67HfQ=="],
+    "write-excel-file": ["write-excel-file@4.1.7", "", { "dependencies": { "archiver-node": "^8.0.9", "fflate": "^0.8.2" } }, "sha512-KnGKeJoJec+uOt7NieMS29LltugDvAPLHPMh+seaFtuy0b5TORdmT8G2q/hsPOpLsynlUV4aol2sX+OK9h0uJA=="],
 
     "yallist": ["yallist@3.1.1", "", {}, "sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g=="],
 
