@@ -4,9 +4,8 @@ import {Volume, VolumeXmark} from "@gravity-ui/icons";
 import {Button} from "@heroui/react";
 import {useEffect, useState} from "react";
 
-import {ADZAN_PRAYERS, adzanSrc, playAdzan, stopAdzan, unlockAdzanAudio} from "@/lib/adzan";
+import {ADZAN_LABELS, ADZAN_PRAYERS, EARLY_ADZAN_MINUTES, adzanSrc, earlyAdzanTime, playAdzan, stopAdzan, unlockAdzanAudio} from "@/lib/adzan";
 import type {AdzanPrayer} from "@/lib/adzan";
-import {PRAYER_LABELS} from "@/lib/prayer-options";
 import {useSettings} from "@/lib/settings";
 import {tzMinutes} from "@/lib/tz";
 
@@ -82,15 +81,24 @@ export function AdzanPlayer() {
       for (const plusDays of [0, 1]) {
         const local = new Date(now + offset * 60_000 + plusDays * 86_400_000);
         const date = {year: local.getUTCFullYear(), month: local.getUTCMonth() + 1, day: local.getUTCDate()};
+        const slots: {p: AdzanPrayer; time: number | null}[] = [];
         for (const row of prayerSchedule(date, location, prayer)) {
-          const p = row.key as AdzanPrayer;
-          const src = ADZAN_PRAYERS.includes(p) ? adzanSrc(adzan, p) : null;
-          if (!src || row.time === null) {
+          if (ADZAN_PRAYERS.includes(row.key as AdzanPrayer)) {
+            slots.push({p: row.key as AdzanPrayer, time: row.time});
+          }
+          if (row.key === "subuh") {
+            // Adzan awal: sekian menit sebelum Subuh tanggal yang sama (bisa jatuh sebelum tengah malam).
+            slots.push({p: "awal", time: row.time === null ? null : earlyAdzanTime(row.time)});
+          }
+        }
+        for (const {p, time} of slots) {
+          const src = adzanSrc(adzan, p);
+          if (!src || time === null) {
             continue;
           }
-          if (row.time > now) {
-            next = Math.min(next, row.time);
-          } else if (now - row.time <= GRACE_MS && claim(`${date.year}-${date.month}-${date.day}/${p}`)) {
+          if (time > now) {
+            next = Math.min(next, time);
+          } else if (now - time <= GRACE_MS && claim(`${date.year}-${date.month}-${date.day}/${p}`)) {
             fire(p, src);
           }
         }
@@ -124,7 +132,11 @@ export function AdzanPlayer() {
         <Volume className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">Waktu {PRAYER_LABELS[alert.prayer]} telah tiba</p>
+        <p className="font-semibold">
+          {alert.prayer === "awal"
+            ? `Adzan awal: Subuh ±${EARLY_ADZAN_MINUTES} menit lagi`
+            : `Waktu ${ADZAN_LABELS[alert.prayer]} telah tiba`}
+        </p>
         <p className="text-xs text-white/65">
           {alert.state === "playing" ? "Adzan sedang diputar." : "Browser menahan suara otomatis. Ketuk untuk memutar adzan."}
         </p>

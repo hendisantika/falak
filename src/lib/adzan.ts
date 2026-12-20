@@ -7,9 +7,27 @@
  * Pastikan rekaman yang ditambahkan memang boleh dipakai (izin dari pemilik/berlisensi terbuka).
  */
 
-export type AdzanPrayer = "subuh" | "zuhur" | "asar" | "magrib" | "isya";
+/** "awal" = adzan awal sebelum Subuh (seperti adzan pertama Bilal), lainnya = waktu shalat. */
+export type AdzanPrayer = "awal" | "subuh" | "zuhur" | "asar" | "magrib" | "isya";
 
-export const ADZAN_PRAYERS: AdzanPrayer[] = ["subuh", "zuhur", "asar", "magrib", "isya"];
+export const ADZAN_PRAYERS: AdzanPrayer[] = ["awal", "subuh", "zuhur", "asar", "magrib", "isya"];
+
+/** Adzan awal diputar sekian menit sebelum waktu Subuh. */
+export const EARLY_ADZAN_MINUTES = 90;
+
+export const ADZAN_LABELS: Record<AdzanPrayer, string> = {
+  awal: "Adzan awal",
+  subuh: "Subuh",
+  zuhur: "Zuhur",
+  asar: "Asar",
+  magrib: "Magrib",
+  isya: "Isya",
+};
+
+/** Waktu adzan awal (ms UTC) dari waktu Subuh. */
+export function earlyAdzanTime(subuhMs: number): number {
+  return subuhMs - EARLY_ADZAN_MINUTES * 60_000;
+}
 
 export type AdzanVoice = {
   id: string;
@@ -17,6 +35,8 @@ export type AdzanVoice = {
   label: string;
   /** Rekaman adzan untuk kelima waktu shalat. */
   src: string;
+  /** Bila diisi, rekaman hanya boleh dipakai untuk waktu-waktu ini. */
+  only?: AdzanPrayer[];
 };
 
 /**
@@ -29,7 +49,8 @@ export const ADZAN_VOICES: AdzanVoice[] = [
   // Koleksi rekaman adzan (azan-dammam.mp3, azan-egypt.mp3, azan-fajr.mp3).
   {id: "dammam", label: "Dammam", src: "/adzan/dammam.mp3"},
   {id: "mesir", label: "Mesir", src: "/adzan/mesir.mp3"},
-  {id: "fajr", label: "Fajr", src: "/adzan/fajr.mp3"},
+  // Khusus adzan awal (sebelum Subuh), bukan untuk adzan Subuh/waktu lain.
+  {id: "fajr", label: "Fajr", src: "/adzan/fajr.mp3", only: ["awal"]},
 ];
 
 /** id pilihan "Tanpa suara". */
@@ -47,12 +68,18 @@ export type AdzanSetting = {
 export const DEFAULT_ADZAN: AdzanSetting = {
   enabled: false,
   volume: 80,
-  voices: {subuh: "masjidil-haram", zuhur: "masjidil-haram", asar: "masjidil-haram", magrib: "masjidil-haram", isya: "masjidil-haram"},
+  // Adzan awal bawaan tanpa suara: diaktifkan sendiri oleh pengguna.
+  voices: {awal: SILENT, subuh: "masjidil-haram", zuhur: "masjidil-haram", asar: "masjidil-haram", magrib: "masjidil-haram", isya: "masjidil-haram"},
 };
 
 /** URL audio untuk waktu shalat tertentu, atau null bila tanpa suara / muadzin tidak dikenal. */
 export function adzanSrc(setting: AdzanSetting, prayer: AdzanPrayer): string | null {
-  return ADZAN_VOICES.find((v) => v.id === setting.voices[prayer])?.src ?? null;
+  return voicesFor(prayer).find((v) => v.id === setting.voices[prayer])?.src ?? null;
+}
+
+/** Rekaman yang boleh dipilih untuk waktu tertentu. */
+export function voicesFor(prayer: AdzanPrayer): AdzanVoice[] {
+  return ADZAN_VOICES.filter((v) => !v.only || v.only.includes(prayer));
 }
 
 /* ------------------------------------------------------------------ */

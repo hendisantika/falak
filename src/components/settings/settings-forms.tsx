@@ -6,7 +6,7 @@ import type {Key} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 import type {ReactNode} from "react";
 
-import {ADZAN_PRAYERS, ADZAN_VOICES, SILENT, adzanSrc, playAdzan, stopAdzan} from "@/lib/adzan";
+import {ADZAN_LABELS, ADZAN_PRAYERS, ADZAN_VOICES, EARLY_ADZAN_MINUTES, SILENT, adzanSrc, playAdzan, stopAdzan, voicesFor} from "@/lib/adzan";
 import type {AdzanPrayer, AdzanSetting} from "@/lib/adzan";
 import {ALL_LOCATIONS as LOCATIONS, TIMEZONES} from "@/lib/astro/data";
 import {CheckboxField, NumberField, SelectField} from "@/components/ui";
@@ -526,14 +526,14 @@ export function AdzanForm({value, onChange}: FormProps<"adzan">) {
           <div key={prayer} className="flex items-end gap-2">
             <SelectField
               className="flex-1"
-              label={PRAYER_LABELS[prayer]}
-              options={[{id: SILENT, label: "Tanpa suara"}, ...ADZAN_VOICES.map((v) => ({id: v.id, label: v.label}))]}
-              value={ADZAN_VOICES.some((v) => v.id === value.voices[prayer]) ? value.voices[prayer] : SILENT}
+              label={prayer === "awal" ? `Adzan awal (${EARLY_ADZAN_MINUTES} menit sebelum Subuh)` : ADZAN_LABELS[prayer]}
+              options={[{id: SILENT, label: "Tanpa suara"}, ...voicesFor(prayer).map((v) => ({id: v.id, label: v.label}))]}
+              value={voicesFor(prayer).some((v) => v.id === value.voices[prayer]) ? value.voices[prayer] : SILENT}
               onChange={(id) => setVoice(prayer, id)}
             />
             <Button
               isIconOnly
-              aria-label={testing === prayer ? `Hentikan adzan ${PRAYER_LABELS[prayer]}` : `Dengarkan adzan ${PRAYER_LABELS[prayer]}`}
+              aria-label={`${testing === prayer ? "Hentikan" : "Dengarkan"} ${prayer === "awal" ? "adzan awal" : `adzan ${ADZAN_LABELS[prayer]}`}`}
               isDisabled={!adzanSrc(value, prayer)}
               variant="ghost"
               onPress={() => test(prayer)}
@@ -546,7 +546,8 @@ export function AdzanForm({value, onChange}: FormProps<"adzan">) {
       {blocked && <p className="text-sm text-danger">Audio gagal diputar. Periksa file rekamannya atau izin suara browser.</p>}
       <p className="text-xs text-muted">
         Sesuai PERSIS, adzan Subuh sama dengan waktu lain (tanpa &ldquo;ash-shalatu khairun minan naum&rdquo;). Rekaman
-        Masjidil Haram diambil dari aplikasi PERSIS.
+        Masjidil Haram diambil dari aplikasi PERSIS. Adzan awal berbunyi {EARLY_ADZAN_MINUTES} menit sebelum Subuh
+        (pengingat qiyamul lail &amp; sahur); rekaman Fajr hanya tersedia untuk adzan awal.
       </p>
     </div>
   );
