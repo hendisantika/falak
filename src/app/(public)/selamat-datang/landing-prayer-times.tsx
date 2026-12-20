@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from "react";
 
+import {AdzanCountdown} from "@/components/adzan-countdown";
 import {BrowserOnly} from "@/components/browser-only";
 import {TodayPrayerTimes} from "@/components/today-prayer-times";
 import moment from "@/lib/moment";
@@ -19,9 +20,10 @@ function Schedule() {
 
   return (
     <>
-      <p className="mb-3 text-sm text-white/65">
+      <p className="mb-1 text-sm text-white/65">
         {moment.utc(nowMs + tzMinutes(location) * 60_000).format("dddd, D MMMM YYYY")} · {location.name || "Lokasi kustom"}
       </p>
+      <AdzanCountdown className="mb-3 text-base" />
       <TodayPrayerTimes nowMs={nowMs} />
     </>
   );

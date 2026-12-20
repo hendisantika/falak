@@ -8,6 +8,8 @@ test("tamu di beranda melihat landing page", async ({page}) => {
   // Jadwal hari ini: 8 kartu, termasuk Duha & Akhir Isya.
   const today = page.getByRole("region", {name: "Waktu shalat hari ini"}).getByRole("listitem");
   await expect(today).toHaveCount(8);
+  // Hitung mundur (atau "telah tiba" selama 1 menit setelah adzan).
+  await expect(page.getByText(/Menuju adzan \S+ \d\d:\d\d:\d\d|telah tiba/)).toBeVisible();
   await expect(today.filter({hasText: /^Duha/})).toContainText(/\d\d:\d\d/);
   await expect(today.filter({hasText: /^Akhir Isya/})).toContainText(/\d\d:\d\d/);
 });
