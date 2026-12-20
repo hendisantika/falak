@@ -3,6 +3,7 @@
 import {Card} from "@heroui/react";
 import {useEffect, useMemo, useState} from "react";
 
+import {AdzanCountdown} from "@/components/adzan-countdown";
 import {CriteriaSelect} from "@/components/criteria-select";
 import {HijriyahCalendar} from "@/components/hijriyah-calendar";
 import type {HijriMonth} from "@/components/hijriyah-calendar";
@@ -109,6 +110,7 @@ export function HomeView() {
           <p className="mt-1 text-lg text-white/85">{hijri.latin}</p>
           <p className="text-sm text-white/65">{moment.utc(nowMs + tzMinutes(location) * 60_000).format("dddd, D MMMM YYYY")}</p>
           <LiveClock className="mt-3 block text-4xl font-semibold sm:text-5xl" offset={tzMinutes(location)} timezone={location.timezone} />
+          <AdzanCountdown className="mt-1" />
           <p className="mt-3 text-sm text-white/65">
             {location.name || "Lokasi kustom"} <span className="text-white/40">({latLon})</span>
           </p>
