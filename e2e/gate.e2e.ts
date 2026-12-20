@@ -5,6 +5,11 @@ test("tamu di beranda melihat landing page", async ({page}) => {
   await page.goto("/");
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", {level: 1})).toContainText("Hisab & rukyat");
+  // Jadwal hari ini: 8 kartu, termasuk Duha & Akhir Isya.
+  const today = page.getByRole("region", {name: "Waktu shalat hari ini"}).getByRole("listitem");
+  await expect(today).toHaveCount(8);
+  await expect(today.filter({hasText: /^Duha/})).toContainText(/\d\d:\d\d/);
+  await expect(today.filter({hasText: /^Akhir Isya/})).toContainText(/\d\d:\d\d/);
 });
 
 test("halaman fitur mengarah ke beranda dengan ?next=", async ({page}) => {

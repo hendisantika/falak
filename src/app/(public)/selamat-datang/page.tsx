@@ -6,6 +6,7 @@ import {Crescent, KhatamStar, OrnamentRule} from "@/components/ornaments";
 import {LoginLink} from "@/components/public-shell";
 import {MENU} from "@/lib/menu";
 
+import {LandingPrayerTimes} from "./landing-prayer-times";
 import {LoginNotice} from "./login-notice";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default function LandingPage() {
           aria-hidden
           className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(230,207,148,0.22),transparent_55%)]"
         />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:px-6 md:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:px-6 md:pb-12 md:pt-24">
           <div className="grid gap-6">
             <p className="justify-self-start leading-tight text-kuningan-muda">
               <span className="block text-2xl font-bold tracking-wide">PERSIS Times</span>
@@ -78,6 +79,7 @@ export default function LandingPage() {
             <Crescent className="absolute inset-0 m-auto size-1/2 text-kuningan-muda" />
           </div>
         </div>
+        <LandingPrayerTimes />
       </section>
 
       {/* Fitur */}
