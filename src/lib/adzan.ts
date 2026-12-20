@@ -26,6 +26,10 @@ export type AdzanVoice = {
 export const ADZAN_VOICES: AdzanVoice[] = [
   // Dari aplikasi PERSIS (persis-super-app, assets/music.mp3).
   {id: "masjidil-haram", label: "Masjidil Haram", src: "/adzan/masjidil-haram.mp3"},
+  // Koleksi rekaman adzan (azan-dammam.mp3, azan-egypt.mp3, azan-fajr.mp3).
+  {id: "dammam", label: "Dammam", src: "/adzan/dammam.mp3"},
+  {id: "mesir", label: "Mesir", src: "/adzan/mesir.mp3"},
+  {id: "fajr", label: "Fajr", src: "/adzan/fajr.mp3"},
 ];
 
 /** id pilihan "Tanpa suara". */
