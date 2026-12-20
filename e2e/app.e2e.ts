@@ -56,7 +56,7 @@ test("beranda: jadwal hari ini sama dengan PERSIS Times", async ({page}) => {
     await expect(list.locator("li").filter({hasText: new RegExp(`^${label}`)})).toContainText(time);
   }
   // Duha setelah Syuruq, Akhir Isya setelah Isya.
-  const labels = (await list.locator("li > div:first-child").allTextContents()).map((t) => t.replace(/·.*/, "").trim());
+  const labels = (await list.locator("li > div:first-child").allTextContents()).map((t) => t.replace(/[·(].*/, "").trim());
   expect(labels).toEqual(["Subuh", "Syuruq", "Duha", "Zuhur", "Asar", "Magrib", "Isya", "Akhir Isya"]);
 });
 
