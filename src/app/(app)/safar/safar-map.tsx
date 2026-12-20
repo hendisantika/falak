@@ -15,6 +15,8 @@ import type {SafarPoint} from "@/lib/safar";
 type Which = "home" | "dest";
 
 const COLORS: Record<Which, string> = {home: "#059669", dest: "#dc2626"};
+/** Warna garis jarak lurus (jarang ada di peta jalan & satelit). */
+const LINE_COLOR = "#c026d3";
 const LABELS: Record<Which, string> = {home: "Titik 1 · Rumahku", dest: "Titik 2 · Lokasi 2"};
 
 /** Ikon pin (divIcon) agar tidak butuh gambar marker bawaan Leaflet. */
@@ -142,8 +144,10 @@ export function SafarMap({
     }
     if (home && dest) {
       const path = greatCircle(home, dest, 64);
-      Lf.polyline(path, {color: "#111827", weight: 4, opacity: 0.85, interactive: false}).addTo(group);
-      Lf.polyline(path, {color: "#facc15", weight: 1.5, opacity: 0.95, interactive: false}).addTo(group);
+      // Bayangan + halo putih + inti fuchsia: kontras di peta jalan maupun citra satelit.
+      Lf.polyline(path, {color: "#000", weight: 11, opacity: 0.25, interactive: false}).addTo(group);
+      Lf.polyline(path, {color: "#fff", weight: 9, opacity: 1, interactive: false}).addTo(group);
+      Lf.polyline(path, {color: LINE_COLOR, weight: 5, opacity: 1, interactive: false}).addTo(group);
       if (distanceKm !== null) {
         const mid = path[Math.floor(path.length / 2)];
         Lf.marker(mid, {
@@ -151,7 +155,7 @@ export function SafarMap({
           icon: Lf.divIcon({
             className: "",
             iconSize: [0, 0],
-            html: `<div style="width:max-content;transform:translate(-50%,-130%);white-space:nowrap;background:#111827;color:#fff;font:600 12px sans-serif;padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3)">${formatKm(distanceKm)} km</div>`,
+            html: `<div style="width:max-content;transform:translate(-50%,-130%);white-space:nowrap;background:${LINE_COLOR};color:#fff;font:600 12px sans-serif;padding:3px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)">${formatKm(distanceKm)} km</div>`,
           }),
         }).addTo(group);
       }
