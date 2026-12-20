@@ -19,7 +19,7 @@ import {useSettings} from "@/lib/settings";
 import {tzMinutes} from "@/lib/tz";
 
 /** Waktu yang ditampilkan di beranda (jadwal lengkap ada di halaman Waktu Shalat). */
-const HOME_KEYS: PrayerKey[] = ["subuh", "syuruk", "zuhur", "asar", "magrib", "isya"];
+const HOME_KEYS: PrayerKey[] = ["subuh", "syuruk", "duha", "zuhur", "asar", "magrib", "isya", "nisfuLail"];
 
 /** Tanggal Hijriah hari ini (tanggal sipil lokasi) menurut kriteria kalender pengguna. */
 function useHijriToday(nowMs: number) {
@@ -129,30 +129,36 @@ export function HomeView() {
           </p>
         </div>
 
-        <ul className="mt-7 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <ul className="mt-7 grid grid-cols-4 gap-2 xl:grid-cols-8">
           {times.map((t) => (
             <li
               key={t.key}
               aria-current={t.isNext ? "time" : undefined}
               className={
-                "rounded-2xl px-3 py-2.5 ring-1 " +
+                "rounded-2xl px-2 py-2.5 ring-1 sm:px-3 " +
                 (t.isNext ? "bg-kuningan/20 ring-kuningan/70" : "bg-white/5 ring-white/10")
               }
             >
               <div
-                className={"flex items-center gap-1 text-xs " + (t.isNext ? "text-kuningan-muda" : "text-white/65")}
+                className={"flex flex-wrap items-center gap-x-1 text-xs " + (t.isNext ? "text-kuningan-muda" : "text-white/65")}
               >
                 {t.label}
                 {t.isNext && (
                   <>
                     <KhatamStar className="size-3" />
                     {/* Syuruq bukan waktu shalat, melainkan batas akhir waktu Subuh. */}
-                    <span className="sr-only">{t.key === "syuruk" ? "(berikutnya: akhir waktu Subuh)" : "(waktu shalat berikutnya)"}</span>
+                    <span className="sr-only">
+                      {t.key === "syuruk"
+                        ? "(berikutnya: akhir waktu Subuh)"
+                        : t.key === "nisfuLail"
+                          ? "(berikutnya: akhir waktu Isya)"
+                          : "(waktu shalat berikutnya)"}
+                    </span>
                   </>
                 )}
                 {t.key === "syuruk" && <span className="text-[0.65rem] opacity-80">· akhir Subuh</span>}
               </div>
-              <div className="text-2xl font-semibold tabular-nums">{t.time}</div>
+              <div className="text-lg font-semibold tabular-nums sm:text-2xl">{t.time}</div>
             </li>
           ))}
         </ul>
