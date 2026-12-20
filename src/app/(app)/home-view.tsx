@@ -135,7 +135,7 @@ export function HomeView() {
               key={t.key}
               aria-current={t.isNext ? "time" : undefined}
               className={
-                "rounded-2xl px-2 py-2.5 ring-1 sm:px-3 " +
+                "flex flex-col justify-between gap-1 rounded-2xl px-2 py-2.5 ring-1 sm:px-3 " +
                 (t.isNext ? "bg-kuningan/20 ring-kuningan/70" : "bg-white/5 ring-white/10")
               }
             >
@@ -156,7 +156,7 @@ export function HomeView() {
                     </span>
                   </>
                 )}
-                {t.key === "syuruk" && <span className="text-[0.65rem] opacity-80">· akhir Subuh</span>}
+                {t.key === "syuruk" && <span className="sr-only text-[0.65rem] opacity-80 sm:not-sr-only">· akhir Subuh</span>}
               </div>
               <div className="text-lg font-semibold tabular-nums sm:text-2xl">{t.time}</div>
             </li>
