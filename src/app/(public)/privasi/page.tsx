@@ -5,10 +5,10 @@ import {PageHeader, Panel} from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi & Syarat Layanan",
-  description: "Data apa yang disimpan PERSIS Times saat Anda masuk dengan Google, untuk apa, dan syarat penggunaan layanan.",
+  description: "Data apa yang disimpan situs dan aplikasi PERSIS Times (Android & iOS), untuk apa, dan syarat penggunaan layanan.",
 };
 
-const UPDATED = "3 Desember 2026";
+const UPDATED = "24 Desember 2026";
 const CONTACT = "hendisantika@gmail.com";
 
 function Section({id, title, children}: {id?: string; title: string; children: ReactNode}) {
@@ -25,7 +25,9 @@ export default function PrivasiPage() {
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       <PageHeader title="Kebijakan Privasi & Syarat Layanan" />
-      <p className="text-sm text-muted">Berlaku untuk times.persis.or.id. Terakhir diperbarui {UPDATED}.</p>
+      <p className="text-sm text-muted">
+        Berlaku untuk situs times.persis.or.id dan aplikasi PERSIS Times untuk Android &amp; iOS. Terakhir diperbarui {UPDATED}.
+      </p>
 
       <Section id="privasi" title="Ringkasan">
         <p>
@@ -87,6 +89,39 @@ export default function PrivasiPage() {
         <ul>
           <li>Peta kiblat dan peta Jarak Safar: ubin peta dari OpenStreetMap dan citra satelit dari Esri; nama tempat titik yang diklik dari Photon (komoot).</li>
           <li>Pencarian tempat di Pengaturan: Photon (komoot, berbasis OpenStreetMap) dan ketinggian tempat dari Open-Meteo.</li>
+        </ul>
+      </Section>
+
+      <Section id="aplikasi" title="Aplikasi PERSIS Times (Android & iOS)">
+        <p>
+          Aplikasi seluler PERSIS Times dari Dewan Hisab dan Rukyat PP Persatuan Islam tidak memerlukan akun, tidak
+          menampilkan iklan, dan tidak melacak Anda lintas aplikasi atau situs milik pihak lain.
+        </p>
+        <ul>
+          <li>
+            <strong>Lokasi:</strong> izin lokasi (GPS) dipakai untuk menghitung jadwal shalat, arah kiblat, dan ketinggian
+            tempat. Koordinat diproses di perangkat; lokasi terakhir dan pengaturan disimpan di perangkat, bukan di server
+            kami. Bila izin ditolak, aplikasi memakai lokasi bawaan (Kantor PP PERSIS, Bandung) atau kota yang Anda pilih.
+          </li>
+          <li>
+            <strong>Notifikasi:</strong> pengingat waktu shalat dijadwalkan sebagai notifikasi lokal di perangkat, tanpa
+            mengirim data ke server.
+          </li>
+          <li>
+            <strong>Layanan pihak ketiga:</strong> untuk menampilkan peta, nama tempat, zona waktu, dan ketinggian, koordinat
+            dikirim seperlunya ke Google Maps &amp; Places, TimezoneDB, OpenStreetMap Nominatim, citra satelit Esri, dan
+            layanan ketinggian PERSIS (elevasi.persis.or.id, koordinat dibulatkan dan tidak dikaitkan dengan identitas Anda).
+          </li>
+          <li>
+            <strong>Diagnostik &amp; statistik:</strong> SDK Google Maps dapat mengirim data diagnostik (kerusakan dan kinerja)
+            serta interaksi penggunaan ke Google. Versi Android juga memakai Firebase Analytics untuk statistik anonim, seperti
+            layar yang dibuka, jenis perangkat, dan negara. Data ini tidak memuat nama, email, atau koordinat GPS dan tidak
+            dikaitkan dengan identitas Anda.
+          </li>
+          <li>
+            <strong>Menghapus data:</strong> cabut izin lokasi atau notifikasi kapan saja lewat pengaturan perangkat. Menghapus
+            aplikasi akan menghapus semua data yang tersimpan di perangkat.
+          </li>
         </ul>
       </Section>
 
