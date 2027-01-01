@@ -4,6 +4,7 @@ import {connection, NextResponse} from "next/server";
 import type {NextRequest} from "next/server";
 
 import {authEnabled, OAUTH_COOKIE, safeNext} from "@/lib/server/auth";
+import {publicOrigin} from "@/lib/server/public-origin";
 
 const b64url = (buf: Buffer) => buf.toString("base64url");
 
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!,
-    redirect_uri: `${req.nextUrl.origin}/api/auth/callback`,
+    redirect_uri: `${publicOrigin(req)}/api/auth/callback`,
     response_type: "code",
     scope: "openid email profile",
     state,

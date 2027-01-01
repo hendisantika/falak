@@ -8,6 +8,7 @@ import {NextResponse} from "next/server";
 import type {NextRequest} from "next/server";
 
 import {authEnabled, SESSION_COOKIE, SESSION_TTL} from "@/lib/server/auth-env";
+import {publicOrigin} from "@/lib/server/public-origin";
 
 const LANDING = "/selamat-datang";
 const ALWAYS_OPEN = new Set(["/privasi", "/tentang"]);
@@ -32,7 +33,7 @@ export async function proxy(req: NextRequest) {
   }
   const loggedIn = await isLoggedIn(req);
   if (pathname === LANDING) {
-    return loggedIn ? NextResponse.redirect(new URL("/", req.url)) : NextResponse.next();
+    return loggedIn ? NextResponse.redirect(new URL("/", publicOrigin(req))) : NextResponse.next();
   }
   if (loggedIn) {
     return NextResponse.next();
@@ -40,7 +41,7 @@ export async function proxy(req: NextRequest) {
   if (pathname === "/") {
     return NextResponse.rewrite(new URL(LANDING + search, req.url));
   }
-  const url = new URL("/", req.url);
+  const url = new URL("/", publicOrigin(req));
   url.searchParams.set("next", pathname + search);
   return NextResponse.redirect(url);
 }

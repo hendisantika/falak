@@ -3,9 +3,10 @@ import type {NextRequest} from "next/server";
 
 import {authEnabled, getSession, OAUTH_COOKIE, safeNext, upsertUser} from "@/lib/server/auth";
 import type {GoogleProfile} from "@/lib/server/auth";
+import {publicOrigin} from "@/lib/server/public-origin";
 
 function fail(req: NextRequest, reason: string) {
-  const res = NextResponse.redirect(new URL(`/?login=gagal&alasan=${encodeURIComponent(reason)}`, req.nextUrl.origin));
+  const res = NextResponse.redirect(new URL(`/?login=gagal&alasan=${encodeURIComponent(reason)}`, publicOrigin(req)));
   res.cookies.delete({name: OAUTH_COOKIE, path: "/api/auth"});
   return res;
 }
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
         code,
         client_id: process.env.GOOGLE_CLIENT_ID!,
         client_secret: process.env.GOOGLE_CLIENT_SECRET!,
-        redirect_uri: `${req.nextUrl.origin}/api/auth/callback`,
+        redirect_uri: `${publicOrigin(req)}/api/auth/callback`,
         grant_type: "authorization_code",
         code_verifier: saved.verifier,
       }),
@@ -65,7 +66,7 @@ export async function GET(req: NextRequest) {
     return fail(req, "server");
   }
 
-  const res = NextResponse.redirect(new URL(safeNext(saved.next), req.nextUrl.origin));
+  const res = NextResponse.redirect(new URL(safeNext(saved.next), publicOrigin(req)));
   res.cookies.delete({name: OAUTH_COOKIE, path: "/api/auth"});
   return res;
 }
