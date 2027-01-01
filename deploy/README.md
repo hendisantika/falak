@@ -13,10 +13,10 @@ Variabel repo **`DEPLOY_TARGET`** (Settings → Secrets and variables → Action
 | `vps`    | Build image Docker → GHCR → deploy ke VPS         |
 | `both`   | Keduanya                                          |
 
-Situs yang dibuka pengunjung ditentukan **DNS `times.persis.or.id` di Cloudflare** (DNS only):
+Situs yang dibuka pengunjung ditentukan **DNS `times.persis.or.id` di Cloudflare**:
 
-- Vercel: `CNAME` → `d28918b2c73024d1.vercel-dns-017.com`
-- VPS: `A` → IP VPS
+- Vercel: `CNAME` → `d28918b2c73024d1.vercel-dns-017.com` (DNS only)
+- VPS: `A` → IP VPS (**proxied**, HTTPS oleh Cloudflare → nginx :80 → `127.0.0.1:3120`)
 
 Login Google tidak perlu diubah selama domainnya sama. Database (Neon) dipakai bersama oleh keduanya.
 
@@ -33,14 +33,22 @@ Login Google tidak perlu diubah selama domainnya sama. Database (Neon) dipakai b
 
 ## Menyiapkan VPS (sekali)
 
-Syarat: Docker + Docker Compose v2, port 80/443 bebas, port SSH bisa diakses GitHub Actions,
-user deploy anggota grup `docker`.
+Syarat: Docker + Docker Compose v2, nginx di host, port SSH bisa diakses GitHub Actions,
+user deploy anggota grup `docker`, kunci publik deploy di `~/.ssh/authorized_keys`.
 
 ```bash
 mkdir -p ~/falak && cd ~/falak
-# salin docker-compose.yml, Caddyfile, env.example dari folder deploy/ repo ini
-cp env.example .env && chmod 600 .env   # isi nilainya = env Production di Vercel
+# env.example disalin otomatis oleh workflow; atau salin dari deploy/env.example
+cp env.example .env && chmod 600 .env   # isi nilainya = env Production di Vercel (+ APP_URL)
+
+# vhost nginx (disalin workflow ke ~/falak/nginx/), pasang sekali:
+sudo cp ~/falak/nginx/times.persis.or.id.conf /etc/nginx/sites-available/
+sudo ln -s /etc/nginx/sites-available/times.persis.or.id.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
 ```
+
+`APP_URL=https://times.persis.or.id` wajib di VPS: server standalone di balik nginx melihat host internal
+`0.0.0.0:3000`, jadi redirect & `redirect_uri` login Google memakai `APP_URL`.
 
 `FALAK_TAG` di `.env` diisi otomatis oleh workflow dengan **nomor run Deploy** (image tidak memakai `latest`).
 

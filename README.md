@@ -71,7 +71,7 @@ Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar 
 - [Moment.js](https://momentjs.com) (locale `id`) untuk format tanggal
 - Font Geist (teks) dan Amiri (teks Arab & judul)
 - [Bun](https://bun.sh) sebagai package manager
-- Vercel (hosting + Web Analytics) atau VPS (Docker + Caddy)
+- Vercel (hosting + Web Analytics) atau VPS (Docker di belakang nginx + Cloudflare)
 - Login Google OAuth (PKCE, sesi cookie terenkripsi [iron-session](https://github.com/vvo/iron-session)) + Postgres ([Neon](https://neon.com) lewat Vercel Marketplace, driver [postgres.js](https://github.com/porsager/postgres))
 
 ## Menjalankan secara lokal
@@ -181,7 +181,7 @@ Semua konten halaman dirender di browser (`<ClientView>` / `<BrowserOnly>`), kar
 
 ## Deploy
 
-Setelah CI hijau di `main`, workflow **Deploy** men-deploy ke **Vercel** atau **VPS (Docker)** sesuai variabel repo `DEPLOY_TARGET` (`vercel` | `vps` | `both`). Auto-deploy Git Vercel dimatikan (`vercel.json`); Vercel di-deploy dari GitHub Actions (`vercel deploy --prebuilt`). Image VPS: `ghcr.io/hendisantika/falak:<nomor run>` + Caddy (HTTPS otomatis). Domain https://times.persis.or.id diarahkan lewat DNS Cloudflare (CNAME Vercel atau A record VPS, mode DNS only). Panduan lengkap & rollback: [`deploy/README.md`](deploy/README.md).
+Setelah CI hijau di `main`, workflow **Deploy** men-deploy ke **Vercel** atau **VPS (Docker)** sesuai variabel repo `DEPLOY_TARGET` (`vercel` | `vps` | `both`). Auto-deploy Git Vercel dimatikan (`vercel.json`); Vercel di-deploy dari GitHub Actions (`vercel deploy --prebuilt`). Image VPS: `ghcr.io/hendisantika/falak:<nomor run>` di belakang nginx host (HTTPS oleh Cloudflare). Domain https://times.persis.or.id diarahkan lewat DNS Cloudflare (Vercel: CNAME, DNS only; VPS: A record, proxied). Panduan lengkap & rollback: [`deploy/README.md`](deploy/README.md).
 
 ## Dependabot
 

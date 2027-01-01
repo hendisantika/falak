@@ -1,30 +1,11 @@
-# PERSIS Times di VPS: aplikasi (image dari GHCR) + Caddy (HTTPS Let's Encrypt otomatis).
-# Letakkan folder ini di VPS (mis. ~/falak), salin env.example ke .env dan isi, lalu: docker compose up -d
+# PERSIS Times di VPS: Cloudflare (HTTPS, proxied) -> nginx host :80 -> 127.0.0.1:3120 -> container :3000.
+# Letakkan folder ini di VPS (~/falak), salin env.example ke .env dan isi, lalu: docker compose up -d
 services:
   app:
     # Tag = nomor run workflow Deploy; ditulis otomatis ke .env (FALAK_TAG) saat deploy.
     image: ghcr.io/hendisantika/falak:${FALAK_TAG:?isi FALAK_TAG di .env dengan nomor run Deploy}
+    container_name: falak
     restart: unless-stopped
     env_file: .env
-    expose:
-      - "3000"
-
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    depends_on:
-      - app
-    environment:
-      APP_DOMAIN: ${APP_DOMAIN:-times.persis.or.id}
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  caddy_data:
-  caddy_config:
+      - "127.0.0.1:${FALAK_PORT:-3120}:3000"

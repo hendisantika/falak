@@ -8,7 +8,7 @@
 # Vercel  : butuh secret VERCEL_TOKEN + variabel VERCEL_ORG_ID & VERCEL_PROJECT_ID.
 #           Build di runner GitHub (vercel build) lalu unggah hasil jadi (deploy --prebuilt).
 #           Auto-deploy Git Vercel dimatikan di vercel.json agar tidak dobel.
-# VPS     : image Docker → ghcr.io/<repo>:<nomor run Deploy> (tanpa :latest), lalu SSH ke VPS: tulis FALAK_TAG
+# VPS     : image Docker → ghcr.io/<repo>:<nomor run Deploy> (tanpa :latest), lalu SSH ke VPS: salin compose & vhost, tulis FALAK_TAG
 #           di .env VPS, docker compose pull && up -d. Rollback: ganti FALAK_TAG ke nomor lama, up -d.
 #           Butuh secret VPS_HOST, VPS_USER, VPS_SSH_KEY (opsional VPS_PORT, VPS_KNOWN_HOSTS)
 #           dan variabel VPS_DIR (folder deploy/ di VPS, bawaan ~/falak). Lihat deploy/README.md.
@@ -148,6 +148,11 @@ jobs:
             ssh-keyscan -p "$VPS_PORT" -T 15 "$VPS_HOST" > ~/.ssh/known_hosts
           fi
           ssh_vps() { ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o ConnectTimeout=20 "$VPS_USER@$VPS_HOST" "$@"; }
+          # Salin compose & vhost nginx terbaru; .env (rahasia) harus sudah disiapkan di VPS.
+          ssh_vps "mkdir -p $VPS_DIR/nginx && test -f $VPS_DIR/.env" || { echo "::error::$VPS_DIR/.env belum ada di VPS (salin dari deploy/env.example lalu isi)"; exit 1; }
+          ssh_vps "cat > $VPS_DIR/docker-compose.yml" < deploy/docker-compose.yml
+          ssh_vps "cat > $VPS_DIR/nginx/times.persis.or.id.conf" < deploy/nginx/times.persis.or.id.conf
+          ssh_vps "cat > $VPS_DIR/env.example" < deploy/env.example
           # Login GHCR sementara dengan token job ini (kedaluwarsa setelah job selesai), tarik image, lalu logout.
           printf '%s' "$GHCR_TOKEN" | ssh_vps "docker login ghcr.io -u '$GHCR_USER' --password-stdin >/dev/null"
           # Simpan tag aktif di .env (dipakai docker compose), lalu tarik & jalankan.
