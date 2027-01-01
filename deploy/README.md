@@ -16,7 +16,7 @@ Variabel repo **`DEPLOY_TARGET`** (Settings → Secrets and variables → Action
 Situs yang dibuka pengunjung ditentukan **DNS `times.persis.or.id` di Cloudflare**:
 
 - Vercel: `CNAME` → `d28918b2c73024d1.vercel-dns-017.com` (DNS only)
-- VPS: `A` → IP VPS (**proxied**, HTTPS oleh Cloudflare → nginx :80 → `127.0.0.1:3120`)
+- VPS: `A` → IP VPS (**proxied**, SSL Full (strict): Cloudflare → nginx :443 dengan Cloudflare Origin Certificate → `127.0.0.1:3120`)
 
 Login Google tidak perlu diubah selama domainnya sama. Database (Neon) dipakai bersama oleh keduanya.
 
@@ -40,6 +40,12 @@ user deploy anggota grup `docker`, kunci publik deploy di `~/.ssh/authorized_key
 mkdir -p ~/falak && cd ~/falak
 # env.example disalin otomatis oleh workflow; atau salin dari deploy/env.example
 cp env.example .env && chmod 600 .env   # isi nilainya = env Production di Vercel (+ APP_URL)
+# Catatan: env Vercel bertanda Sensitive keluar sebagai "[SENSITIVE]" lewat `vercel env pull`; isi nilai aslinya
+# dari sumbernya (Neon Console, Google Cloud Console), jangan dari hasil pull.
+
+# Cloudflare Origin Certificate (SSL/TLS -> Origin Server -> Create, hostname times.persis.or.id), sekali:
+sudo install -m 644 times.persis.or.id.pem /etc/nginx/ssl/times.persis.or.id.pem
+sudo install -m 600 times.persis.or.id.key /etc/nginx/ssl/times.persis.or.id.key
 
 # vhost nginx (disalin workflow ke ~/falak/nginx/), pasang sekali:
 sudo cp ~/falak/nginx/times.persis.or.id.conf /etc/nginx/sites-available/
