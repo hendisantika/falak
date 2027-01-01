@@ -47,6 +47,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Lewati API, aset Next.js, dan file statis (ikon, gambar, dll).
-  matcher: ["/((?!api/|_next/|.*\\.(?:ico|png|svg|jpg|jpeg|webp|gif|txt|xml|json|webmanifest|js|css|map)$).*)"],
+  // Lewati API, aset Next.js, dan file statis (ikon, gambar, audio adzan, dll).
+  matcher: ["/((?!api/|_next/|.*\\.(?:ico|png|svg|jpg|jpeg|webp|gif|txt|xml|json|webmanifest|js|css|map|mp3)$).*)"],
 };
