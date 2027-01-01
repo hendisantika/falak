@@ -71,7 +71,7 @@ Pengaturan disimpan di `localStorage` browser (tanpa akun) dan tersinkron antar 
 - [Moment.js](https://momentjs.com) (locale `id`) untuk format tanggal
 - Font Geist (teks) dan Amiri (teks Arab & judul)
 - [Bun](https://bun.sh) sebagai package manager
-- Vercel (hosting + Web Analytics)
+- Vercel (hosting + Web Analytics) atau VPS (Docker + Caddy)
 - Login Google OAuth (PKCE, sesi cookie terenkripsi [iron-session](https://github.com/vvo/iron-session)) + Postgres ([Neon](https://neon.com) lewat Vercel Marketplace, driver [postgres.js](https://github.com/porsager/postgres))
 
 ## Menjalankan secara lokal
@@ -181,15 +181,15 @@ Semua konten halaman dirender di browser (`<ClientView>` / `<BrowserOnly>`), kar
 
 ## Deploy
 
-Repo ini terhubung ke project Vercel `falak`. Setiap push ke `main` otomatis di-deploy ke production (https://times.persis.or.id); push ke branch lain menghasilkan Preview Deployment. DNS domain dikelola di Cloudflare (CNAME `falak` ke Vercel, mode DNS only).
+Setelah CI hijau di `main`, workflow **Deploy** men-deploy ke **Vercel** atau **VPS (Docker)** sesuai variabel repo `DEPLOY_TARGET` (`vercel` | `vps` | `both`). Auto-deploy Git Vercel dimatikan (`vercel.json`); Vercel di-deploy dari GitHub Actions (`vercel deploy --prebuilt`). Image VPS: `ghcr.io/hendisantika/falak:<nomor run>` + Caddy (HTTPS otomatis). Domain https://times.persis.or.id diarahkan lewat DNS Cloudflare (CNAME Vercel atau A record VPS, mode DNS only). Panduan lengkap & rollback: [`deploy/README.md`](deploy/README.md).
 
 ## Dependabot
 
-`.github/dependabot.yml` memeriksa update dependency (`bun.lock`) setiap hari pukul 05.00 WIB. Update minor & patch digabung dalam satu PR, update major dibuat PR terpisah. Tiap PR mendapat preview deploy Vercel dan dicek CI (lint, typecheck, test) sebelum di-merge. Update major TypeScript diabaikan sampai typescript-eslint mendukung TS 7.
+`.github/dependabot.yml` memeriksa update dependency (`bun.lock`) setiap hari pukul 05.00 WIB. Update minor & patch digabung dalam satu PR, update major dibuat PR terpisah. Tiap PR dicek CI (lint, typecheck, test) sebelum di-merge. Update major TypeScript diabaikan sampai typescript-eslint mendukung TS 7.
 
 ## Versi
 
-Versi web app mengikuti [Semantic Versioning](https://semver.org/lang/id/) dan diambil dari `version` di `package.json`. Saat build, `next.config.ts` menyuntikkan versi dan hash commit pendek (`VERCEL_GIT_COMMIT_SHA` atau `git rev-parse`), lalu ditampilkan di footer sebagai `v1.0.0 · abc1234` (hash menaut ke commit di GitHub).
+Versi web app mengikuti [Semantic Versioning](https://semver.org/lang/id/) dan diambil dari `version` di `package.json`. Saat build, `next.config.ts` menyuntikkan versi dan hash commit pendek (`VERCEL_GIT_COMMIT_SHA`, build arg Docker `GIT_COMMIT_SHA`, atau `git rev-parse`), lalu ditampilkan di footer sebagai `v1.0.0 · abc1234` (hash menaut ke commit di GitHub).
 
 - **MAJOR** (2.0.0): perubahan yang mematahkan alur atau tautan lama.
 - **MINOR** (1.1.0): fitur baru.

@@ -1,0 +1,155 @@
+# Deploy PERSIS Times setelah CI hijau di main (atau manual dari tab Actions).
+#
+# Sakelar tujuan: variabel repo DEPLOY_TARGET = vercel | vps | both (bawaan: vercel).
+#   Settings → Secrets and variables → Actions → Variables.
+# Yang menentukan situs mana yang dibuka pengunjung tetap DNS times.persis.or.id di Cloudflare
+# (CNAME ke Vercel, atau A record ke IP VPS).
+#
+# Vercel  : butuh secret VERCEL_TOKEN + variabel VERCEL_ORG_ID & VERCEL_PROJECT_ID.
+#           Build di runner GitHub (vercel build) lalu unggah hasil jadi (deploy --prebuilt).
+#           Auto-deploy Git Vercel dimatikan di vercel.json agar tidak dobel.
+# VPS     : image Docker → ghcr.io/<repo>:<nomor run Deploy> (tanpa :latest), lalu SSH ke VPS: tulis FALAK_TAG
+#           di .env VPS, docker compose pull && up -d. Rollback: ganti FALAK_TAG ke nomor lama, up -d.
+#           Butuh secret VPS_HOST, VPS_USER, VPS_SSH_KEY (opsional VPS_PORT, VPS_KNOWN_HOSTS)
+#           dan variabel VPS_DIR (folder deploy/ di VPS, bawaan ~/falak). Lihat deploy/README.md.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Tujuan deploy ((variabel) = ikuti variabel DEPLOY_TARGET)"
+        type: choice
+        options: ["(variabel)", vercel, vps, both]
+        default: "(variabel)"
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    # Hanya setelah CI sukses untuk push ke main (bukan PR), atau dijalankan manual.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      vercel: ${{ steps.t.outputs.vercel }}
+      vps: ${{ steps.t.outputs.vps }}
+      sha: ${{ steps.t.outputs.sha }}
+    steps:
+      - id: t
+        env:
+          TARGET: ${{ (inputs.target != '' && inputs.target != '(variabel)') && inputs.target || vars.DEPLOY_TARGET || 'vercel' }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          case "$TARGET" in
+            vercel|vps|both) ;;
+            *) echo "::error::DEPLOY_TARGET tidak dikenal: '$TARGET' (pilih vercel, vps, atau both)"; exit 1 ;;
+          esac
+          [[ $TARGET == vercel || $TARGET == both ]] && echo "vercel=true" >> "$GITHUB_OUTPUT" || echo "vercel=false" >> "$GITHUB_OUTPUT"
+          [[ $TARGET == vps || $TARGET == both ]] && echo "vps=true" >> "$GITHUB_OUTPUT" || echo "vps=false" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "### Deploy ke: \`$TARGET\` (commit \`${SHA:0:7}\`)" >> "$GITHUB_STEP_SUMMARY"
+
+  vercel:
+    needs: plan
+    if: needs.plan.outputs.vercel == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Periksa kredensial Vercel
+        run: |
+          missing=""
+          [ -n "$VERCEL_TOKEN" ] || missing="$missing secret:VERCEL_TOKEN"
+          [ -n "$VERCEL_ORG_ID" ] || missing="$missing var:VERCEL_ORG_ID"
+          [ -n "$VERCEL_PROJECT_ID" ] || missing="$missing var:VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then echo "::error::Belum diisi:$missing"; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bunx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: bunx vercel@latest build --prod --token="$VERCEL_TOKEN"
+      - id: deploy
+        run: |
+          url=$(bunx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "Vercel: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  vps:
+    needs: plan
+    if: needs.plan.outputs.vps == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build & push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: ${{ vars.VPS_PLATFORM || 'linux/amd64' }}
+          build-args: GIT_COMMIT_SHA=${{ needs.plan.outputs.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.run_number }}
+          labels: |
+            org.opencontainers.image.revision=${{ needs.plan.outputs.sha }}
+            org.opencontainers.image.version=${{ github.run_number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy ke VPS (SSH)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_DIR: ${{ vars.VPS_DIR || '~/falak' }}
+          TAG: ${{ github.run_number }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::error::Belum diisi: secret VPS_HOST, VPS_USER, dan/atau VPS_SSH_KEY"; exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$VPS_PORT" -T 15 "$VPS_HOST" > ~/.ssh/known_hosts
+          fi
+          ssh_vps() { ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o ConnectTimeout=20 "$VPS_USER@$VPS_HOST" "$@"; }
+          # Login GHCR sementara dengan token job ini (kedaluwarsa setelah job selesai), tarik image, lalu logout.
+          printf '%s' "$GHCR_TOKEN" | ssh_vps "docker login ghcr.io -u '$GHCR_USER' --password-stdin >/dev/null"
+          # Simpan tag aktif di .env (dipakai docker compose), lalu tarik & jalankan.
+          ssh_vps "cd $VPS_DIR && { grep -q '^FALAK_TAG=' .env && sed -i 's/^FALAK_TAG=.*/FALAK_TAG=$TAG/' .env || echo 'FALAK_TAG=$TAG' >> .env; } && docker compose pull app && docker compose up -d --remove-orphans; rc=\$?; docker logout ghcr.io >/dev/null; docker image prune -f >/dev/null; docker compose ps; exit \$rc"
+          echo "VPS: \`${IMAGE}:${TAG}\` (commit \`${{ needs.plan.outputs.sha }}\`) aktif di VPS" >> "$GITHUB_STEP_SUMMARY"

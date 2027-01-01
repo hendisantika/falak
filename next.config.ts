@@ -4,9 +4,12 @@ import type { NextConfig } from "next";
 
 import pkg from "./package.json" with {type: "json"};
 
-/** Hash commit pendek saat build: dari Vercel, atau git lokal; kosong bila tidak tersedia. */
+/** Build untuk VPS (Docker): `NEXT_OUTPUT=standalone` → `.next/standalone` berisi server.js + dependensi minimal. */
+const standalone = process.env.NEXT_OUTPUT === "standalone";
+
+/** Hash commit pendek saat build: dari Vercel, build arg Docker, atau git lokal; kosong bila tidak tersedia. */
 function commitSha(): string {
-  const sha = process.env.VERCEL_GIT_COMMIT_SHA;
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT_SHA;
   if (sha) {
     return sha.slice(0, 7);
   }
@@ -20,7 +23,14 @@ function commitSha(): string {
 const nextConfig: NextConfig = {
   /* config options here */
   // Disuntik saat build untuk footer: tahun © (copyright-year.tsx) dan versi SemVer + commit (app-version.tsx).
-  env: {BUILD_YEAR: String(new Date().getFullYear()), APP_VERSION: pkg.version, APP_COMMIT: commitSha()},
+  // VERCEL_ANALYTICS: @vercel/analytics hanya berfungsi di Vercel; di VPS tidak dipasang (skripnya 404).
+  env: {
+    BUILD_YEAR: String(new Date().getFullYear()),
+    APP_VERSION: pkg.version,
+    APP_COMMIT: commitSha(),
+    VERCEL_ANALYTICS: standalone ? "" : "1",
+  },
+  ...(standalone ? {output: "standalone" as const} : {}),
   cacheComponents: true,
   // Header keamanan untuk semua respons. CSP sengaja minimal (tanpa membatasi skrip) agar tidak merusak
   // skrip inline Next.js, peta, dan analitik; yang dikunci: pembingkaian, <base>, dan plugin.

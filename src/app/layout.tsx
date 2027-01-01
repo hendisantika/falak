@@ -57,7 +57,7 @@ export default function RootLayout({children}: LayoutProps<"/">) {
         <SettingsProvider>
           {children}
         </SettingsProvider>
-        <Analytics />
+        {process.env.VERCEL_ANALYTICS === "1" && <Analytics />}
       </body>
     </html>
   );

@@ -1,5 +1,5 @@
 # CI: lint, typecheck, test otomatis (golden test hisab) dan test E2E Playwright di setiap push ke main dan pull request,
-# termasuk PR Dependabot. Deploy tetap lewat Vercel.
+# termasuk PR Dependabot. Deploy (Vercel/VPS) lewat workflow deploy.yml setelah CI hijau; lihat deploy/README.md.
 name: CI
 
 on:
